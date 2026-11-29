@@ -404,18 +404,17 @@ Anfragen landen nicht mehr verstreut im Postfach, sondern strukturiert an einem 
 
 ---
 
-## 12. Offene Punkte – Übersicht
+## 12. Offene Punkte – Stand nach Phase 4
+
+Erledigt: Name, Ort (Dillenburg), Anschrift, Pure-Ice-Beschreibung, Screenshot-Freigabe, Erstgespräch (30 Min., Telefon/Video/vor Ort, kostenlos, optional Mini-Demo). E-Mail festgelegt auf `marcel@rootelio.de`.
 
 | # | Was | Wofür |
 |---|---|---|
-| 1 | Vor- und Nachname, Foto | Über mich, Kontakt, Impressum |
-| 2 | E-Mail, Telefon | Kontakt, Footer |
-| 3 | Ort / Region bestätigen | Meta, Footer, Schema |
-| 4 | Anschrift, Rechtsform, USt-Status | Impressum |
-| 5 | Pure Ice 24: Kurzbeschreibung, Startjahr, gab es vorher eine Website? | Fallstudie |
-| 6 | Pure Ice 24: Freigabe für Screenshots & optional ein Zitat | Fallstudie |
-| 7 | Erstgespräch: Dauer und Form (Telefon / Video / vor Ort) | Arbeitsweise |
-| 8 | Antwortzeit (Vorschlag: zwei Werktage) | Kontakt |
-| 9 | Betreuungsmodell nach dem Start | FAQ |
-| 10 | „Warum ich so arbeite“ in eigenen Worten | Über mich |
-| 11 | Hosting-Wunsch | Datenschutz, Technik |
+| 1 | Foto | Über mich, Kontakt, CTA-Block |
+| 2 | Postfach `marcel@rootelio.de` anlegen + SMTP-Zugang | Kontaktformular |
+| 3 | USt-Status (USt-IdNr. oder Kleinunternehmer § 19 UStG) | Impressum |
+| 4 | Hoster festlegen, Datenschutzerklärung prüfen lassen | Datenschutz |
+| 5 | Echte Screenshots von Pure Ice 24 (Website + Verwaltung, Kundendaten geschwärzt) | Fallstudie |
+| 6 | Optional: Zitat von Pure Ice 24 (wörtlich, freigegeben) | Fallstudie |
+| 7 | Optional: „Warum ich so arbeite“ in eigenen Worten | Über mich |
+| 8 | Markenrecherche DPMA/EUIPO | Marke |

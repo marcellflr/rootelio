@@ -1,0 +1,55 @@
+---
+import Logo from './Logo.astro';
+import { nav, site } from '../config/site';
+const year = new Date().getFullYear();
+---
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer__top">
+      <div class="footer__brand">
+        <a href="/" aria-label="ROOTELIO – zur Startseite" class="footer__logo"><Logo /></a>
+        <p class="serif footer__claim">{site.claim}</p>
+        <p class="muted">Digitalstudio für Websites, Webanwendungen und Automatisierung aus {site.address.city}.</p>
+      </div>
+      <nav aria-label="Footer-Navigation" class="footer__col">
+        <p class="footer__head">Seiten</p>
+        <ul>
+          {nav.map((i) => <li><a href={i.href}>{i.label}</a></li>)}
+          <li><a href="/kontakt">Kontakt</a></li>
+        </ul>
+      </nav>
+      <div class="footer__col">
+        <p class="footer__head">Kontakt</p>
+        <ul>
+          <li>{site.owner}</li>
+          <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+          {site.phone && <li><a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a></li>}
+          <li>{site.address.zip} {site.address.city}</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <p>© {year} {site.name}</p>
+      <ul>
+        <li><a href="/impressum">Impressum</a></li>
+        <li><a href="/datenschutz">Datenschutz</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer { border-top: 1px solid var(--line); padding-block: var(--space-m) 1.5rem; font-size: 0.95rem; }
+  .footer__top { display: grid; gap: 2.5rem; padding-bottom: var(--space-m); }
+  .footer__logo { display: inline-flex; color: var(--ink); }
+  .footer__logo :global(.logo) { height: 18px; }
+  .footer__claim { font-size: var(--step-2); line-height: 1.15; margin-block: 1.25rem 0.75rem; }
+  .footer__brand .muted { max-width: 26em; }
+  .footer__head { font-family: var(--mono); font-size: var(--step--1); text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-2); margin-bottom: 0.75rem; }
+  .footer ul { list-style: none; padding: 0; display: grid; gap: 0.4rem; }
+  .footer a { text-decoration: none; }
+  .footer a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  .footer__bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; border-top: 1px solid var(--line); padding-top: 1.25rem; color: var(--ink-2); font-size: var(--step--1); }
+  .footer__bottom ul { display: flex; gap: 1.25rem; }
+  @media (min-width: 800px) { .footer__top { grid-template-columns: 6fr 3fr 3fr; } }
+</style>

@@ -1,0 +1,82 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import ProcessSteps from '../components/ProcessSteps.astro';
+import ContactCta from '../components/ContactCta.astro';
+
+const faq = [
+  { q: 'Was kostet eine Website oder Anwendung?', a: 'Das hängt davon ab, was gebraucht wird – deshalb gibt es keine Pakete. Nach dem Erstgespräch bekommst du ein nachvollziehbares Angebot, in dem steht, was es kostet und was du dafür bekommst.' },
+  { q: 'Was kostet das Erstgespräch?', a: 'Nichts. Das Erstgespräch ist kostenlos und verpflichtet dich zu nichts. Wenn es sich anbietet, baue ich dir danach sogar eine kleine Demo – ebenfalls kostenlos.' },
+  { q: 'Muss ich mich mit Technik auskennen?', a: 'Nein. Du kennst deinen Betrieb, ich kümmere mich um die Technik. Ich erkläre alles so, dass du gute Entscheidungen treffen kannst.' },
+  { q: 'Ich weiß noch gar nicht genau, was ich brauche. Ist das ein Problem?', a: 'Im Gegenteil. Genau dafür ist das Erstgespräch da.' },
+  { q: 'Ist mein Betrieb zu klein dafür?', a: 'Nein. Viele sinnvolle Lösungen sind klein. Entscheidend ist, ob sie dir im Alltag etwas bringen.' },
+  { q: 'Wie lange dauert ein Projekt?', a: 'Eine Website ist meist schneller fertig als eine individuelle Anwendung. Einen realistischen Zeitplan bekommst du zusammen mit dem Angebot.' },
+  { q: 'Was passiert nach dem Start?', a: 'Ich bleibe dein Ansprechpartner – für Wartung, Updates und Erweiterungen. Wie die Betreuung genau aussieht, legen wir gemeinsam fest, passend zu deinem Projekt.' },
+];
+const schema = [{
+  '@context': 'https://schema.org', '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+}];
+---
+<Base
+  title="Arbeitsweise – Erst verstehen. Dann entwickeln. | ROOTELIO"
+  description="Kostenloses Erstgespräch, klare Vorschläge, verständliche Angebote und eine persönliche Betreuung nach dem Start. So arbeite ich."
+  breadcrumbs={[{ name: 'Arbeitsweise', href: '/arbeitsweise' }]}
+  schema={schema}
+>
+  <PageHero
+    eyebrow="Arbeitsweise"
+    title="Erst verstehen. Dann entwickeln."
+    lead="Gute Lösungen beginnen mit den richtigen Fragen. Deshalb sieht meine Arbeit am Anfang weniger nach Technik aus und mehr nach einem guten Gespräch."
+  />
+
+  <section class="section">
+    <div class="wrap"><ProcessSteps detailed /></div>
+  </section>
+
+  <section class="section section--tint">
+    <div class="wrap grid grid--split">
+      <p class="eyebrow">Das Erstgespräch</p>
+      <div class="reveal">
+        <h2 class="h2">Was im Erstgespräch passiert</h2>
+        <p class="lead mt-s">Wir sprechen etwa 30 Minuten – am Telefon, per Video oder vor Ort, wie es dir lieber ist. Du erzählst, ich frage nach. Am Ende sage ich dir ehrlich, ob ich helfen kann und wie das aussehen könnte.</p>
+        <ul class="rule-list facts mt-m">
+          <li><span>Dauer</span> etwa 30 Minuten</li>
+          <li><span>Wo</span> Telefon, Video oder vor Ort</li>
+          <li><span>Kosten</span> keine</li>
+          <li><span>Vorbereitung</span> keine nötig</li>
+          <li><span>Danach</span> ein ehrlicher Vorschlag – und wenn es passt, eine kleine Demo</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap grid grid--split">
+      <h2 class="h2">Häufige Fragen</h2>
+      <div class="faq">
+        {faq.map((f) => (
+          <details class="faq__item">
+            <summary><span>{f.q}</span><i aria-hidden="true"></i></summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <ContactCta />
+</Base>
+<style>
+  .facts li { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; }
+  .facts span { font-family: var(--mono); font-size: var(--step--1); text-transform: uppercase; letter-spacing: 0.06em; color: var(--sage-deep); padding-top: 0.2em; }
+  .faq { border-top: 1px solid var(--line-strong); }
+  .faq__item { border-bottom: 1px solid var(--line); }
+  .faq__item summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 1.5rem; padding: 1.35rem 0; font-size: var(--step-1); line-height: 1.35; }
+  .faq__item summary::-webkit-details-marker { display: none; }
+  .faq__item summary i { flex: none; width: 14px; height: 14px; position: relative; margin-top: 0.4em; }
+  .faq__item summary i::before, .faq__item summary i::after { content: ''; position: absolute; inset: 6.5px 0 auto; height: 1.5px; background: var(--ink); transition: transform 0.25s var(--ease); }
+  .faq__item summary i::after { transform: rotate(90deg); }
+  .faq__item[open] summary i::after { transform: rotate(0); }
+  .faq__item p { padding: 0 2.5rem 1.5rem 0; color: var(--ink-2); max-width: 38em; }
+</style>

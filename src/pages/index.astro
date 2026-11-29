@@ -1,0 +1,208 @@
+---
+import Base from '../layouts/Base.astro';
+import ProcessSteps from '../components/ProcessSteps.astro';
+import PureIceVisual from '../components/PureIceVisual.astro';
+import ContactCta from '../components/ContactCta.astro';
+import { site } from '../config/site';
+
+const questions = [
+  'Wo verlierst du eigentlich jede Woche Zeit?',
+  'Wie viele Anfragen liegen gerade irgendwo in deinem Postfach?',
+  'Wie oft tippst du dieselben Daten zweimal ab?',
+  'Was würdest du nie wieder von Hand machen wollen?',
+];
+const pains = [
+  'Anfragen kommen per Mail, Telefon und WhatsApp – und den Überblick hat keiner so richtig.',
+  'Jedes Angebot wird in Word oder Excel neu zusammengebaut.',
+  'Deine Website ist in die Jahre gekommen, und du schickst Leute lieber nicht hin.',
+  'Dieselben Daten werden an drei Stellen eingetippt.',
+  'Du weißt, dass es einfacher gehen müsste. Nur nicht, wie.',
+];
+const fields = [
+  { name: 'Websites', tag: 'Gefunden werden. Verstanden werden. Angefragt werden.', text: 'Eine Website, die nicht nur gut aussieht, sondern erklärt, was du machst, Vertrauen schafft und Besucher zu einer Anfrage führt.', href: '/leistungen/websites' },
+  { name: 'Webanwendungen', tag: 'Werkzeuge, die so arbeiten wie dein Betrieb.', text: 'Wenn Excel und Postfach an ihre Grenzen kommen: Anfrageverwaltung, Kundenportale, Angebotsgeneratoren oder Buchungssysteme – gebaut für genau deine Abläufe.', href: '/leistungen/webanwendungen' },
+  { name: 'Automatisierung', tag: 'Was sich wiederholt, muss niemand mehr von Hand machen.', text: 'Bestätigungsmails, Angebots-PDFs, Daten, die von selbst dort landen, wo sie hingehören. Wiederkehrende Aufgaben laufen im Hintergrund – zuverlässig und nachvollziehbar.', href: '/leistungen/automatisierung' },
+];
+const reasons = [
+  { t: 'Ein Ansprechpartner.', d: 'Von der ersten Frage bis nach dem Start redest du mit der Person, die es auch baut. Keine Weitergabe, kein Ticketsystem.' },
+  { t: 'Ehrliche Einschätzung.', d: 'Wenn du etwas nicht brauchst, sage ich dir das. Auch wenn das ein kleineres Projekt bedeutet.' },
+  { t: 'Nicht von der Stange.', d: 'Keine Pakete, in die dein Betrieb hineinpassen muss. Die Lösung passt sich dir an.' },
+  { t: 'Verständlich.', d: 'Ich erkläre, was ich tue – ohne Begriffe, die du erst nachschlagen musst.' },
+];
+---
+<Base
+  title="ROOTELIO – Websites, Webanwendungen & Automatisierung"
+  description="Persönliches Digitalstudio aus Dillenburg: Websites, Webanwendungen und Automatisierungen, die zu deinem Betrieb passen. Erstgespräch kostenlos."
+>
+  <!-- Hero -->
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow hero__eyebrow">ROOTELIO · Digitalstudio</p>
+      <p class="sr-only">{questions[0]}</p>
+      <div class="hero__q display" aria-hidden="true" data-rotate>
+        {questions.map((q, i) => <span class={i === 0 ? 'is-on' : ''}>{q}</span>)}
+      </div>
+      <div class="hero__bottom">
+        <h1 class="hero__h1">Ich entwickle Websites, Webanwendungen und Automatisierungen – nachdem ich verstanden habe, wie dein Betrieb arbeitet.</h1>
+        <div class="hero__actions">
+          <p class="hero__claim serif">{site.claim}</p>
+          <div class="hero__buttons">
+            <a href={site.cta.href} class="btn">{site.cta.label} <span class="arrow" aria-hidden="true">→</span></a>
+            <a href="/arbeitsweise" class="link">Wie ich arbeite <span class="arrow" aria-hidden="true">→</span></a>
+          </div>
+          <p class="cta-note">{site.cta.note}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Ansatz -->
+  <section class="section">
+    <div class="wrap grid grid--split">
+      <p class="eyebrow">Der Ansatz</p>
+      <div class="reveal">
+        <h2 class="h2">Die meisten fangen mit der Lösung an. Ich fange mit deinem Betrieb an.</h2>
+        <p class="lead mt-m">Bevor ich ein Layout entwerfe oder eine Zeile Code schreibe, will ich verstehen, wie es bei dir läuft. Wie kommen Anfragen rein? Wo wird es hektisch? Was funktioniert schon gut? Erst danach entscheiden wir, was wirklich gebraucht wird.</p>
+        <p class="lead mt-s">Manchmal ist das eine neue Website. Manchmal ein eigenes Werkzeug. Und manchmal reicht eine kleine Änderung an der richtigen Stelle.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Herausforderungen -->
+  <section class="section section--tint">
+    <div class="wrap grid grid--split">
+      <h2 class="h2">Kommt dir das bekannt vor?</h2>
+      <div>
+        <ul class="pains">
+          {pains.map((p) => <li class="reveal">{p}</li>)}
+        </ul>
+        <p class="pains__close reveal">Genau dafür ist das Erstgespräch da. <strong>Du musst noch nicht wissen, welche Lösung du brauchst.</strong></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Lösungsbereiche -->
+  <section class="section">
+    <div class="wrap">
+      <div class="grid grid--split mb-m">
+        <p class="eyebrow">Leistungen</p>
+        <div>
+          <h2 class="h2">Was daraus entstehen kann</h2>
+          <p class="lead mt-s">Die Lösung ergibt sich aus dem, was du brauchst – nicht aus dem, was ich gerade gern verkaufen würde. Meistens landet sie in einem dieser drei Bereiche.</p>
+        </div>
+      </div>
+      <ul class="fields">
+        {fields.map((f, i) => (
+          <li class="field reveal">
+            <span class="field__n">0{i + 1}</span>
+            <h3 class="h3">{f.name}</h3>
+            <p class="field__tag serif">{f.tag}</p>
+            <p class="muted">{f.text}</p>
+            <a class="link field__link" href={f.href}>Mehr zu {f.name} <span class="arrow" aria-hidden="true">→</span></a>
+          </li>
+        ))}
+      </ul>
+      <p class="after mt-m">Und nach dem Start? Bleibe ich dein Ansprechpartner – für Wartung, Updates und alles, was dazukommt.</p>
+    </div>
+  </section>
+
+  <!-- Arbeitsweise -->
+  <section class="section section--tint">
+    <div class="wrap">
+      <div class="grid grid--split mb-m">
+        <p class="eyebrow">Arbeitsweise</p>
+        <h2 class="h2">So arbeite ich</h2>
+      </div>
+      <ProcessSteps />
+      <p class="mt-m"><a class="link" href="/arbeitsweise">Mehr zur Arbeitsweise <span class="arrow" aria-hidden="true">→</span></a></p>
+    </div>
+  </section>
+
+  <!-- Projekt -->
+  <section class="section">
+    <div class="wrap grid grid--split-even project">
+      <div class="reveal">
+        <p class="eyebrow mb-s">Projekt</p>
+        <h2 class="h2">Pure Ice 24: von Excel und Postfach zum eigenen System</h2>
+        <p class="lead mt-s">Pure Ice 24 hat Anfragen lange mit Excel und einem normalen Mailprogramm verwaltet. Das Ziel: mit der Marke wachsen, ohne sich selbst um die Technik kümmern zu müssen.</p>
+        <p class="mt-s">Entstanden ist eine Website mit eigenem Verwaltungsbereich – von der Anfrage über das Angebot bis zur Buchung.</p>
+        <ul class="chips mt-s" aria-label="Umfang">
+          <li>Website</li><li>Event-Anfragen</li><li>Angebote als PDF</li><li>Verwaltungsbereich</li>
+        </ul>
+        <p class="mt-m"><a class="btn" href="/projekte/pure-ice-24">Zum Projekt <span class="arrow" aria-hidden="true">→</span></a></p>
+      </div>
+      <PureIceVisual />
+    </div>
+  </section>
+
+  <!-- Warum -->
+  <section class="section section--tint">
+    <div class="wrap grid grid--split">
+      <h2 class="h2">Warum mit mir?</h2>
+      <ul class="reasons">
+        {reasons.map((r) => <li class="reveal"><strong>{r.t}</strong> {r.d}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <ContactCta />
+</Base>
+
+<script>
+  const box = document.querySelector('[data-rotate]');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (box && !reduce) {
+    const items = [...box.children];
+    let i = 0;
+    let timer = setInterval(next, 5200);
+    function next() {
+      items[i].classList.remove('is-on');
+      i = (i + 1) % items.length;
+      items[i].classList.add('is-on');
+    }
+    document.addEventListener('visibilitychange', () => {
+      clearInterval(timer);
+      if (!document.hidden) timer = setInterval(next, 5200);
+    });
+  }
+</script>
+
+<style>
+  .hero { padding-block: clamp(3rem, 1rem + 7vw, 7rem) var(--space-l); }
+  .hero__eyebrow { margin-bottom: clamp(1.5rem, 1rem + 2vw, 3rem); }
+  /* Alle Fragen liegen übereinander in derselben Zelle → keine Layoutsprünge */
+  .hero__q { display: grid; max-width: 13.5em; }
+  .hero__q > span { grid-area: 1 / 1; opacity: 0; transition: opacity 0.7s var(--ease), transform 0.7s var(--ease); transform: translateY(0.12em); text-wrap: balance; }
+  .hero__q > span.is-on { opacity: 1; transform: none; }
+  .hero__bottom { display: grid; gap: 2rem; margin-top: clamp(2rem, 1rem + 3vw, 3.5rem); padding-top: 2rem; border-top: 1px solid var(--line-strong); }
+  .hero__h1 { font-family: var(--sans); font-size: var(--step-1); line-height: 1.45; font-weight: 400; max-width: 30em; color: var(--ink-2); text-wrap: pretty; }
+  .hero__actions { display: grid; gap: 1.1rem; justify-items: start; }
+  .hero__claim { font-size: var(--step-2); font-style: italic; line-height: 1.1; }
+  .hero__buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; }
+  @media (min-width: 900px) { .hero__bottom { grid-template-columns: 1fr 1fr; gap: var(--space-m); } }
+
+  .pains { list-style: none; padding: 0; border-top: 1px solid var(--line-strong); }
+  .pains li { font-family: var(--serif); font-size: var(--step-2); line-height: 1.25; padding: 1.25rem 0 1.25rem 2.25rem; border-bottom: 1px solid var(--line); position: relative; text-wrap: pretty; }
+  .pains li::before { content: '—'; position: absolute; left: 0; color: var(--sage-deep); }
+  .pains__close { margin-top: 2rem; font-size: var(--step-1); max-width: 30em; }
+
+  .fields { list-style: none; padding: 0; display: grid; border-top: 1px solid var(--line-strong); }
+  .field { display: grid; gap: 0.75rem; align-content: start; padding: 2rem 0; border-bottom: 1px solid var(--line); }
+  .field__n { font-family: var(--mono); font-size: var(--step--1); color: var(--sage-deep); }
+  .field__tag { font-size: var(--step-1); line-height: 1.3; font-style: italic; }
+  .field__link { justify-self: start; margin-top: 0.5rem; }
+  @media (min-width: 900px) {
+    .fields { grid-template-columns: repeat(3, 1fr); }
+    .field { border-bottom: 0; padding: 2rem 2rem 0 0; }
+    .field + .field { border-left: 1px solid var(--line); padding-left: 2rem; }
+  }
+  .after { color: var(--ink-2); border-left: 2px solid var(--sage); padding-left: 1rem; max-width: 40em; }
+
+  .project { align-items: center; }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; padding: 0; }
+  .chips li { font-family: var(--mono); font-size: var(--step--1); border: 1px solid var(--line-strong); border-radius: 99px; padding: 0.3em 0.8em; }
+
+  .reasons { list-style: none; padding: 0; display: grid; gap: 0; border-top: 1px solid var(--line-strong); }
+  .reasons li { padding: 1.4rem 0; border-bottom: 1px solid var(--line); font-size: var(--step-1); line-height: 1.45; color: var(--ink-2); }
+  .reasons strong { color: var(--ink); font-weight: 550; }
+</style>

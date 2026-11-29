@@ -1,0 +1,77 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import ContactCta from '../../components/ContactCta.astro';
+
+const fields = [
+  { name: 'Websites', tag: 'Gefunden werden. Verstanden werden. Angefragt werden.', text: 'Eine Website, die nicht nur gut aussieht, sondern erklärt, was du machst, Vertrauen schafft und Besucher zu einer Anfrage führt.', href: '/leistungen/websites', items: ['Unternehmenswebsites', 'Landingpages', 'Anfrageformulare', 'SEO-Grundlagen'] },
+  { name: 'Webanwendungen', tag: 'Werkzeuge, die so arbeiten wie dein Betrieb.', text: 'Wenn Excel und Postfach an ihre Grenzen kommen: Anfrageverwaltung, Kundenportale, Angebotsgeneratoren oder Buchungssysteme – gebaut für genau deine Abläufe.', href: '/leistungen/webanwendungen', items: ['Anfrageverwaltung', 'Angebote als PDF', 'Buchungssysteme', 'Kundenportale'] },
+  { name: 'Automatisierung', tag: 'Was sich wiederholt, muss niemand mehr von Hand machen.', text: 'Bestätigungsmails, Angebots-PDFs, Daten, die von selbst dort landen, wo sie hingehören. Wiederkehrende Aufgaben laufen im Hintergrund.', href: '/leistungen/automatisierung', items: ['Automatische E-Mails', 'Digitale Formulare', 'Schnittstellen', 'Weniger Doppelerfassung'] },
+];
+---
+<Base
+  title="Leistungen – Websites, Webanwendungen & Automatisierung | ROOTELIO"
+  description="Websites, die Anfragen bringen. Werkzeuge, die zu deinen Abläufen passen. Automatisierungen, die Routinearbeit abnehmen. Am Anfang steht immer das Gespräch."
+  breadcrumbs={[{ name: 'Leistungen', href: '/leistungen' }]}
+>
+  <PageHero
+    eyebrow="Leistungen"
+    title="Was ich entwickle – und warum es mit einem Gespräch anfängt"
+    lead="Du musst dich hier für nichts entscheiden. Die Bereiche unten zeigen, was möglich ist. Was davon für dich sinnvoll ist, finden wir zusammen heraus."
+  />
+
+  <section class="section section--tint">
+    <div class="wrap grid grid--split">
+      <p class="eyebrow">Am Anfang</p>
+      <div class="reveal">
+        <h2 class="h2">Das Erstgespräch</h2>
+        <p class="lead mt-s">Kostenlos und unverbindlich. Du erzählst, wie dein Betrieb arbeitet und was dich aufhält. Ich höre zu, frage nach und sage dir danach ehrlich, ob und wie ich helfen kann.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <p class="eyebrow mb-m">Die Lösungen</p>
+      <ol class="svc-list">
+        {fields.map((f, i) => (
+          <li class="svc-item reveal">
+            <span class="svc-item__n">0{i + 1}</span>
+            <div>
+              <h2 class="h2"><a href={f.href}>{f.name}</a></h2>
+              <p class="serif svc-item__tag">{f.tag}</p>
+            </div>
+            <div>
+              <p class="muted">{f.text}</p>
+              <ul class="svc-item__tags">{f.items.map((t) => <li>{t}</li>)}</ul>
+              <a class="link" href={f.href}>Mehr zu {f.name} <span class="arrow" aria-hidden="true">→</span></a>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--tint">
+    <div class="wrap grid grid--split">
+      <p class="eyebrow">Danach</p>
+      <div class="reveal">
+        <h2 class="h2">Betreuung & Weiterentwicklung</h2>
+        <p class="lead mt-s">Updates, Sicherheit, kleine Änderungen, neue Funktionen. Damit deine Lösung auch in zwei Jahren noch passt.</p>
+      </div>
+    </div>
+  </section>
+
+  <ContactCta />
+</Base>
+<style>
+  .svc-list { list-style: none; padding: 0; border-top: 1px solid var(--line-strong); }
+  .svc-item { display: grid; gap: 1rem 2rem; padding-block: 2.25rem; border-bottom: 1px solid var(--line); }
+  .svc-item__n { font-family: var(--mono); font-size: var(--step--1); color: var(--sage-deep); padding-top: 0.6rem; }
+  .svc-item h2 a { text-decoration: none; }
+  .svc-item h2 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.15em; }
+  .svc-item__tag { font-style: italic; font-size: var(--step-1); margin-top: 0.4rem; }
+  .svc-item__tags { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; padding: 0; margin: 1rem 0 1.25rem; }
+  .svc-item__tags li { font-family: var(--mono); font-size: var(--step--1); border: 1px solid var(--line-strong); border-radius: 99px; padding: 0.3em 0.8em; }
+  @media (min-width: 900px) { .svc-item { grid-template-columns: 4rem 5fr 6fr; } }
+</style>

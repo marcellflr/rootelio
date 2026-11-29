@@ -1,0 +1,95 @@
+---
+import Logo from './Logo.astro';
+import { nav, site } from '../config/site';
+const path = Astro.url.pathname;
+const isActive = (href: string) => path === href || path.startsWith(href + '/');
+---
+<header class="header">
+  <div class="wrap header__inner">
+    <a href="/" class="header__logo" aria-label="ROOTELIO – zur Startseite"><Logo /></a>
+
+    <nav class="header__nav" aria-label="Hauptnavigation">
+      <ul>
+        {nav.map((item) => (
+          <li><a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a></li>
+        ))}
+      </ul>
+      <a href={site.cta.href} class="btn btn--small">{site.cta.label}</a>
+    </nav>
+
+    <details class="menu">
+      <summary aria-label="Menü öffnen">
+        <span class="menu__label">Menü</span>
+        <span class="menu__icon" aria-hidden="true"><i></i><i></i></span>
+      </summary>
+      <div class="menu__panel">
+        <nav aria-label="Mobile Navigation">
+          <ul>
+            <li><a href="/">Start</a></li>
+            {nav.map((item) => (
+              <li><a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a></li>
+            ))}
+          </ul>
+        </nav>
+        <div class="menu__cta">
+          <a href={site.cta.href} class="btn">{site.cta.label} <span class="arrow" aria-hidden="true">→</span></a>
+          <p class="cta-note">{site.cta.note}</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</header>
+
+<script>
+  // Menü schließt bei Klick auf einen Link oder Escape
+  const menu = document.querySelector<HTMLDetailsElement>('.menu');
+  if (menu) {
+    menu.addEventListener('toggle', () => {
+      document.body.style.overflow = menu.open ? 'hidden' : '';
+      menu.querySelector('summary')?.setAttribute('aria-label', menu.open ? 'Menü schließen' : 'Menü öffnen');
+    });
+    menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => (menu.open = false)));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary')?.focus(); } });
+  }
+</script>
+
+<style>
+  .header {
+    position: sticky; top: 0; z-index: 50;
+    background: rgb(243 241 236 / 0.92);
+    backdrop-filter: saturate(1.2) blur(8px);
+    -webkit-backdrop-filter: saturate(1.2) blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  .header__inner { display: flex; align-items: center; justify-content: space-between; height: 4.5rem; gap: 1rem; }
+  .header__logo { display: inline-flex; color: var(--ink); font-size: 1rem; }
+  .header__logo :global(.logo) { height: 15px; }
+  .header__nav { display: none; align-items: center; gap: 2rem; }
+  .header__nav ul { display: flex; gap: 1.75rem; list-style: none; padding: 0; }
+  .header__nav a:not(.btn) { text-decoration: none; font-size: 0.95rem; color: var(--ink-2); transition: color 0.2s; position: relative; }
+  .header__nav a:not(.btn):hover, .header__nav a[aria-current='page'] { color: var(--ink); }
+  .header__nav a[aria-current='page']::after { content: ''; position: absolute; left: 0; right: 0; bottom: -6px; height: 1px; background: var(--ink); }
+
+  .menu summary { list-style: none; display: inline-flex; align-items: center; gap: 0.6rem; cursor: pointer; padding: 0.6rem 0; font-size: 0.95rem; }
+  .menu summary::-webkit-details-marker { display: none; }
+  .menu__icon { display: grid; gap: 5px; width: 20px; }
+  .menu__icon i { display: block; height: 1.5px; background: var(--ink); transition: transform 0.25s var(--ease); }
+  .menu[open] .menu__icon i:first-child { transform: translateY(3.25px) rotate(45deg); }
+  .menu[open] .menu__icon i:last-child { transform: translateY(-3.25px) rotate(-45deg); }
+  .menu__panel {
+    position: fixed; inset: 4.5rem 0 0 0; background: var(--paper);
+    padding: 2rem var(--gutter); display: flex; flex-direction: column; justify-content: space-between;
+    overflow-y: auto;
+  }
+  .menu__panel ul { list-style: none; padding: 0; border-top: 1px solid var(--line); }
+  .menu__panel li { border-bottom: 1px solid var(--line); }
+  .menu__panel li a { display: block; padding: 1rem 0; font-family: var(--serif); font-size: 1.9rem; text-decoration: none; }
+  .menu__panel li a[aria-current='page'] { color: var(--sage-deep); }
+  .menu__cta { display: grid; gap: 0.75rem; padding-top: 2rem; }
+  .menu__cta .btn { justify-content: space-between; }
+
+  @media (min-width: 960px) {
+    .header__nav { display: flex; }
+    .menu { display: none; }
+  }
+</style>

@@ -1,0 +1,11 @@
+---
+import logo from '../assets/logo-path.json';
+interface Props { class?: string; title?: string }
+const { class: cls = '', title = 'ROOTELIO' } = Astro.props;
+---
+<svg class={`logo ${cls}`} viewBox={logo.viewBox} role="img" aria-label={title} focusable="false">
+  <path fill="currentColor" d={logo.d} />
+</svg>
+<style>
+  .logo { height: 1em; width: auto; }
+</style>

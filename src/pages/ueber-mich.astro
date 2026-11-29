@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+import Portrait from '../components/Portrait.astro';
+import ContactCta from '../components/ContactCta.astro';
+import { site } from '../config/site';
+
+const principles = [
+  'Ich sage dir ehrlich, wenn du etwas nicht brauchst.',
+  'Ich erkläre Technik so, dass du mitentscheiden kannst.',
+  'Ich baue Lösungen, die man auch in ein paar Jahren noch erweitern kann.',
+  'Ich bin erreichbar – auch nach dem Projekt.',
+];
+---
+<Base
+  title="Über mich – die Person hinter ROOTELIO"
+  description={`ROOTELIO ist ein persönlich geführtes Digitalstudio aus ${site.address.city}. Hier erfährst du, wer dahintersteckt und wie ich arbeite.`}
+  breadcrumbs={[{ name: 'Über mich', href: '/ueber-mich' }]}
+>
+  <section class="about">
+    <div class="wrap about__grid">
+      <div class="about__text">
+        <p class="eyebrow mb-s">Über mich</p>
+        <h1 class="h1">Hi, ich bin {site.firstName}.</h1>
+        <p class="lead mt-m">Hinter ROOTELIO steckt keine Agentur mit Großraumbüro, sondern ich. Das heißt: Du hast von der ersten Frage bis lange nach dem Start einen festen Ansprechpartner – und zwar die Person, die deine Lösung auch entwickelt.</p>
+        <p class="mt-s muted">Ich sitze in {site.address.city} und arbeite vor allem mit Betrieben aus dem {site.region} und der Umgebung – vor Ort, am Telefon oder per Video.</p>
+      </div>
+      <div class="about__photo"><Portrait size="lg" /></div>
+    </div>
+  </section>
+
+  <section class="section section--tint">
+    <div class="wrap grid grid--split">
+      <p class="eyebrow">Haltung</p>
+      <div class="reveal">
+        <h2 class="h2">Erst zuhören, dann bauen</h2>
+        <p class="lead mt-s">Eine digitale Lösung ist nur so gut, wie sie in den Alltag der Menschen passt, die sie jeden Tag benutzen. Deshalb fange ich nicht mit der Technik an, sondern mit deinem Betrieb.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap grid grid--split">
+      <h2 class="h2">Woran ich mich halte</h2>
+      <ol class="principles">
+        {principles.map((p, i) => <li class="reveal"><span>0{i + 1}</span>{p}</li>)}
+      </ol>
+    </div>
+  </section>
+
+  <ContactCta />
+</Base>
+<style>
+  .about { padding-block: clamp(3.5rem, 2rem + 6vw, 7rem) var(--space-l); }
+  .about__grid { display: grid; gap: var(--space-m); align-items: end; }
+  .about__photo { max-width: 420px; }
+  @media (min-width: 900px) { .about__grid { grid-template-columns: 7fr 4fr; } }
+  .principles { list-style: none; padding: 0; border-top: 1px solid var(--line-strong); }
+  .principles li { display: grid; grid-template-columns: 3rem 1fr; padding: 1.35rem 0; border-bottom: 1px solid var(--line); font-family: var(--serif); font-size: var(--step-2); line-height: 1.25; }
+  .principles span { font-family: var(--mono); font-size: var(--step--1); color: var(--sage-deep); padding-top: 0.6em; }
+</style>

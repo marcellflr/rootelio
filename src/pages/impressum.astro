@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../config/site';
+---
+<Base title="Impressum | ROOTELIO" description="Impressum von ROOTELIO – Angaben gemäß § 5 DDG." breadcrumbs={[{ name: 'Impressum', href: '/impressum' }]}>
+  <section class="legal">
+    <div class="wrap prose">
+      <p class="eyebrow">Rechtliches</p>
+      <h1 class="h1">Impressum</h1>
+
+      <h2>Angaben gemäß § 5 DDG</h2>
+      <p>
+        {site.owner}<br />
+        {site.name}<br />
+        {site.address.street}<br />
+        {site.address.zip} {site.address.city}
+      </p>
+
+      <h2>Kontakt</h2>
+      <p>E-Mail: <a href={`mailto:${site.email}`}>{site.email}</a><br />
+      Kontaktformular: <a href="/kontakt">rootelio.de/kontakt</a></p>
+
+      <h2>Umsatzsteuer</h2>
+      <p class="todo">[OFFEN: Umsatzsteuer-Identifikationsnummer gemäß § 27a UStG – oder Hinweis „Gemäß § 19 UStG wird keine Umsatzsteuer berechnet“, falls die Kleinunternehmerregelung genutzt wird.]</p>
+
+      <h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
+      <p>{site.owner}, {site.address.street}, {site.address.zip} {site.address.city}</p>
+    </div>
+  </section>
+</Base>
+<style>
+  .legal { padding-block: clamp(3.5rem, 2rem + 6vw, 7rem) var(--space-l); }
+  .legal h1 { margin-top: 1rem; }
+  .todo { background: #fff4cc; border-left: 3px solid #c9a227; padding: 0.75rem 1rem; font-family: var(--mono); font-size: var(--step--1); }
+</style>

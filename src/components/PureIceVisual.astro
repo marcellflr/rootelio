@@ -1,0 +1,103 @@
+---
+// Schematische Darstellung: Oberfläche (Website) über dem System (Verwaltung).
+// Sobald echte Screenshots vorliegen, können sie hier die Mockups ersetzen.
+interface Props { large?: boolean }
+const { large = false } = Astro.props;
+const rows = [
+  { name: 'Hochzeit · 120 Gäste', date: 'Sa, 14.06.', status: 'Neu', cls: 'new' },
+  { name: 'Firmenfeier · 80 Gäste', date: 'Fr, 20.06.', status: 'Angebot raus', cls: 'offer' },
+  { name: 'Sommerfest Verein', date: 'So, 06.07.', status: 'Gebucht', cls: 'booked' },
+  { name: 'Geburtstag · 40 Gäste', date: 'Sa, 12.07.', status: 'Angebot raus', cls: 'offer' },
+];
+---
+<figure class={`pi reveal ${large ? 'pi--large' : ''}`}>
+  <div class="pi__stage" aria-hidden="true">
+    <div class="pi__layer pi__layer--system">
+      <div class="ui-bar"><span></span><span></span><span></span><b>Verwaltung · Anfragen</b></div>
+      <div class="ui-body">
+        <div class="ui-tabs"><i class="on">Alle</i><i>Neu</i><i>Angebot</i><i>Gebucht</i></div>
+        <table>
+          <tbody>
+            {rows.map((r) => (
+              <tr><td>{r.name}</td><td class="d">{r.date}</td><td><em class={r.cls}>{r.status}</em></td></tr>
+            ))}
+          </tbody>
+        </table>
+        <div class="ui-pdf"><span class="doc"></span>Angebot_2025-041.pdf <small>automatisch erstellt</small></div>
+      </div>
+    </div>
+    <div class="pi__layer pi__layer--surface">
+      <div class="ui-bar"><span></span><span></span><span></span><b>pure-ice24.de</b></div>
+      <div class="ui-site">
+        <p class="s-eyebrow">Eis für Events</p>
+        <p class="s-title">Eis für deine Hochzeit.</p>
+        <div class="s-form">
+          <i>Datum</i><i>Gäste</i><i class="wide">Anlass</i>
+          <b>Anfrage senden</b>
+        </div>
+      </div>
+    </div>
+    <span class="pi__tag pi__tag--surface">Oberfläche</span>
+    <span class="pi__tag pi__tag--system">Darunter</span>
+  </div>
+  <figcaption>Schematische Darstellung mit Beispieldaten: Die Website nimmt Anfragen auf, der Verwaltungsbereich führt sie bis zur Buchung.</figcaption>
+</figure>
+
+<style>
+  .pi { margin: 0; }
+  .pi__stage { position: relative; aspect-ratio: 5 / 4; max-width: 640px; margin-inline: auto; font-family: var(--sans); }
+  .pi--large .pi__stage { max-width: 760px; }
+  .pi__layer {
+    position: absolute; background: #fff; border: 1px solid var(--line); border-radius: 6px; overflow: hidden;
+    box-shadow: 0 1px 0 rgb(19 33 46 / 0.04), 0 18px 40px -24px rgb(19 33 46 / 0.35);
+    transition: transform 0.9s var(--ease);
+  }
+  .pi__layer--system { right: 0; bottom: 0; width: 82%; height: 72%; background: var(--navy); color: var(--paper); border-color: var(--navy-2); }
+  .pi__layer--surface { left: 0; top: 0; width: 62%; height: 58%; }
+  .js .pi:not(.is-in) .pi__layer--surface { transform: translate(6%, 10%); }
+  .pi:hover .pi__layer--surface { transform: translate(-2%, -3%); }
+
+  .ui-bar { display: flex; align-items: center; gap: 5px; padding: 8px 10px; border-bottom: 1px solid var(--line); font-size: 10px; }
+  .pi__layer--system .ui-bar { border-color: var(--line-on-dark); }
+  .ui-bar span { width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: 0.18; }
+  .ui-bar b { font-family: var(--mono); font-weight: 400; margin-left: 8px; opacity: 0.6; }
+
+  .ui-body { padding: 34% 5% 4% 6%; font-size: clamp(8px, 1.3vw, 11.5px); }
+  .ui-tabs { display: flex; gap: 10px; margin-bottom: 8px; font-style: normal; }
+  .ui-tabs i { font-style: normal; opacity: 0.5; }
+  .ui-tabs i.on { opacity: 1; border-bottom: 1px solid var(--sage); }
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: 0.55em 0; border-bottom: 1px solid var(--line-on-dark); white-space: nowrap; }
+  td.d { opacity: 0.6; font-family: var(--mono); padding-inline: 0.8em; }
+  td em { font-style: normal; font-size: 0.9em; padding: 0.15em 0.55em; border-radius: 99px; border: 1px solid var(--line-on-dark); }
+  em.new { background: var(--sage); color: var(--ink); border-color: var(--sage); }
+  em.booked { color: var(--sage); border-color: var(--sage); }
+  .ui-pdf { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-family: var(--mono); opacity: 0.85; }
+  .ui-pdf small { opacity: 0.55; font-size: 0.85em; }
+  .doc { width: 14px; height: 18px; border: 1px solid var(--sage); border-radius: 2px; position: relative; }
+  .doc::after { content: ''; position: absolute; left: 3px; right: 3px; top: 5px; height: 1px; background: var(--sage); box-shadow: 0 3px 0 var(--sage), 0 6px 0 var(--sage); }
+
+  .ui-site { padding: 9% 8%; color: var(--ink); font-size: clamp(8px, 1.3vw, 11.5px); }
+  .s-eyebrow { font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--sage-deep); font-size: 0.85em; }
+  .s-title { font-family: var(--serif); font-size: 2.1em; line-height: 1.05; margin: 0.35em 0 0.9em; }
+  .s-form { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .s-form i { font-style: normal; border: 1px solid var(--line-strong); border-radius: 3px; padding: 0.5em 0.6em; color: var(--ink-2); }
+  .s-form i.wide { grid-column: 1 / -1; }
+  .s-form b { grid-column: 1 / -1; background: var(--ink); color: var(--paper); text-align: center; padding: 0.6em; border-radius: 3px; font-weight: 500; }
+
+  .pi__tag { position: absolute; font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; display: flex; align-items: center; gap: 6px; }
+  .pi__tag::before { content: ''; width: 16px; height: 1px; background: currentColor; }
+  .pi__tag--surface { left: 0; top: calc(58% + 12px); color: var(--ink-2); }
+  .pi__tag--system { right: 0; top: calc(28% - 22px); color: var(--sage-deep); }
+  figcaption { margin: 1.25rem auto 0; font-size: var(--step--1); color: var(--ink-2); max-width: 640px; }
+  .pi--large figcaption { max-width: 760px; }
+  @media (max-width: 600px) {
+    .pi__stage { aspect-ratio: 4 / 5; }
+    .pi__layer--surface { width: 80%; height: 40%; }
+    .pi__layer--system { width: 94%; height: 72%; }
+    .ui-body { padding-top: 30%; font-size: 10px; }
+    .ui-site { font-size: 9.5px; }
+    .pi__tag { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .pi__layer { transition: none; } .js .pi:not(.is-in) .pi__layer--surface { transform: none; } }
+</style>

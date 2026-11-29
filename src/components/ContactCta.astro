@@ -1,0 +1,42 @@
+---
+import Portrait from './Portrait.astro';
+import { site } from '../config/site';
+interface Props { heading?: string; text?: string }
+const {
+  heading = 'Erzähl mir, was dich gerade aufhält.',
+  text = 'Du musst noch nicht wissen, welche Lösung du brauchst. Im kostenlosen Erstgespräch schauen wir gemeinsam drauf – unverbindlich und ohne Verkaufsdruck.',
+} = Astro.props;
+---
+<section class="section section--dark cta" aria-labelledby="cta-heading">
+  <div class="wrap cta__grid">
+    <div>
+      <p class="eyebrow mb-s">Erstgespräch</p>
+      <h2 id="cta-heading" class="cta__heading reveal">{heading}</h2>
+    </div>
+    <div class="cta__side reveal">
+      <p class="lead">{text}</p>
+      <div class="cta__actions">
+        <a href={site.cta.href} class="btn btn--light">{site.cta.label} <span class="arrow" aria-hidden="true">→</span></a>
+        <p class="cta-note">{site.cta.note}</p>
+      </div>
+      <div class="cta__person">
+        <Portrait dark />
+        <div>
+          <p class="cta__name">{site.owner}</p>
+          <a href={`mailto:${site.email}`}>{site.email}</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<style>
+  .cta__grid { display: grid; gap: var(--space-m); }
+  .cta__heading { font-family: var(--serif); font-size: var(--step-4); line-height: 1.04; letter-spacing: -0.02em; text-wrap: balance; }
+  .cta__side { display: grid; gap: 2rem; align-content: end; }
+  .cta__actions { display: grid; gap: 0.75rem; justify-items: start; }
+  .cta__person { display: flex; gap: 1rem; align-items: center; border-top: 1px solid var(--line-on-dark); padding-top: 1.5rem; }
+  .cta__name { font-weight: 550; }
+  .cta__person a { color: var(--sage); text-decoration: none; }
+  .cta__person a:hover { text-decoration: underline; }
+  @media (min-width: 900px) { .cta__grid { grid-template-columns: 7fr 5fr; align-items: end; } }
+</style>

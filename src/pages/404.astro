@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Seite nicht gefunden | ROOTELIO" description="Diese Seite gibt es nicht (mehr)." noindex>
+  <section class="nf">
+    <div class="wrap">
+      <p class="eyebrow mb-s">404</p>
+      <h1 class="display">Diese Seite gibt es nicht.</h1>
+      <p class="lead mt-s">Vielleicht hat sich die Adresse geändert. Von hier aus kommst du weiter:</p>
+      <ul class="nf__links mt-m">
+        <li><a class="link" href="/">Startseite <span class="arrow" aria-hidden="true">→</span></a></li>
+        <li><a class="link" href="/leistungen">Leistungen <span class="arrow" aria-hidden="true">→</span></a></li>
+        <li><a class="link" href="/kontakt">Kontakt <span class="arrow" aria-hidden="true">→</span></a></li>
+      </ul>
+    </div>
+  </section>
+</Base>
+<style>
+  .nf { padding-block: clamp(4rem, 2rem + 8vw, 9rem); }
+  .nf__links { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 1rem 2rem; }
+</style>
