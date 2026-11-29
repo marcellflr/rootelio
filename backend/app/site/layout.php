@@ -39,13 +39,13 @@ if ($key === 'arbeitsweise') $ld[] = ['@context' => 'https://schema.org', '@type
     <nav aria-label="Hauptnavigation"><ul class="nav__links">
       <?php foreach ($nav as $href => $label): ?><li><a href="<?= $r->e($r->link($href)) ?>"<?= $cur($href) ? ' aria-current="page"' : '' ?>><?= $r->e($label) ?></a></li><?php endforeach ?>
     </ul></nav>
-    <a class="btn nav__cta" href="<?= $r->e($r->ctaHref()) ?>" data-cta data-cta-on="<?= $r->e($r->link('/termin')) ?>" data-cta-off="<?= $r->e($r->link('/kontakt')) ?>"><?= $r->e($g['cta_label']) ?></a>
+    <a class="btn nav__cta" href="<?= $r->e($r->link('/kontakt')) ?>"><?= $r->e($g['cta_label']) ?></a>
     <button class="nav__toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="menu" aria-label="Menü öffnen"><span><i></i><i></i></span></button>
   </div>
   <div class="nav__panel" id="menu"><nav aria-label="Menü"><ul>
     <li><a href="<?= $r->e($r->link('/')) ?>">Start</a></li>
     <?php foreach ($nav as $href => $label): ?><li><a href="<?= $r->e($r->link($href)) ?>"><?= $r->e($label) ?></a></li><?php endforeach ?>
-  </ul></nav><a class="btn" href="<?= $r->e($r->ctaHref()) ?>" data-cta data-cta-on="<?= $r->e($r->link('/termin')) ?>" data-cta-off="<?= $r->e($r->link('/kontakt')) ?>"><?= $r->e($g['cta_label']) ?></a><p class="note center" style="margin-top:10px"><?= $r->e($g['cta_note']) ?></p></div>
+  </ul></nav><a class="btn" href="<?= $r->e($r->link('/kontakt')) ?>"><?= $r->e($g['cta_label']) ?></a><p class="note center" style="margin-top:10px"><?= $r->e($g['cta_note']) ?></p></div>
 </header>
 <main id="inhalt">
 <?= $body ?>

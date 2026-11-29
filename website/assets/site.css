@@ -365,3 +365,18 @@ p { text-wrap: pretty; }
 .gallery__item { margin: 0; display: grid; gap: 12px; }
 .gallery__item figcaption { color: var(--text-2); font-size: var(--t-small); max-width: 46ch; padding-inline: 3%; }
 .gallery__note { margin-top: 32px; }
+
+/* Kontaktseite: Terminauswahl neben dem Formular */
+.contact__booking { margin-top: 32px; padding: clamp(20px, 3vw, 28px); border-radius: var(--r-tile); background: var(--bg-2); }
+.contact__booking > .h3 { font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem); }
+.contact__booking > .note { margin: 6px 0 20px; }
+.contact__booking .book { max-width: none; }
+.contact__booking .book__h { font-size: 1.0625rem; margin-bottom: 12px; }
+.contact__booking .book__h + * { margin-bottom: 24px; }
+.contact__booking .book__time { min-height: 44px; }
+.contact__booking .book__form, .contact__booking .book__done { padding: 20px; box-shadow: none; }
+.contact__booking .book__when { font-size: 1.25rem; }
+.contact__intro:has(.contact__booking:not([hidden])) { position: static; }
+.only-narrow { display: none; }
+@media (max-width: 959px) { .only-wide { display: none; } .only-narrow { display: inline; } }
+#termin, #nachricht { scroll-margin-top: 90px; }

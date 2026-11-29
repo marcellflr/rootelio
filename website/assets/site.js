@@ -100,6 +100,14 @@
 (() => {
   const box = document.querySelector('[data-booking]');
   if (!box) return;
+  // Auf der Kontaktseite ist die Buchung optional: ohne freie Termine bleibt sie einfach ausgeblendet
+  const optional = box.hasAttribute('data-booking-optional');
+  const wrap = box.closest('[data-booking-wrap]');
+  const reveal = (on) => {
+    if (!wrap) return;
+    wrap.hidden = !on;
+    if (on && location.hash === '#termin') requestAnimationFrame(() => wrap.scrollIntoView({ block: 'start' }));
+  };
   const API = '/api/termine.php';
   const $ = (s) => box.querySelector(s);
   const show = (name) => box.querySelectorAll('[data-step]').forEach((el) => { el.hidden = el.dataset.step !== name; });
@@ -114,7 +122,7 @@
   const params = new URLSearchParams(location.search);
 
   // ── Absagen über den Link aus der Bestätigungsmail
-  const cancelToken = params.get('absagen');
+  const cancelToken = optional ? null : params.get('absagen');
   if (cancelToken) {
     show('cancel');
     const form = $('[data-cancel-form]');
@@ -150,7 +158,7 @@
     const j = await call();
     slots = (j.ok && j.enabled && j.slots) || [];
     forms = j.forms || {};
-    if (!slots.length) { show('empty'); return; }
+    if (!slots.length) { if (optional) reveal(false); else show('empty'); return; }
     const days = [...new Map(slots.map((s) => [s.date, s])).values()];
     daysEl.innerHTML = days.map((s) => {
       const [wd, dm] = s.day.split(', ');
@@ -161,6 +169,7 @@
     syncForm();
     show('pick');
     renderTimes(days[0].date);
+    if (optional) reveal(true);
   };
   daysEl.addEventListener('click', (e) => { const b = e.target.closest('[data-date]'); if (b) renderTimes(b.dataset.date); });
   timesEl.addEventListener('click', (e) => {
@@ -219,7 +228,7 @@
     if (j.errors) { paint(j.errors); }
     fail(j.message || `Da ist etwas schiefgelaufen. Versuch es bitte noch einmal oder schreib mir an ${mail}.`);
   });
-  load().catch(() => show('empty'));
+  load().catch(() => (optional ? reveal(false) : show('empty')));
 })();
 
 /* Terminbuchung: Buttons stellen sich selbst um, sobald online Termine frei sind –

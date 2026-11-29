@@ -1,9 +1,11 @@
 <?php
 // Aktuelle Version – wird beim Bauen eines Update-Pakets in update.json übernommen.
 return [
-    'version'  => '0.6.4',
+    'version'  => '0.6.5',
     'released' => '2026-11-29',
     'changes'  => [
+        'Kontaktseite: Terminauswahl direkt neben dem Kontaktformular (erscheint nur, wenn Termine frei sind)',
+        '„Lass uns sprechen“ führt wieder immer zur Kontaktseite, „Termin buchen“ springt dort zur Terminauswahl',
         'Fix: „Termin buchen“ auf Kontaktseite und Buttons erscheint jetzt automatisch, sobald online Termine frei sind – ohne die Website neu zu veröffentlichen',
         'Neu: echte Referenzbilder von Pure Ice 24 (mit Beispieldaten) – Titelbild und Galerie „Einblicke“ auf der Projektseite, Titelbild auch auf Startseite und Projektübersicht',
         'CMS: mitgelieferte Bilder sind im Editor auswählbar und gehen beim Speichern nicht mehr verloren',

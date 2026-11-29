@@ -192,10 +192,10 @@ final class SiteRenderer
         try { return Bookings::enabled(); } catch (Throwable) { return false; }
     }
 
-    /** Ziel des Haupt-Buttons: Terminbuchung, wenn aktiv – sonst Kontaktformular */
+    /** Ziel der Haupt-Buttons: immer die Kontaktseite (dort stehen Terminauswahl und Formular nebeneinander) */
     public function ctaHref(): string
     {
-        return $this->link($this->booking() ? '/termin' : '/kontakt');
+        return $this->link('/kontakt') . ($this->booking() ? '#termin' : '');
     }
 
     public function services(): array

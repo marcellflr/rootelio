@@ -443,11 +443,14 @@ if (Db::driver() === 'sqlite') {
 echo "Termin-Buttons ohne Neuveröffentlichen\n";
 Settings::set('booking_enabled', '0');
 $k = (new SiteRenderer(SiteContent::all()))->render('kontakt');
-check('Kontakt: Termin-Button vorhanden, aber versteckt', (bool)preg_match('#<p class="contact__book" data-booking-only hidden>#', $k));
-check('Buttons tragen beide Ziele (Termin/Kontakt)', str_contains($k, 'data-cta-on="/termin"') && str_contains($k, 'data-cta-off="/kontakt"'));
+check('Kontakt: Terminauswahl eingebaut, zunächst versteckt (JS blendet sie bei freien Terminen ein)', str_contains($k, 'data-booking-wrap hidden') && str_contains($k, 'data-booking-optional'));
+check('Kontaktformular bleibt auf der Seite', str_contains($k, 'id="nachricht"') && str_contains($k, 'data-contact'));
+check('Nav-Button immer zur Kontaktseite', (bool)preg_match('#class="btn nav__cta" href="/kontakt"#', $k));
 Settings::set('booking_enabled', '1');
-$k = (new SiteRenderer(SiteContent::all()))->render('kontakt');
-check('Bei eingeschalteter Buchung sichtbar', (bool)preg_match('#<p class="contact__book" data-booking-only>#', $k));
+$l = (new SiteRenderer(SiteContent::all()))->render('leistungen');
+check('Paket-Links springen zur Terminauswahl auf der Kontaktseite', str_contains($l, 'data-cta-on="/kontakt#termin"'));
+$t = (new SiteRenderer(SiteContent::all()))->render('termin');
+check('/termin bleibt eigenständig (Links aus Mails)', str_contains($t, 'data-booking ') && !str_contains($t, 'data-booking-optional'));
 
 echo "Kalender (iCloud)\n";
 $sample = "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nDTSTART;TZID=Europe/Berlin:20261201T180000\r\nDTEND;TZID=Europe/Berlin:20261201T190000\r\nSUMMARY:Geheim\r\nEND:VEVENT\r\n"

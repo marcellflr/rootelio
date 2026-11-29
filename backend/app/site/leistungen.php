@@ -23,7 +23,7 @@
         <?php if (($pk['for_whom'] ?? '') !== ''): ?><p><?= $r->e($pk['for_whom']) ?></p><?php endif ?>
         <?php if ($pk['items'] ?? []): ?><ul class="checks"><?php foreach ($pk['items'] as $it): ?><li><?= $r->e($it) ?></li><?php endforeach ?></ul><?php endif ?>
         <?php if (($pk['price'] ?? '') !== ''): ?><p class="package__price"><?= $r->e($pk['price']) ?></p><?php endif ?>
-        <a class="more" href="<?= $r->e($r->ctaHref()) ?>" data-cta data-cta-on="<?= $r->e($r->link('/termin')) ?>" data-cta-off="<?= $r->e($r->link('/kontakt')) ?>" data-label-on="Erstgespräch buchen" data-label-off="Darüber sprechen"><?= $r->booking() ? 'Erstgespräch buchen' : 'Darüber sprechen' ?></a>
+        <a class="more" href="<?= $r->e($r->ctaHref()) ?>" data-cta data-cta-on="<?= $r->e($r->link('/kontakt')) ?>#termin" data-cta-off="<?= $r->e($r->link('/kontakt')) ?>" data-label-on="Erstgespräch buchen" data-label-off="Darüber sprechen"><?= $r->booking() ? 'Erstgespräch buchen' : 'Darüber sprechen' ?></a>
       </article>
       <?php endforeach ?>
     </div>
