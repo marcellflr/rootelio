@@ -54,7 +54,7 @@
       <ul class="chips" aria-label="Umfang"><?php foreach ($pi['chips'] as $x): ?><li><?= $r->e($x) ?></li><?php endforeach ?></ul>
       <div class="actions"><a class="btn btn--light" href="<?= $r->e($r->link('/projekte/pure-ice-24')) ?>">Zum Projekt</a></div>
     </div>
-    <div class="reveal"><?php if ($pi['image']['src']): ?><div class="shot"><?= $r->img($pi['image']) ?></div><?php else: require __DIR__ . '/_mock.php'; endif ?></div>
+    <div class="reveal"><?php if ($pi['image']['src']): ?><div class="<?= $r->shotClass($pi['image']) ?>"><?= $r->img($pi['image']) ?></div><?php else: require __DIR__ . '/_mock.php'; endif ?></div>
   </div>
 </section>
 

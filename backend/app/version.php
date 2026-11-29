@@ -1,9 +1,11 @@
 <?php
 // Aktuelle Version – wird beim Bauen eines Update-Pakets in update.json übernommen.
 return [
-    'version'  => '0.6.2',
+    'version'  => '0.6.3',
     'released' => '2026-11-29',
     'changes'  => [
+        'Neu: echte Referenzbilder von Pure Ice 24 (mit Beispieldaten) – Titelbild und Galerie „Einblicke“ auf der Projektseite, Titelbild auch auf Startseite und Projektübersicht',
+        'CMS: mitgelieferte Bilder sind im Editor auswählbar und gehen beim Speichern nicht mehr verloren',
         'Video-Anbieter einstellbar (Termine › Einstellungen): meet.jit.si, Freifunk München (Server in Deutschland, ohne Anmeldung) oder eigener Jitsi-Server',
         'Video-Links werden pro Buchung gespeichert – ein Anbieterwechsel ändert keine bereits verschickten Links',
         'Datenschutz: Anonymisierung nach 12 Monaten erfasst jetzt auch Terminbuchungen, Gesprächsnotizen und Verlaufseinträge',

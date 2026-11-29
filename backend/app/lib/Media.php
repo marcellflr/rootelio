@@ -85,6 +85,15 @@ final class Media
 
     public static function size(string $src): ?array
     {
+        // Mitgelieferte Bilder (z. B. Referenzen) liegen im Website-Ordner
+        if (str_starts_with($src, '/assets/')) {
+            try {
+                $root = Updater::websiteRoot();
+                $info = $root && preg_match('#^/assets/[A-Za-z0-9._/-]+$#', $src) ? @getimagesize($root . $src) : false;
+            } catch (Throwable) { $info = false; }
+            if (!$info) $info = @getimagesize(dirname(APP_ROOT, 2) . '/website' . $src); // Entwicklung/Paketbau
+            return $info ? ['w' => (int)$info[0], 'h' => (int)$info[1]] : null;
+        }
         $file = basename($src);
         $r = Db::one('SELECT width, height FROM cms_media WHERE file = ?', [$file]);
         return $r ? ['w' => (int)$r['width'], 'h' => (int)$r['height']] : null;

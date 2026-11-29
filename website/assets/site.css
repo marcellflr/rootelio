@@ -357,3 +357,11 @@ p { text-wrap: pretty; }
 .book__done, .book__cancel { gap: 16px; }
 .book__done:focus { outline: none; }
 .book .form textarea { min-height: 0; }
+
+/* Referenzbilder mit eingebautem Browserfenster */
+.shot--bare { border-radius: 0; box-shadow: none; background: none; overflow: visible; }
+.gallery { display: grid; gap: clamp(32px, 4vw, 56px) 32px; margin-top: 40px; }
+@media (min-width: 900px) { .gallery { grid-template-columns: repeat(2, 1fr); } }
+.gallery__item { margin: 0; display: grid; gap: 12px; }
+.gallery__item figcaption { color: var(--text-2); font-size: var(--t-small); max-width: 46ch; padding-inline: 3%; }
+.gallery__note { margin-top: 32px; }

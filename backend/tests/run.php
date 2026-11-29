@@ -453,6 +453,25 @@ check('Ganztägig, „frei“ und abgesagt ignoriert', count($ev) === 2);
 check('Ganztägig optional blockierend', count(CalDav::eventsFromIcs($sample, true)) === 3);
 check('Überschneidung erkannt', CalDav::isBusy(strtotime('2026-12-01 18:30'), strtotime('2026-12-01 19:00'), $ev) && !CalDav::isBusy(strtotime('2026-12-01 19:00'), strtotime('2026-12-01 19:30'), $ev));
 
+echo "Referenzbilder\n";
+$pi = SiteContent::page('pure-ice-24');
+check('Standard: Titelbild + 5 Einblicke', $pi['image']['src'] === '/assets/referenzen/pure-ice-24.webp' && count($pi['gallery']) === 5);
+foreach (array_merge([$pi['image']['src']], array_map(fn($x) => $x['image']['src'], $pi['gallery'])) as $src) {
+    if (!is_file(dirname(__DIR__, 2) . '/website' . $src)) { check("Datei fehlt: $src", false); }
+}
+check('Alle Referenzbilder liegen im Website-Ordner', true);
+SiteContent::save('pure-ice-24', $pi, (int)$owner['id']);
+$pi2 = (new ReflectionClass('SiteContent'))->getProperty('cache'); $pi2->setValue(null, null);
+$after = SiteContent::page('pure-ice-24');
+check('Speichern im CMS behält mitgelieferte Bilder', $after['image']['src'] === '/assets/referenzen/pure-ice-24.webp' && count($after['gallery']) === 5);
+$bad = $pi; $bad['image']['src'] = '/assets/../app/config.php';
+SiteContent::save('pure-ice-24', $bad, (int)$owner['id']); $pi2->setValue(null, null);
+check('Fremde Pfade werden verworfen', SiteContent::page('pure-ice-24')['image']['src'] === '');
+SiteContent::save('pure-ice-24', $pi, (int)$owner['id']); $pi2->setValue(null, null);
+$html = (new SiteRenderer(SiteContent::all()))->render('pure-ice-24');
+check('Seite: Titelbild ohne Doppelrahmen, Galerie mit Bildunterschriften', str_contains($html, 'shot shot--bare') && substr_count($html, 'gallery__item') === 5 && str_contains($html, 'Preisschätzung'));
+check('Bilder mit festen Maßen (kein Springen beim Laden)', (bool)preg_match('#pure-ice-24\.webp" alt="[^"]+" width="2000" height="1400"#', $html));
+
 echo "\n$pass bestanden, $fail fehlgeschlagen\n";
 exec('rm -r ' . escapeshellarg($tmp));
 exit($fail ? 1 : 0);

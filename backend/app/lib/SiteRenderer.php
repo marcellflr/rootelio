@@ -180,6 +180,12 @@ final class SiteRenderer
         return (string)ob_get_clean();
     }
 
+    /** Rahmen für Screenshots: Mitgelieferte Referenzbilder haben ihr Browserfenster schon eingebaut */
+    public function shotClass(array $img): string
+    {
+        return str_starts_with((string)($img['src'] ?? ''), '/assets/referenzen/') ? 'shot shot--bare' : 'shot';
+    }
+
     /** Ist die Online-Terminbuchung eingeschaltet? (ohne Datenbank, z. B. im Installationspaket: nein) */
     public function booking(): bool
     {

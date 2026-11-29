@@ -181,7 +181,19 @@ final class SiteSchema
                 'client' => ['type' => 'text', 'label' => 'Kunde', 'default' => 'Pure Ice 24 – Eis für Events und Eisautomaten'],
                 'services' => ['type' => 'text', 'label' => 'Leistungen', 'default' => 'Website, Webanwendung, Automatisierung'],
                 'live_url' => ['type' => 'text', 'label' => 'Live-Adresse', 'default' => 'https://pure-ice24.de'],
-                'image' => ['type' => 'image', 'label' => 'Bild / Screenshot', 'default' => ['src' => '', 'alt' => 'Website und Verwaltungsbereich von Pure Ice 24'], 'hint' => 'Querformat, z. B. ein Screenshot. Ohne Bild erscheint eine schematische Darstellung.'],
+                'image' => ['type' => 'image', 'label' => 'Bild / Screenshot', 'default' => ['src' => '/assets/referenzen/pure-ice-24.webp', 'alt' => 'Website von Pure Ice 24 und dahinter der Verwaltungsbereich mit der Anfragenübersicht'], 'hint' => 'Querformat, z. B. ein Screenshot. Ohne Bild erscheint eine schematische Darstellung.'],
+                'gallery_title' => ['type' => 'text', 'label' => 'Einblicke: Überschrift', 'default' => 'Einblicke'],
+                'gallery' => ['type' => 'repeat', 'label' => 'Einblicke (Screenshots)', 'item' => 'Bild', 'fields' => [
+                    'image' => ['type' => 'image', 'label' => 'Bild'],
+                    'caption' => ['type' => 'text', 'label' => 'Bildunterschrift'],
+                ], 'default' => [
+                    ['image' => ['src' => '/assets/referenzen/pure-ice-24-website.webp', 'alt' => 'Startseite von pure-ice24.de'], 'caption' => 'Die Website: klar, was es gibt – und ein Weg zur Anfrage.'],
+                    ['image' => ['src' => '/assets/referenzen/pure-ice-24-anfrageformular.webp', 'alt' => 'Anfrageformular mit Anlass, Datum, Gästezahl und Preisschätzung'], 'caption' => 'Das Anfrageformular fragt alles ab, was fürs Angebot nötig ist – und zeigt direkt eine Preisschätzung.'],
+                    ['image' => ['src' => '/assets/referenzen/pure-ice-24-anfragen.webp', 'alt' => 'Anfragenübersicht im Verwaltungsbereich mit Status'], 'caption' => 'Alle Anfragen an einem Ort, mit Status statt Postfach-Chaos.'],
+                    ['image' => ['src' => '/assets/referenzen/pure-ice-24-anfrage.webp', 'alt' => 'Eine Anfrage im Detail mit allen Angaben zum Event'], 'caption' => 'Jede Anfrage mit allen Angaben, Verlauf und Antwort direkt aus dem System.'],
+                    ['image' => ['src' => '/assets/referenzen/pure-ice-24-angebot.webp', 'alt' => 'Angebotsliste und ein automatisch erzeugtes Angebot als PDF'], 'caption' => 'Angebote entstehen aus der Anfrage – als PDF mit Link zur Online-Annahme.'],
+                ]],
+                'gallery_note' => ['type' => 'text', 'label' => 'Hinweis unter den Bildern', 'default' => 'Screenshots mit Beispieldaten – echte Kundendaten zeige ich nicht.'],
                 'sections' => ['type' => 'repeat', 'label' => 'Die Geschichte', 'item' => 'Abschnitt', 'fields' => [
                     'eyebrow' => ['type' => 'text', 'label' => 'Kleine Überschrift'], 'heading' => ['type' => 'text', 'label' => 'Überschrift'], 'text' => ['type' => 'markup', 'label' => 'Text'],
                 ], 'default' => [

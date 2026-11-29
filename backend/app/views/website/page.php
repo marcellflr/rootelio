@@ -16,6 +16,18 @@ $field = function (string $name, array $f, $value, string $id) use (&$field, $me
             $src = (string)($value['src'] ?? '');
             $h = '<fieldset class="field imgfield"><legend>' . e($f['label']) . '</legend>' . $hint . '<div class="imgpick" role="radiogroup">';
             $h .= '<label class="imgpick__item imgpick__none"><input type="radio" name="' . e($name) . '[src]" value=""' . ($src === '' ? ' checked' : '') . '><span>Kein Bild</span></label>';
+            // Mitgelieferte Referenzbilder (Website-Ordner) zusätzlich anbieten – sonst gingen sie beim Speichern verloren
+            static $bundled = null;
+            if ($bundled === null) {
+                $bundled = [];
+                $root = Updater::websiteRoot();
+                foreach ($root ? (glob($root . '/assets/referenzen/*.{webp,jpg,jpeg,png}', GLOB_BRACE) ?: []) : [] as $fp) $bundled[] = '/assets/referenzen/' . basename($fp);
+            }
+            $opts = $bundled;
+            if ($src !== '' && !str_starts_with($src, '/media/') && !in_array($src, $opts, true)) $opts[] = $src;
+            foreach ($opts as $v) {
+                $h .= '<label class="imgpick__item"><input type="radio" name="' . e($name) . '[src]" value="' . e($v) . '"' . ($src === $v ? ' checked' : '') . '><img src="' . e($siteUrl . $v) . '" alt="" loading="lazy"><span class="sr-only">' . e(basename($v)) . '</span></label>';
+            }
             foreach ($media as $m) {
                 $v = '/media/' . $m['file'];
                 $h .= '<label class="imgpick__item"><input type="radio" name="' . e($name) . '[src]" value="' . e($v) . '"' . ($src === $v ? ' checked' : '') . '><img src="' . e($siteUrl . $v) . '" alt="" loading="lazy"><span class="sr-only">' . e($m['file']) . '</span></label>';

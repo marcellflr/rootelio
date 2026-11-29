@@ -64,7 +64,7 @@ final class SiteContent
                 return array_values(array_filter(array_map(fn($l) => trim((string)$l), $lines ?: []), fn($l) => $l !== ''));
             case 'image':
                 $src = is_array($v) ? $str($v['src'] ?? '') : '';
-                if ($src !== '' && !preg_match('#^/media/[A-Za-z0-9._-]+$#', $src)) $src = '';
+                if ($src !== '' && !preg_match('#^/(media|assets/referenzen)/[A-Za-z0-9._-]+$#', $src)) $src = '';
                 return ['src' => $src, 'alt' => is_array($v) ? mb_substr($str($v['alt'] ?? ''), 0, 200) : ''];
             case 'repeat':
                 $items = [];
