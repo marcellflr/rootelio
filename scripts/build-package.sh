@@ -1,0 +1,92 @@
+#!/usr/bin/env bash
+# Baut das Installationspaket für All-Inkl: Website + Werkbank in einem ZIP.
+#   bash scripts/build-package.sh
+# Ergebnis: release/rootelio-paket-JJJJMMTT.zip
+# ACHTUNG: Das ZIP enthält einen Setup-Code und den Schlüssel für das Kontaktformular – nicht ins Git, nicht weitergeben.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+STAMP=$(date +%Y%m%d)
+OUT=release
+NAME=rootelio-paket-$STAMP
+BUILD=$OUT/build/$NAME
+rm -rf "$OUT/build" && mkdir -p "$BUILD"
+
+echo "→ Website bauen"
+npm run build >/dev/null
+mkdir -p "$BUILD/rootelio.de"
+cp -a dist/. "$BUILD/rootelio.de/"
+
+echo "→ Werkbank kopieren"
+mkdir -p "$BUILD/werkbank"
+rsync -a --exclude 'tests/' --exclude 'app/config.php' --exclude 'app/install-secrets.php' \
+  --exclude 'storage/*' --include 'storage/.htaccess' --exclude '.gitignore' backend/ "$BUILD/werkbank/"
+mkdir -p "$BUILD/werkbank/storage" && cp backend/storage/.htaccess "$BUILD/werkbank/storage/.htaccess"
+
+echo "→ Schlüssel erzeugen"
+ALPHA=ABCDEFGHJKLMNPQRSTUVWXYZ23456789
+code_part() { local s=""; for _ in 1 2 3 4; do s+=${ALPHA:$(( $(od -An -N2 -tu2 /dev/urandom) % ${#ALPHA} )):1}; done; echo "$s"; }
+SETUP_CODE="$(code_part)-$(code_part)-$(code_part)"
+INTAKE_TOKEN=$(od -An -N24 -tx1 /dev/urandom | tr -d ' \n')
+
+cat > "$BUILD/werkbank/app/install-secrets.php" <<EOF
+<?php
+// Einmalig für den Einrichtungsassistenten. Wird nach der Einrichtung automatisch gelöscht.
+return ['setup_code' => '$SETUP_CODE', 'intake_token' => '$INTAKE_TOKEN'];
+EOF
+cat > "$BUILD/rootelio.de/api/kontakt.config.php" <<EOF
+<?php
+// Verbindung Kontaktformular → Werkbank. Ist die Werkbank nicht erreichbar, geht die Anfrage per Mail raus.
+return ['intake_url' => 'https://app.rootelio.de/api/anfrage', 'intake_token' => '$INTAKE_TOKEN'];
+EOF
+
+cat > "$BUILD/LIESMICH.txt" <<EOF
+ROOTELIO – Installationspaket ($STAMP)
+=====================================
+
+Dein Setup-Code:   $SETUP_CODE
+(Wird einmal im Einrichtungsassistenten gebraucht. Dieses Paket nicht weitergeben.)
+
+
+VORBEREITUNG IM KAS (all-inkl.com → Login → KAS)
+------------------------------------------------
+1. Domain rootelio.de: SSL-Schutz aktivieren (Let's Encrypt).
+2. Subdomain app.rootelio.de anlegen, SSL aktivieren.
+3. PHP-Version für beide auf 8.1 oder neuer stellen (Domain bearbeiten → PHP-Version).
+4. Datenbanken → Neue Datenbank. Name, Benutzer und Passwort notieren.
+5. E-Mail → Postfächer info@rootelio.de und marcel@rootelio.de anlegen (falls noch nicht da).
+   Den Server-Namen notieren (Muster: w01a2b3c.kasserver.com).
+
+
+HOCHLADEN (FTP/SFTP, z. B. mit FileZilla)
+-----------------------------------------
+Dieses ZIP vorher auf deinem Rechner entpacken (Doppelklick). FTP kann keine ZIPs entpacken.
+
+1. Ordner „werkbank“ komplett in dein Webspace-Hauptverzeichnis hochladen  →  /werkbank/
+2. Den INHALT von „rootelio.de“ in das Verzeichnis der Domain rootelio.de hochladen.
+   Wichtig: auch die versteckte Datei .htaccess (in FileZilla: Server → Versteckte Dateien anzeigen).
+3. Im KAS das Ziel der Subdomain app.rootelio.de auf  /werkbank/public/  setzen.
+
+
+EINRICHTEN
+----------
+1. https://app.rootelio.de aufrufen → der Einrichtungsassistent öffnet sich.
+2. Setup-Code, Datenbank, Postfach-Passwörter und deinen Zugang eintragen → „Einrichten“.
+3. Die angezeigte Cronjob-Adresse im KAS unter Tools → Cronjobs eintragen (alle 10 Minuten).
+4. Anmelden und die Zwei-Faktor-App einrichten (z. B. Aegis, Google Authenticator, Bitwarden).
+
+Fertig. Das Kontaktformular auf rootelio.de ist bereits mit der Werkbank verbunden.
+
+
+VOR DEM LIVEGANG
+----------------
+- AV-Vertrag im KAS abschließen (Verwaltung → AV-Vertrag).
+- Datenschutzerklärung prüfen lassen (steht als Entwurf auf der Website).
+- Foto auf „Über mich“ ergänzen.
+EOF
+
+echo "→ ZIP packen"
+(cd "$OUT/build" && rm -f "../$NAME.zip" && zip -qr -X "../$NAME.zip" "$NAME")
+rm -rf "$OUT/build"
+SIZE=$(du -h "$OUT/$NAME.zip" | cut -f1)
+echo "✓ $OUT/$NAME.zip ($SIZE) – Setup-Code: $SETUP_CODE"

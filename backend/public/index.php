@@ -20,6 +20,11 @@ $path = '/' . trim(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
 foreach (glob(APP_ROOT . '/controllers/*.php') as $c) require $c;
+if (NEEDS_INSTALL) {
+    if ($path !== '/setup') redirect('setup');
+    install_wizard();
+    exit;
+}
 if ($path !== '/setup' && !str_starts_with($path, '/api/')) Schema::upgradeIfNeeded();
 
 $routes = [

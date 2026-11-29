@@ -195,3 +195,4 @@ fieldset { border: 0; padding: 0; min-width: 0; }
 legend { padding: 0; margin-bottom: 6px; }
 code { font: 13px var(--mono); background: var(--paper-2); padding: 1px 5px; border-radius: 4px; }
 @media (min-width: 901px) { .app { background: linear-gradient(to right, var(--navy) 236px, transparent 236px); } }
+.bare__box--wide { max-width: 640px; }

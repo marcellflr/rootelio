@@ -9,3 +9,6 @@ dist/
 
 # Server-Konfiguration des Kontaktformulars (enthält Token)
 public/api/kontakt.config.php
+
+# Installationspakete (enthalten Setup-Code und Schlüssel)
+release/

@@ -10,7 +10,7 @@
 </head>
 <body>
 <main class="bare">
-  <div class="bare__box">
+  <div class="bare__box<?= !empty($wide) ? ' bare__box--wide' : '' ?>">
     <div class="bare__brand"><img src="/favicon.svg" alt=""><div class="bare__word"><b>ROOTELIO</b><span>Werkbank</span></div></div>
     <?php if ($flash): ?><div class="flash<?= $flash['type'] === 'error' ? ' flash--error' : '' ?>" role="status"><?= e($flash['msg']) ?></div><?php endif ?>
     <?= $content ?>

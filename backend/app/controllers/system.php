@@ -107,6 +107,27 @@ function system_mail(): void
     $result = null;
     if (is_post()) {
         Csrf::check();
+        if (post('do') === 'password') {
+            $key = post('account');
+            $cfg = $GLOBALS['config'];
+            if (!isset($cfg['mail_accounts'][$key])) abort(404);
+            $pw = (string)($_POST['password'] ?? '');
+            $acc = $cfg['mail_accounts'][$key];
+            $server = $acc['imap']['host'] . ((int)$acc['imap']['port'] !== 993 ? ':' . $acc['imap']['port'] : '');
+            $new = array_replace($acc, ConfigFile::mailServer(post('server') ?: $server, $acc['address'], $pw));
+            try {
+                new Imap($new['imap']);
+            } catch (Throwable $ex) {
+                flash($acc['address'] . ': ' . MailAccounts::explain($ex->getMessage()), 'error');
+                redirect('postfaecher');
+            }
+            $cfg['mail_accounts'][$key] = $new;
+            ConfigFile::write($cfg);
+            Settings::set("mail_error_$key", '');
+            Activity::log('settings', '', null, 'Postfach-Zugang ' . $acc['address']);
+            flash($acc['address'] . ' ist verbunden.');
+            redirect('postfaecher');
+        }
         Settings::set('mail_sync_at', '0');
         $result = MailSync::runAll();
     }

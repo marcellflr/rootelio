@@ -6,11 +6,9 @@ define('PUBLIC_ROOT', dirname(__DIR__) . '/public');
 define('STORAGE_ROOT', dirname(__DIR__) . '/storage');
 
 $configFile = getenv('WERKBANK_CONFIG') ?: APP_ROOT . '/config.php';
-if (!is_file($configFile)) {
-    http_response_code(500);
-    exit('Konfiguration fehlt: app/config.example.php nach app/config.php kopieren und ausfüllen.');
-}
-$GLOBALS['config'] = require $configFile;
+// Ohne Konfiguration läuft nur der Einrichtungsassistent (/setup)
+define('NEEDS_INSTALL', !is_file($configFile));
+$GLOBALS['config'] = NEEDS_INSTALL ? [] : require $configFile;
 
 if (config('env') === 'development') {
     ini_set('display_errors', '1');
