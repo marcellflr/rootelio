@@ -51,11 +51,11 @@ $seoKeys = ['seo_title', 'seo_description'];
 <form method="post" class="editor" data-guard>
   <?= Csrf::field() ?>
   <section class="card"><div class="card__body stack-form">
-    <?php foreach ($schema['fields'] as $k => $f) if (!in_array($k, $seoKeys, true)) echo $field("f[$k]", $f, $data[$k] ?? '', "f-$k"); ?>
+    <?php foreach ($schema['fields'] as $k => $f) if (!in_array($k, $seoKeys, true)) echo $field("f[$k]", $f, $content[$k] ?? '', "f-$k"); ?>
   </div></section>
   <?php if (isset($schema['fields']['seo_title'])): ?>
   <details class="card disclosure"><summary>Google & Teilen <span class="muted">· Titel und Beschreibung in Suchergebnissen</span></summary>
-    <div class="card__body stack-form"><?php foreach ($seoKeys as $k) echo $field("f[$k]", $schema['fields'][$k], $data[$k] ?? '', "f-$k"); ?></div></details>
+    <div class="card__body stack-form"><?php foreach ($seoKeys as $k) echo $field("f[$k]", $schema['fields'][$k], $content[$k] ?? '', "f-$k"); ?></div></details>
   <?php endif ?>
   <div class="savebar">
     <button class="btn btn--ghost" type="submit" name="do" value="save">Speichern</button>

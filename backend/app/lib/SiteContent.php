@@ -34,6 +34,10 @@ final class SiteContent
         if ($schema === null) throw new InvalidArgumentException('Unbekannte Seite');
         $data = [];
         foreach ($schema as $key => $f) $data[$key] = self::clean($f, $input[$key] ?? null);
+        // Sicherheitsnetz: Ein komplett leeres Formular überschreibt keine Inhalte
+        if (!array_filter($data, fn($x) => $x !== '' && $x !== [] && $x !== ['src' => '', 'alt' => ''])) {
+            throw new RuntimeException('Nichts gespeichert: Das Formular kam leer an. Bitte die Seite neu laden und noch einmal versuchen.');
+        }
         $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         if (Db::value('SELECT COUNT(*) FROM cms_pages WHERE page = ?', [$page])) {
             Db::run('UPDATE cms_pages SET data = ?, updated_at = ?, updated_by = ? WHERE page = ?', [$json, now(), $userId, $page]);

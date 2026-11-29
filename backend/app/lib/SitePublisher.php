@@ -25,6 +25,12 @@ final class SitePublisher
         // Auswahl „Worum geht’s?“ für die Prüfung im Kontaktformular
         $topics = ($content ?? SiteContent::all())['kontakt']['topics'] ?? [];
         self::write("$dir/api/kontakt.topics.php", "<?php\n// Erzeugt von der Werkbank beim Veröffentlichen.\nreturn " . var_export(array_values($topics), true) . ";\n");
+        // Verbindung Kontaktformular → Werkbank immer passend zur aktuellen Konfiguration schreiben
+        $token = (string)config('intake_token', '');
+        $base = rtrim((string)config('base_url', ''), '/');
+        if ($content === null && strlen($token) >= 32 && $base !== '') {
+            self::write("$dir/api/kontakt.config.php", "<?php\n// Erzeugt von der Werkbank beim Veröffentlichen – nicht von Hand ändern.\nreturn " . var_export(['intake_url' => $base . '/api/anfrage', 'intake_token' => $token], true) . ";\n");
+        }
         // Reste der früheren Astro-Website entfernen
         foreach (['sitemap-index.xml', 'sitemap-0.xml'] as $old) @unlink("$dir/$old");
         if ($content === null) {

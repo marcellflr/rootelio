@@ -151,6 +151,8 @@ check('Liste: leere Zeilen entfernt', $h['pains'] === ['Eins', 'Zwei']);
 check('Wiederholung: Löschen und leere Einträge', count($h['reasons']) === 1 && $h['reasons'][0]['title'] === 'A');
 check('Nicht gesendete Felder fallen auf Startinhalt? (nein – bewusst leer gespeichert)', $h['approach_title'] === '');
 SiteContent::save('global', SiteContent::page('global') + ['portrait' => ['src' => '/media/../../app/config.php', 'alt' => 'x']], (int)$owner['id']);
+try { SiteContent::save('kontakt', [], (int)$owner['id']); $wiped = true; } catch (RuntimeException) { $wiped = false; }
+check('Leeres Formular überschreibt nichts', !$wiped && SiteContent::page('kontakt')['title'] !== '');
 check('Bildpfad außerhalb /media/ wird verworfen', SiteContent::page('global')['portrait']['src'] === '');
 SiteContent::save('global', array_replace(SiteContent::page('global'), ['portrait' => ['src' => '/media/marcel-abc123.jpg', 'alt' => 'Marcel']]), (int)$owner['id']);
 check('Gültiger Bildpfad bleibt', SiteContent::page('global')['portrait']['src'] === '/media/marcel-abc123.jpg');

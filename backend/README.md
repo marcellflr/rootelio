@@ -18,6 +18,7 @@ Internes Backend: Jede Anfrage – Website-Formular, Mail an `info@` oder `marce
 | Projekte | Phasen wie auf der Website (Verstehen → Durchdenken → Entwickeln → Betreuung), Notizen mit Vorlage „Erstgespräch“, Aufgaben, Dateien, Links, Verweis auf den Passwort-Tresor, Mitglieder. |
 | Kunden | Kundenakte entsteht automatisch beim Projekt; neue Tickets derselben Adresse werden zugeordnet. |
 | System | Team & Rechte, Postfach-Status, Einstellungen, Textbausteine, nächtliche Backups, Protokoll. |
+| Website (CMS) | Alle Texte, Listen, Bilder und Google-Angaben von rootelio.de bearbeiten. Speichern → Vorschau → Veröffentlichen schreibt statische HTML-Seiten in den Ordner der Website. Mediathek mit automatischer Verkleinerung. Inhalte liegen in der Datenbank und überstehen Updates. |
 | Datenschutz | Abgesagte Tickets ohne Projekt werden nach 12 Monaten (einstellbar) anonymisiert. Dateien liegen in der Datenbank (Teil jedes Backups). Strenge CSP, `noindex`. |
 
 ## Installation auf All-Inkl
@@ -45,10 +46,16 @@ Internes Backend: Jede Anfrage – Website-Formular, Mail an `info@` oder `marce
 
 Team & Rechte → Zugang anlegen → Rolle wählen → Einmal-Passwort **persönlich** weitergeben. Die Person richtet bei der ersten Anmeldung ihre 2FA ein. Für einen Unterstützer: Rolle „Unterstützung“, kein Postfach – er sieht nur, was du ihm zuweist.
 
+## Website
+
+Die Website wird von der Werkbank erzeugt (`app/site/*.php` + Inhalte aus `app/lib/SiteSchema.php`). Statische Dateien (Stylesheet, Skript, Kontaktformular) liegen im Repo unter `website/` und kommen per Update-Paket auf den Server. Nach jedem Update erzeugt die Werkbank die Seiten mit deinen Inhalten neu.
+
+Ohne Datenbank (z. B. fürs Installationspaket): `php backend/tools/render-site.php <ordner>`.
+
 ## Tests
 
 ```bash
-php tests/run.php          # 50 Logik-Tests (SQLite, ohne Netzwerk)
+php tests/run.php          # 69 Logik-Tests (SQLite, ohne Netzwerk)
 ```
 
 `tests/e2e.cjs` ist ein Browser-Test (Playwright) gegen einen laufenden Server mit Test-IMAP-Server (Dovecot) – siehe Kommentare in der Datei.

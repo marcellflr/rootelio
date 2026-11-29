@@ -28,7 +28,12 @@ function website_page(string $key): void
             Activity::log('website', 'page', null, $schema['title'] . ': auf Startinhalt zurückgesetzt');
             flash('Auf den Startinhalt zurückgesetzt. Noch nicht veröffentlicht.');
         } else {
-            SiteContent::save($key, (array)($_POST['f'] ?? []), (int)$u['id']);
+            try {
+                SiteContent::save($key, (array)($_POST['f'] ?? []), (int)$u['id']);
+            } catch (RuntimeException $ex) {
+                flash($ex->getMessage(), 'error');
+                redirect('website/seite/' . $key);
+            }
             Activity::log('website', 'page', null, $schema['title'] . ' gespeichert');
             if (post('do') === 'publish') {
                 try {
@@ -45,7 +50,7 @@ function website_page(string $key): void
         redirect('website/seite/' . $key);
     }
     render('website/page', [
-        'title' => $schema['title'], 'u' => $u, 'key' => $key, 'schema' => $schema, 'data' => SiteContent::page($key),
+        'title' => $schema['title'], 'u' => $u, 'key' => $key, 'schema' => $schema, 'content' => SiteContent::page($key),
         'media' => Media::all(), 'siteUrl' => SiteRenderer::siteUrl(), 'path' => SiteRenderer::pathOf($key),
     ]);
 }
