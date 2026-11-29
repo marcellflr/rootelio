@@ -89,8 +89,9 @@
       </div>` + liveBox();
     drawQr();
     $$('[data-day]', detail).forEach((b) => b.addEventListener('click', () => { $('[data-reply]', detail).value = replyText(x, b.dataset.day); }));
-    $('[data-send]', detail).addEventListener('click', async () => { await Store.setStatus(x.id, 'erledigt', $('[data-reply]', detail).value); await refresh(); });
-    $$('[data-status]', detail).forEach((b) => b.addEventListener('click', async () => { await Store.setStatus(x.id, b.dataset.status); await refresh(); }));
+    const busy = (btn, text) => { $$('.reply .btn', detail).forEach((b) => { b.disabled = true; }); btn.textContent = text; };
+    $('[data-send]', detail).addEventListener('click', async (e) => { busy(e.currentTarget, 'Wird gesendet …'); await Store.setStatus(x.id, 'erledigt', $('[data-reply]', detail).value); await refresh(); });
+    $$('[data-status]', detail).forEach((b) => b.addEventListener('click', async (e) => { busy(e.currentTarget, 'Wird gespeichert …'); await Store.setStatus(x.id, b.dataset.status); await refresh(); }));
   }
 
   const kundeUrl = () => new URL('index.html#termin', location.href).href;
