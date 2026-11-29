@@ -12,7 +12,7 @@ header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: same-origin');
 header('X-Frame-Options: DENY');
 header('X-Robots-Tag: noindex, nofollow');
-header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; "
+header("Content-Security-Policy: default-src 'self'; img-src 'self' data: " . SiteRenderer::siteUrl() . "; style-src 'self'; script-src 'self'; "
     . "frame-ancestors 'none'; form-action 'self'; base-uri 'none'; object-src 'none'");
 header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
 
@@ -62,6 +62,12 @@ $routes = [
     ['GET',  '#^/backups/download$#',             'system_backup_download'],
     ['GET',  '#^/protokoll$#',                    'system_activity'],
     ['GET|POST', '#^/updates$#',                  'system_updates'],
+
+    ['GET',  '#^/website$#',                      'website_index'],
+    ['GET|POST', '#^/website/seite/([a-z0-9-]+)$#', 'website_page'],
+    ['GET',  '#^/website/vorschau$#',             'website_preview'],
+    ['POST', '#^/website/veroeffentlichen$#',     'website_publish'],
+    ['GET|POST', '#^/website/medien$#',           'website_media'],
 
     ['POST', '#^/api/anfrage$#',                  'api_intake'],
     ['GET',  '#^/cron/([A-Za-z0-9_-]{16,})$#',    'cron_run'],

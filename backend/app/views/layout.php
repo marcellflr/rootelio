@@ -15,27 +15,35 @@ $flash = flash();
 <script src="<?= asset('assets/admin.js') ?>" defer></script>
 </head>
 <body>
-<div class="topbar"><b>ROOTELIO Werkbank</b><button type="button" data-nav-toggle aria-label="Menü">Menü</button></div>
+<script src="<?= asset('assets/early.js') ?>"></script>
+<div class="topbar"><b>Werkbank</b><button type="button" data-nav-toggle aria-label="Menü öffnen">Menü</button></div>
 <div class="app">
   <aside class="side">
     <a class="side__brand" href="/"><img src="/favicon.svg" alt=""><b>ROOTELIO<span>Werkbank</span></b></a>
     <nav aria-label="Hauptnavigation">
       <ul class="nav">
-        <?= nav_link('/', 'Übersicht') ?>
-        <?= nav_link('/tickets', 'Tickets', $newCount) ?>
-        <?= nav_link('/projekte', 'Projekte') ?>
-        <?php if (Perm::can($me, 'customers.view')): ?><?= nav_link('/kunden', 'Kunden') ?><?php endif ?>
-        <?php if (Perm::can($me, 'mail_other.view')): ?><?= nav_link('/sonstiges', 'Sonstige Mails') ?><?php endif ?>
+        <?= nav_item('/', 'Übersicht', 'home') ?>
+        <?= nav_item('/tickets', 'Tickets', 'tray', $newCount) ?>
+        <?= nav_item('/projekte', 'Projekte', 'folder') ?>
+        <?php if (Perm::can($me, 'customers.view')): ?><?= nav_item('/kunden', 'Kunden', 'person') ?><?php endif ?>
+        <?php if (Perm::can($me, 'mail_other.view')): ?><?= nav_item('/sonstiges', 'Sonstige Mails', 'envelope') ?><?php endif ?>
       </ul>
+      <?php if (Perm::can($me, 'website.manage')): ?>
+      <p class="nav__label">Website</p>
+      <ul class="nav">
+        <?= nav_item('/website', 'Seiten & Texte', 'globe') ?>
+        <?= nav_item('/website/medien', 'Bilder', 'photo') ?>
+      </ul>
+      <?php endif ?>
       <?php if (Perm::can($me, 'team.manage')): ?>
       <p class="nav__label">System</p>
       <ul class="nav">
-        <?= nav_link('/team', 'Team & Rechte') ?>
-        <?= nav_link('/postfaecher', 'Postfächer') ?>
-        <?= nav_link('/einstellungen', 'Einstellungen') ?>
-        <?= nav_link('/backups', 'Backups') ?>
-        <?= nav_link('/protokoll', 'Protokoll') ?>
-        <?= nav_link('/updates', 'Updates') ?>
+        <?= nav_item('/team', 'Team & Rechte', 'team') ?>
+        <?= nav_item('/postfaecher', 'Postfächer', 'mailbox') ?>
+        <?= nav_item('/einstellungen', 'Einstellungen', 'gear') ?>
+        <?= nav_item('/backups', 'Backups', 'archive') ?>
+        <?= nav_item('/protokoll', 'Protokoll', 'clock') ?>
+        <?= nav_item('/updates', 'Updates', 'arrow') ?>
       </ul>
       <?php endif ?>
     </nav>
@@ -46,6 +54,7 @@ $flash = flash();
     </div>
   </aside>
   <main class="main" id="inhalt">
+    <button class="sidebar-toggle" type="button" data-sidebar-toggle aria-label="Seitenleiste aus- oder einblenden" title="Seitenleiste (⌃⌘S)"><?= icon('sidebar') ?></button>
     <?php if ($flash): ?><div class="flash<?= $flash['type'] === 'error' ? ' flash--error' : '' ?>" role="status"><?= e($flash['msg']) ?></div><?php endif ?>
     <?= $content ?>
   </main>

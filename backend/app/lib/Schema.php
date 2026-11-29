@@ -4,7 +4,7 @@ declare(strict_types=1);
 /** Legt alle Tabellen an (idempotent). Neue Spalten später über upgrade(). */
 final class Schema
 {
-    public const VERSION = 1;
+    public const VERSION = 2;
 
     public static function migrate(): void
     {
@@ -174,6 +174,21 @@ final class Schema
                 title VARCHAR(150) NOT NULL,
                 body TEXT NOT NULL,
                 sort INT NOT NULL DEFAULT 0
+            )",
+            "cms_pages (
+                page VARCHAR(60) NOT NULL PRIMARY KEY,
+                data MEDIUMTEXT,
+                updated_at DATETIME NOT NULL,
+                updated_by $fk NULL
+            )",
+            "cms_media (
+                id $id,
+                file VARCHAR(190) NOT NULL,
+                width INT NOT NULL DEFAULT 0,
+                height INT NOT NULL DEFAULT 0,
+                size INT NOT NULL DEFAULT 0,
+                user_id $fk NULL,
+                created_at DATETIME NOT NULL
             )",
             "activity (
                 id $id,

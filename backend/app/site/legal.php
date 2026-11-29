@@ -1,0 +1,2 @@
+<section class="page-head"><div class="wrap wrap--narrow"><p class="eyebrow">Rechtliches</p><h1 class="h1"><?= $r->e(SiteSchema::pages()[$key]['title'] === 'Datenschutz' ? 'Datenschutzerklärung' : SiteSchema::pages()[$key]['title']) ?></h1></div></section>
+<section class="section" style="padding-top:0"><div class="wrap wrap--narrow"><div class="prose"><?= $r->md($p['body']) ?></div></div></section>

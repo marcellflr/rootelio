@@ -12,7 +12,7 @@ final class Updater
 {
     public const APP_ID = 'rootelio-werkbank';
     /** Werkbank: Dateien/Ordner, die ein Update anfassen darf */
-    private const ALLOWED = ['#^app/#', '#^public/#', '#^update/\.htaccess$#', '#^update/LIESMICH\.txt$#', '#^\.htaccess$#', '#^README\.md$#', '#^site/#'];
+    private const ALLOWED = ['#^app/#', '#^public/#', '#^update/\.htaccess$#', '#^update/LIESMICH\.txt$#', '#^\.htaccess$#', '#^README\.md$#', '#^site/#', '#^tools/#'];
     /** …und die es niemals anfassen darf */
     private const PROTECTED = ['#^app/config\.php$#', '#^app/install-secrets\.php$#', '#^storage/#', '#^site/api/kontakt\.config\.php$#'];
 
@@ -231,6 +231,14 @@ final class Updater
             }
         }
         self::afterChange();
+        if ($check['site'] > 0) {
+            try {
+                Schema::migrate();
+                SitePublisher::publish();
+            } catch (Throwable $ex) {
+                error_log('[Updater] Website neu erzeugen: ' . $ex->getMessage());
+            }
+        }
         self::log(['action' => 'install', 'from' => $old['version'], 'to' => $check['manifest']['version'], 'files' => count($staged), 'site' => $check['site'], 'backup' => basename($backupFile)]);
         return ['version' => (string)$check['manifest']['version'], 'files' => count($staged), 'site' => $check['site'], 'backup' => basename($backupFile)];
     }
@@ -263,6 +271,11 @@ final class Updater
             }
         }
         self::afterChange();
+        try {
+            SitePublisher::publish();
+        } catch (Throwable $ex) {
+            error_log('[Updater] Website neu erzeugen: ' . $ex->getMessage());
+        }
         self::log(['action' => 'rollback', 'to' => $meta['version'] ?? '?', 'backup' => basename($file)]);
         return (string)($meta['version'] ?? '?');
     }

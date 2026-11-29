@@ -232,3 +232,34 @@ function nav_link(string $href, string $label, ?int $count = null): string
     return '<li><a href="' . e($href) . '"' . ($active ? ' aria-current="page"' : '') . '><span>' . e($label) . '</span>'
         . ($count ? '<span class="count">' . $count . '</span>' : '') . '</a></li>';
 }
+
+/** Einheitliche Liniensymbole (18 px, 1,6 px Strich) für die Seitenleiste */
+function icon(string $name): string
+{
+    $p = [
+        'home'     => '<path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/>',
+        'tray'     => '<path d="M4 13h4l1.5 3h5L16 13h4"/><path d="M5.5 5h13L21 13v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6z"/>',
+        'folder'   => '<path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+        'person'   => '<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>',
+        'envelope' => '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/>',
+        'globe'    => '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/>',
+        'photo'    => '<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/>',
+        'team'     => '<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5a6 6 0 0 1 12 0"/><path d="M16 5.6a3.2 3.2 0 0 1 0 6.2M17.5 14a6 6 0 0 1 3.5 5.5"/>',
+        'mailbox'  => '<path d="M4 9a4 4 0 0 1 8 0v11H4z"/><path d="M8 5h8a4 4 0 0 1 4 4v11h-8"/><path d="M15 9h2"/>',
+        'gear'     => '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/>',
+        'archive'  => '<rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/>',
+        'clock'    => '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+        'arrow'    => '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4 18v1a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-1"/>',
+        'sidebar'  => '<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M9 4.5v15"/>',
+    ][$name] ?? '';
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . $p . '</svg>';
+}
+
+function nav_item(string $href, string $label, string $icon, ?int $count = null): string
+{
+    $path = '/' . trim((string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/');
+    $active = $href === '/' ? $path === '/' : ($path === $href || str_starts_with($path, $href . '/'));
+    if ($href === '/website' && str_starts_with($path, '/website/medien')) $active = false;
+    return '<li><a href="' . e($href) . '"' . ($active ? ' aria-current="page"' : '') . '>' . icon($icon) . '<span>' . e($label) . '</span>'
+        . ($count ? '<span class="count" aria-label="' . $count . ' ungelesen">' . $count . '</span>' : '') . '</a></li>';
+}

@@ -36,6 +36,7 @@ final class Perm
         'backups.manage'   => ['owner'],
         'activity.view'    => ['owner'],
         'updates.manage'   => ['owner'],
+        'website.manage'   => ['owner', 'staff'],
         'delete'           => ['owner'],
     ];
 

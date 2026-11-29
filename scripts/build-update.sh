@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-UNTRACKED=$(git ls-files --others --exclude-standard -- backend/app backend/public backend/update src public)
+UNTRACKED=$(git ls-files --others --exclude-standard -- backend/app backend/public backend/update website)
 if [ -n "$UNTRACKED" ]; then
   echo "Abbruch: nicht eingecheckte Dateien würden fehlen:"; echo "$UNTRACKED"; exit 1
 fi
@@ -15,13 +15,12 @@ OUT=release
 STAGE=$OUT/update-build
 rm -rf "$STAGE" && mkdir -p "$STAGE/site"
 
-echo "→ Website bauen"
-npm run build >/dev/null
-cp -a dist/. "$STAGE/site/"
+echo "→ Website-Dateien (Stylesheet, Skripte, Formular) – die Seiten selbst erzeugt die Werkbank nach dem Update aus deinen Inhalten"
+cp -a website/. "$STAGE/site/"
 rm -f "$STAGE/site/api/kontakt.config.php"
 
 echo "→ Werkbank übernehmen"
-for p in app public update .htaccess README.md; do cp -a "backend/$p" "$STAGE/"; done
+for p in app public update tools .htaccess README.md; do cp -a "backend/$p" "$STAGE/"; done
 rm -f "$STAGE/app/config.php" "$STAGE/app/install-secrets.php"
 
 php -r '

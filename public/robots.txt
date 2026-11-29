@@ -1,5 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /kontakt/danke
-
-Sitemap: https://rootelio.de/sitemap-index.xml

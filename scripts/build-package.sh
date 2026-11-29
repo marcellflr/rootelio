@@ -12,10 +12,10 @@ NAME=rootelio-paket-$STAMP
 BUILD=$OUT/build/$NAME
 rm -rf "$OUT/build" && mkdir -p "$BUILD"
 
-echo "→ Website bauen"
-npm run build >/dev/null
+echo "→ Website mit Startinhalten erzeugen"
 mkdir -p "$BUILD/rootelio.de"
-cp -a dist/. "$BUILD/rootelio.de/"
+cp -a website/. "$BUILD/rootelio.de/"
+php backend/tools/render-site.php "$BUILD/rootelio.de" >/dev/null
 
 echo "→ Werkbank kopieren"
 mkdir -p "$BUILD/werkbank"

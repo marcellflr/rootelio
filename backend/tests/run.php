@@ -139,7 +139,38 @@ check('Mail an Inhaber und Mitarbeiter mit info@', str_contains($mail, 'marcel@t
 check('Keine Mail an Unterstützung', !str_contains($mail, 'kollege@test.de'));
 check('Als automatisch markiert (keine Abwesenheits-Schleifen)', str_contains($mail, 'Auto-Submitted: auto-generated'));
 
+echo "Website-CMS\n";
+$siteDir = "$tmp/site"; mkdir($siteDir); file_put_contents("$siteDir/index.html", 'alt');
+$GLOBALS['config']['website_root'] = $siteDir; $GLOBALS['config']['website_url'] = 'https://rootelio.de';
+check('Startinhalte vollständig (alle Seiten)', count(SiteContent::all()) === count(SiteSchema::pages()) && SiteContent::page('home')['questions'][0] !== '');
+SiteContent::save('home', ['intro' => "  Neuer <b>Satz</b>  ", 'pains' => "Eins\n\n  Zwei  \n", 'questions' => "Frage eins?\nFrage zwei?",
+    'reasons' => [['title' => 'A', 'text' => 'a'], ['title' => 'B', 'text' => 'b', '_delete' => '1'], ['title' => '', 'text' => '']]], (int)$owner['id']);
+$h = SiteContent::page('home');
+check('Text gespeichert und getrimmt', $h['intro'] === 'Neuer <b>Satz</b>');
+check('Liste: leere Zeilen entfernt', $h['pains'] === ['Eins', 'Zwei']);
+check('Wiederholung: Löschen und leere Einträge', count($h['reasons']) === 1 && $h['reasons'][0]['title'] === 'A');
+check('Nicht gesendete Felder fallen auf Startinhalt? (nein – bewusst leer gespeichert)', $h['approach_title'] === '');
+SiteContent::save('global', SiteContent::page('global') + ['portrait' => ['src' => '/media/../../app/config.php', 'alt' => 'x']], (int)$owner['id']);
+check('Bildpfad außerhalb /media/ wird verworfen', SiteContent::page('global')['portrait']['src'] === '');
+SiteContent::save('global', array_replace(SiteContent::page('global'), ['portrait' => ['src' => '/media/marcel-abc123.jpg', 'alt' => 'Marcel']]), (int)$owner['id']);
+check('Gültiger Bildpfad bleibt', SiteContent::page('global')['portrait']['src'] === '/media/marcel-abc123.jpg');
+SiteContent::reset('home');
+check('Zurücksetzen stellt Startinhalt her', SiteContent::page('home')['approach_title'] !== '');
+$r = new SiteRenderer(SiteContent::all(), false, 'https://rootelio.de');
+check('Auszeichnung: Überschrift, Liste, Absatz', $r->md("## Titel\n- a\n- b\n\nText") === '<h2>Titel</h2><ul><li>a</li><li>b</li></ul><p>Text</p>');
+check('Kein HTML aus Inhalten (XSS)', !str_contains($r->md('<script>alert(1)</script>'), '<script>'));
+check('Links und E-Mails werden verlinkt', str_contains($r->md('Mail an a@b.de oder https://x.de'), 'href="mailto:a@b.de"') && str_contains($r->md('https://x.de'), 'href="https://x.de"'));
+check('Fragezeichen der Frage in Markenfarbe', $r->question('Warum?') === 'Warum<b>?</b>');
+SiteContent::save('home', array_replace(SiteContent::page('home'), ['intro' => 'Test <img src=x onerror=alert(1)>']), (int)$owner['id']);
+$res = SitePublisher::publish();
+$home = (string)file_get_contents("$siteDir/index.html");
+check('Veröffentlichen schreibt alle Seiten', $res['pages'] === count(SiteRenderer::files()) && is_file("$siteDir/leistungen/websites.html") && is_file("$siteDir/kontakt/danke.html"));
+check('Veröffentlichte Seite enthält neuen Text – maskiert', str_contains($home, 'Test &lt;img src=x onerror=alert(1)&gt;'));
+check('Sitemap, robots, Themenliste', is_file("$siteDir/sitemap.xml") && str_contains((string)file_get_contents("$siteDir/robots.txt"), 'sitemap.xml') && (require "$siteDir/api/kontakt.topics.php")[3] === 'Weiß ich noch nicht');
+check('Vorschau-Links bleiben in der Vorschau', str_contains((new SiteRenderer(SiteContent::all(), true, 'https://rootelio.de'))->render('home'), '/website/vorschau?seite=leistungen'));
+check('Strukturierte Daten FAQ auf Arbeitsweise', str_contains((string)file_get_contents("$siteDir/arbeitsweise.html"), '"FAQPage"'));
+check('Nach Veröffentlichen nichts mehr offen', Settings::get('cms_dirty') === '0');
+
 echo "\n$pass bestanden, $fail fehlgeschlagen\n";
-array_map('unlink', glob("$tmp/*") ?: []);
-@rmdir($tmp);
+exec('rm -r ' . escapeshellarg($tmp));
 exit($fail ? 1 : 0);
