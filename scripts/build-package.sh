@@ -58,24 +58,45 @@ VORBEREITUNG IM KAS (all-inkl.com → Login → KAS)
    Den Server-Namen notieren (Muster: w01a2b3c.kasserver.com).
 
 
-HOCHLADEN (FTP/SFTP, z. B. mit FileZilla)
------------------------------------------
+HOCHLADEN (FTP/SFTP, z. B. mit FileZilla oder dem KAS-Dateimanager)
+--------------------------------------------------------------------
 Dieses ZIP vorher auf deinem Rechner entpacken (Doppelklick). FTP kann keine ZIPs entpacken.
 
-1. Ordner „werkbank“ komplett in dein Webspace-Hauptverzeichnis hochladen  →  /werkbank/
-2. Den INHALT von „rootelio.de“ in das Verzeichnis der Domain rootelio.de hochladen.
-   Wichtig: auch die versteckte Datei .htaccess (in FileZilla: Server → Versteckte Dateien anzeigen).
-3. Im KAS das Ziel der Subdomain app.rootelio.de auf  /werkbank/public/  setzen.
+Schon einmal installiert? Dann zuerst den alten Ordner /werkbank/ auf dem Server komplett LÖSCHEN.
+Keine Sorge: Tickets, Projekte und Zugänge liegen in der Datenbank und bleiben erhalten.
+
+1. Den Ordner „werkbank“ (den ganzen Ordner, nicht nur seinen Inhalt) ins Hauptverzeichnis hochladen.
+2. Den INHALT von „rootelio.de“ in den Ordner /rootelio.de/ hochladen und vorhandene Dateien überschreiben.
+   Wichtig: auch die versteckte Datei .htaccess (FileZilla: Server → Versteckte Dateien anzeigen).
+3. Im KAS das Ziel der Subdomain app.rootelio.de auf  /werkbank/public/  setzen (falls noch nicht).
+
+So muss es danach auf dem Server aussehen – bitte kurz prüfen:
+  /werkbank/.htaccess
+  /werkbank/app/bootstrap.php
+  /werkbank/app/install-secrets.php
+  /werkbank/public/index.php          ← genau hier, NICHT /werkbank/public/public/index.php
+  /werkbank/public/.htaccess
+  /werkbank/storage/.htaccess
+  /werkbank/update/.htaccess
+  /rootelio.de/index.html
+  /rootelio.de/.htaccess
+  /rootelio.de/api/kontakt.php
+  /rootelio.de/api/kontakt.config.php
 
 
 EINRICHTEN
 ----------
 1. https://app.rootelio.de aufrufen → der Einrichtungsassistent öffnet sich.
-2. Setup-Code, Datenbank, Postfach-Passwörter und deinen Zugang eintragen → „Einrichten“.
+2. Setup-Code, Datenbank, Mail-Server und Postfach-Passwörter eintragen → „Einrichten“.
+   - Erstinstallation: zusätzlich deinen Zugang anlegen.
+   - Neuinstallation über die bestehende Datenbank: Deine Zugänge und Daten bleiben erhalten.
+     Du meldest dich mit deinem bisherigen Passwort an und richtest die Zwei-Faktor-App neu ein.
 3. Die angezeigte Cronjob-Adresse im KAS unter Tools → Cronjobs eintragen (alle 10 Minuten).
-4. Anmelden und die Zwei-Faktor-App einrichten (z. B. Aegis, Google Authenticator, Bitwarden).
+   Bei einer Neuinstallation den alten Cronjob durch die neue Adresse ersetzen.
+4. Anmelden und die Zwei-Faktor-App einrichten.
 
 Fertig. Das Kontaktformular auf rootelio.de ist bereits mit der Werkbank verbunden.
+Künftige Updates: In der Werkbank unter System → Updates hochladen – ohne FTP.
 
 
 VOR DEM LIVEGANG

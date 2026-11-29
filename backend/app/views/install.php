@@ -5,7 +5,11 @@
   <p class="secret"><?= e($done['cron']) ?></p>
   <p class="hint">Damit werden die Postfächer auch dann abgeglichen, wenn niemand die Werkbank geöffnet hat, und nachts Backups erstellt. Die Adresse ist geheim – nicht weitergeben.</p>
 </div>
+<?php if (!empty($done['existing'])): ?>
+<div class="flash flash--warn">Die Datenbank war schon eingerichtet: Alle Tickets, Projekte und Zugänge sind erhalten. Melde dich mit deinem <b>bisherigen Passwort</b> an und richte die Zwei-Faktor-App einmal neu ein (den alten Eintrag in der App kannst du löschen). Den alten Cronjob im KAS durch die neue Adresse ersetzen.</div>
+<?php else: ?>
 <p class="gap-b">Jetzt anmelden. Beim ersten Login richtest du die Zwei-Faktor-App ein.</p>
+<?php endif ?>
 <p><a class="btn" href="<?= e($done['login']) ?>">Zur Anmeldung</a></p>
 <?php elseif ($blocked): ?>
 <h1>Einrichtung gesperrt</h1>
@@ -47,10 +51,11 @@
   </div></section>
 
   <section class="card"><h2>4 · Dein Zugang <small>Rolle: Inhaber</small></h2><div class="card__body">
+    <p class="hint">Neu einrichten über eine bestehende Datenbank? Dann bleiben deine Zugänge erhalten – diese Felder werden ignoriert, und du meldest dich mit deinem bisherigen Passwort an.</p>
     <div class="row"><div><label for="owner_name">Name</label><input id="owner_name" name="owner_name" type="text" value="<?= e($f('owner_name', 'Marcel Löffler')) ?>" required></div>
       <div><label for="owner_email">Login-E-Mail</label><input id="owner_email" name="owner_email" type="email" value="<?= e($f('owner_email', 'marcel@rootelio.de')) ?>" required></div></div>
-    <div class="row"><div><label for="owner_pass">Passwort</label><input id="owner_pass" name="owner_pass" type="password" minlength="12" autocomplete="new-password" required></div>
-      <div><label for="owner_pass2">Passwort wiederholen</label><input id="owner_pass2" name="owner_pass2" type="password" minlength="12" autocomplete="new-password" required></div></div>
+    <div class="row"><div><label for="owner_pass">Passwort</label><input id="owner_pass" name="owner_pass" type="password" autocomplete="new-password"></div>
+      <div><label for="owner_pass2">Passwort wiederholen</label><input id="owner_pass2" name="owner_pass2" type="password" autocomplete="new-password"></div></div>
     <p class="hint">Mindestens 12 Zeichen. Nach der Einrichtung kommt noch die Zwei-Faktor-App dazu.</p>
   </div></section>
 

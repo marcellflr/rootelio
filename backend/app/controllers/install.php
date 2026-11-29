@@ -39,12 +39,18 @@ function install_wizard(): void
 
         // Datenbank
         $dsn = 'mysql:host=' . ($f('db_host') ?: 'localhost') . ';dbname=' . $f('db_name') . ';charset=utf8mb4';
+        $existingUsers = 0; // Neuinstallation über eine bestehende Datenbank: Zugänge und Daten bleiben erhalten
         if (!$errors) {
             if ($f('db_name') === '' || $f('db_user') === '') {
                 $errors[] = 'Bitte Datenbank-Name und -Benutzer eintragen (KAS → Datenbanken).';
             } else {
                 try {
-                    new PDO($dsn, $f('db_user'), (string)($_POST['db_pass'] ?? ''), [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_TIMEOUT => 5]);
+                    $test = new PDO($dsn, $f('db_user'), (string)($_POST['db_pass'] ?? ''), [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_TIMEOUT => 5]);
+                    try {
+                        $existingUsers = (int)$test->query('SELECT COUNT(*) FROM users')->fetchColumn();
+                    } catch (PDOException) {
+                        $existingUsers = 0;
+                    }
                 } catch (PDOException $ex) {
                     $m = $ex->getMessage();
                     $errors[] = 'Datenbank: ' . (str_contains($m, 'Access denied') ? 'Benutzer oder Passwort falsch.'
@@ -54,7 +60,7 @@ function install_wizard(): void
         }
 
         // Inhaber-Zugang
-        if (!$errors) {
+        if (!$errors && !$existingUsers) {
             if ($f('owner_name') === '' || !filter_var($f('owner_email'), FILTER_VALIDATE_EMAIL)) $errors[] = 'Bitte deinen Namen und eine gültige Login-E-Mail angeben.';
             elseif ($p = Auth::passwordProblem((string)($_POST['owner_pass'] ?? ''))) $errors[] = $p;
             elseif (($_POST['owner_pass'] ?? '') !== ($_POST['owner_pass2'] ?? '')) $errors[] = 'Die beiden Passwörter stimmen nicht überein.';
@@ -107,9 +113,13 @@ function install_wizard(): void
                 if ((int)Db::value('SELECT COUNT(*) FROM users') === 0) {
                     $uid = Auth::createUser($f('owner_name'), $f('owner_email'), (string)$_POST['owner_pass'], 'owner', array_keys($accounts));
                     Activity::log('user_create', 'user', $uid, 'Einrichtung', $uid);
+                } else {
+                    // Neuer app_secret → alte 2FA-Schlüssel sind nicht mehr lesbar: alle richten 2FA beim nächsten Login neu ein
+                    Db::run("UPDATE users SET totp_secret = '', totp_enabled = 0, totp_last_step = 0");
+                    Activity::log('mfa_reset', 'user', null, 'Neuinstallation – 2FA für alle zurückgesetzt', null);
                 }
                 @unlink($secretsFile);
-                $done = ['cron' => $cfg['base_url'] . '/cron/' . $cfg['cron_token'], 'login' => $cfg['base_url'] . '/login'];
+                $done = ['cron' => $cfg['base_url'] . '/cron/' . $cfg['cron_token'], 'login' => $cfg['base_url'] . '/login', 'existing' => $existingUsers];
             } catch (Throwable $ex) {
                 @unlink(ConfigFile::path()); // halbe Einrichtung nicht stehen lassen
                 $errors[] = 'Einrichtung fehlgeschlagen: ' . $ex->getMessage();
