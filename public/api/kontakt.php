@@ -101,7 +101,32 @@ elseif (len($d['message']) > LIMITS['message']) $e['message'] = MESSAGES['tooLon
 
 if ($e) respond(422, ['ok' => false, 'errors' => $e], '/kontakt?status=fehler');
 
-// ── Versand ──────────────────────────────────────────────────
+// ── Weg 1: direkt als Ticket in die Werkbank (app.rootelio.de) ──
+// Zugangsdaten stehen in kontakt.config.php (nicht im Git, liegt nur auf dem Server):
+//   <?php return ['intake_url' => 'https://app.rootelio.de/api/anfrage', 'intake_token' => '…'];
+$cfgFile = __DIR__ . '/kontakt.config.php';
+$cfg = is_file($cfgFile) ? (require $cfgFile) : [];
+if (!empty($cfg['intake_url']) && !empty($cfg['intake_token']) && function_exists('curl_init')) {
+  $ch = curl_init((string)$cfg['intake_url']);
+  curl_setopt_array($ch, [
+    CURLOPT_POST => true,
+    CURLOPT_POSTFIELDS => json_encode($d, JSON_UNESCAPED_UNICODE),
+    CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'X-Intake-Token: ' . $cfg['intake_token']],
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_CONNECTTIMEOUT => 4,
+    CURLOPT_TIMEOUT => 8,
+  ]);
+  $res = curl_exec($ch);
+  $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+  curl_close($ch);
+  $json = is_string($res) ? json_decode($res, true) : null;
+  if ($code === 200 && !empty($json['ok'])) {
+    respond(200, ['ok' => true], '/kontakt/danke'); // Werkbank benachrichtigt selbst
+  }
+  error_log('[kontakt] Werkbank nicht erreichbar (HTTP ' . $code . ') – Versand per Mail');
+}
+
+// ── Weg 2 (Fallback): per Mail ──────────────────────────────
 $enc = fn(string $s): string => mb_encode_mimeheader($s, 'UTF-8', 'Q');
 // Anzeigename immer als quoted-string, damit Sonderzeichen wie : , @ nichts auslösen
 $displayName = fn(string $s): string => preg_match('/[^\x20-\x7E]/', $s) ? $enc($s) : '"' . addcslashes($s, '"\\') . '"';

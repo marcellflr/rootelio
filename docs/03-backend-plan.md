@@ -1,6 +1,8 @@
 # ROOTELIO Backend – Plan (Entwurf)
 
-> Status: zur Abstimmung. Arbeitsname: **„Werkbank“** – interner Name, nach außen unsichtbar.
+> Status: **Stufe 1 umgesetzt** (`backend/`). Arbeitsname: **„Werkbank“** – interner Name, nach außen unsichtbar.
+>
+> Entschieden: Kern aus Pure Ice kopiert · Benachrichtigung per Mail (Telegram später) · Rechtesystem mit drei Rollen (Inhaber, Mitarbeiter, Unterstützung) · Website bleibt in Ich-Form, Partner vorerst unterstützend.
 
 ## 1. Ausgangslage: Pure Ice ist schon zu 60 % das, was wir brauchen
 
@@ -108,8 +110,8 @@ Mails bleiben **immer** im Postfach. Das Backend spiegelt nur und löscht nie au
 - Datenschutzerklärung der Website ergänzen: Anfragen werden in einer Datenbank bei All-Inkl gespeichert
 - AV-Vertrag mit All-Inkl (deckt Website, Postfächer und Datenbank ab)
 
-## 9. Offene Entscheidungen
+## 9. Offene Punkte
 
-1. Kern aus Pure Ice kopieren (schnell) oder gleich ein gemeinsames Kernpaket bauen (sauberer, langsamer)? → Vorschlag: kopieren, Kern sauber in `app/core/` trennen.
-2. Telegram-Push wie bei Pure Ice oder nur Mail?
-3. Rolle des Partners: gleiche Rechte wie Marcel?
+1. Telegram-Push (später)
+2. Stufe 2: Wiedervorlage-Erinnerungen per Mail, Zeiterfassung (inkl. „kostenlos/Mini-Demo“), Angebote & Rechnungen aus Pure Ice übernehmen
+3. Datenschutzerklärung der Website ergänzen: Formular-Anfragen werden in der Werkbank (All-Inkl, Deutschland) gespeichert, Anonymisierung nach 12 Monaten

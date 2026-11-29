@@ -1,0 +1,83 @@
+<?php
+declare(strict_types=1);
+
+// Lokaler PHP-Dev-Server: vorhandene Dateien direkt ausliefern
+if (PHP_SAPI === 'cli-server' && is_file(__DIR__ . parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH))) {
+    return false;
+}
+
+require dirname(__DIR__) . '/app/bootstrap.php';
+
+header('X-Content-Type-Options: nosniff');
+header('Referrer-Policy: same-origin');
+header('X-Frame-Options: DENY');
+header('X-Robots-Tag: noindex, nofollow');
+header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; "
+    . "frame-ancestors 'none'; form-action 'self'; base-uri 'none'; object-src 'none'");
+header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
+
+$path = '/' . trim(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/', '/');
+$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+
+foreach (glob(APP_ROOT . '/controllers/*.php') as $c) require $c;
+if ($path !== '/setup' && !str_starts_with($path, '/api/')) Schema::upgradeIfNeeded();
+
+$routes = [
+    ['GET',  '#^/robots\.txt$#',                  'robots'],
+    ['GET|POST', '#^/setup$#',                    'auth_setup'],
+    ['GET|POST', '#^/login$#',                    'auth_login'],
+    ['GET|POST', '#^/login/2fa$#',                'auth_2fa'],
+    ['POST', '#^/logout$#',                       'auth_logout'],
+    ['GET|POST', '#^/konto$#',                    'auth_account'],
+
+    ['GET',  '#^/$#',                             'dashboard'],
+
+    ['GET',  '#^/tickets$#',                      'tickets_index'],
+    ['GET|POST', '#^/tickets/neu$#',              'tickets_new'],
+    ['GET',  '#^/tickets/(\d+)$#',                'tickets_show'],
+    ['POST', '#^/tickets/(\d+)$#',                'tickets_action'],
+    ['GET',  '#^/dateien/(\d+)$#',                'files_download'],
+    ['GET',  '#^/sonstiges$#',                    'other_index'],
+    ['POST', '#^/sonstiges/(\d+)$#',              'other_promote'],
+
+    ['GET',  '#^/projekte$#',                     'projects_index'],
+    ['GET|POST', '#^/projekte/neu$#',             'projects_new'],
+    ['GET',  '#^/projekte/(\d+)$#',               'projects_show'],
+    ['POST', '#^/projekte/(\d+)$#',               'projects_action'],
+
+    ['GET',  '#^/kunden$#',                       'customers_index'],
+    ['GET|POST', '#^/kunden/neu$#',               'customers_new'],
+    ['GET|POST', '#^/kunden/(\d+)$#',             'customers_show'],
+
+    ['GET|POST', '#^/team$#',                     'team_index'],
+    ['GET|POST', '#^/team/(neu|\d+)$#',           'team_edit'],
+    ['GET|POST', '#^/einstellungen$#',            'system_settings'],
+    ['GET|POST', '#^/postfaecher$#',              'system_mail'],
+    ['GET|POST', '#^/backups$#',                  'system_backups'],
+    ['GET',  '#^/backups/download$#',             'system_backup_download'],
+    ['GET',  '#^/protokoll$#',                    'system_activity'],
+
+    ['POST', '#^/api/anfrage$#',                  'api_intake'],
+    ['GET',  '#^/cron/([A-Za-z0-9_-]{16,})$#',    'cron_run'],
+];
+
+$pathMatched = false;
+foreach ($routes as [$m, $pattern, $handler]) {
+    if (!preg_match($pattern, $path, $matches)) continue;
+    $pathMatched = true;
+    if (!in_array($method, explode('|', $m), true)) continue; // evtl. gleiche URL mit anderer Methode weiter unten
+    array_shift($matches);
+    try {
+        $handler(...$matches);
+    } catch (PDOException $ex) {
+        error_log('[DB] ' . $ex->getMessage());
+        if (config('env') === 'development') throw $ex;
+        abort(500, 'Datenbankfehler. Ist das Setup unter /setup schon gelaufen?');
+    }
+    exit;
+}
+if ($pathMatched) {
+    http_response_code(405);
+    exit('Method Not Allowed');
+}
+abort(404, 'Diese Seite gibt es nicht.');

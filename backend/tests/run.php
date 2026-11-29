@@ -1,0 +1,145 @@
+<?php
+/**
+ * Tests ohne Framework: php tests/run.php
+ * Nutzt eine temporäre SQLite-Datenbank und eine Test-Konfiguration.
+ */
+declare(strict_types=1);
+
+$tmp = sys_get_temp_dir() . '/werkbank-test-' . getmypid();
+@mkdir($tmp);
+$cfgFile = "$tmp/config.php";
+file_put_contents($cfgFile, '<?php return ' . var_export([
+    'base_url' => 'https://app.test', 'env' => 'development',
+    'db' => ['dsn' => "sqlite:$tmp/db.sqlite"],
+    'mail_accounts' => [
+        'info' => ['label' => 'info@', 'address' => 'info@rootelio.de', 'name' => 'ROOTELIO', 'system' => true, 'intake' => true,
+            'imap' => ['host' => '', 'password' => ''], 'smtp' => []],
+        'marcel' => ['label' => 'marcel@', 'address' => 'marcel@rootelio.de', 'name' => 'Marcel',
+            'imap' => ['host' => '', 'password' => ''], 'smtp' => []],
+    ],
+    'app_secret' => 'test-secret-xyz', 'intake_token' => str_repeat('t', 40), 'cron_token' => str_repeat('c', 20),
+], true) . ';');
+putenv("WERKBANK_CONFIG=$cfgFile");
+putenv("WERKBANK_MAIL_CAPTURE=$tmp/mail.txt");
+require __DIR__ . '/../app/bootstrap.php';
+$_SESSION = [];
+
+$pass = 0;
+$fail = 0;
+function check(string $name, bool $ok): void
+{
+    global $pass, $fail;
+    $ok ? $pass++ : $fail++;
+    echo ($ok ? "  ✓ " : "  ✗ ") . $name . "\n";
+}
+
+Schema::migrate();
+
+echo "TOTP\n";
+// RFC 6238 Testvektor (SHA1, Schlüssel "12345678901234567890", T=59 → 94287082 → letzte 6: 287082)
+$rfcSecret = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ';
+check('RFC-Testvektor', Totp::code($rfcSecret, intdiv(59, 30)) === '287082');
+$s = Totp::newSecret();
+check('Schlüssel hat 32 Zeichen', strlen($s) === 32);
+$now = time();
+$code = Totp::code($s, intdiv($now, 30));
+check('aktueller Code gilt', Totp::verify($s, $code, 0, $now) !== null);
+check('Code mit Leerzeichen gilt', Totp::verify($s, substr($code, 0, 3) . ' ' . substr($code, 3), 0, $now) !== null);
+check('falscher Code gilt nicht', Totp::verify($s, $code === '000000' ? '111111' : '000000', 0, $now) === null);
+check('Code nicht zweimal verwendbar', Totp::verify($s, $code, intdiv($now, 30), $now) === null);
+check('Verschlüsselung hin und zurück', Totp::open(Totp::seal($s)) === $s);
+check('Verschlüsselt ≠ Klartext', !str_contains(Totp::seal($s), $s));
+
+echo "Rechte\n";
+$owner = ['id' => Auth::createUser('Marcel', 'marcel@test.de', 'x', 'owner', []), 'role' => 'owner', 'mailboxes' => ''];
+$staffId = Auth::createUser('Mia', 'mia@test.de', 'x', 'staff', ['info']);
+$staff = Db::one('SELECT * FROM users WHERE id = ?', [$staffId]);
+$supId = Auth::createUser('Kollege', 'kollege@test.de', 'x', 'support', []);
+$sup = Db::one('SELECT * FROM users WHERE id = ?', [$supId]);
+$tInfo = Tickets::create(['account' => 'info', 'source' => 'mail', 'subject' => 'Website', 'name' => 'Anna', 'email' => 'anna@kunde.de']);
+$tMarcel = Tickets::create(['account' => 'marcel', 'source' => 'mail', 'subject' => 'Privat', 'name' => 'Bob', 'email' => 'bob@kunde.de']);
+check('Inhaber sieht marcel@-Ticket', Perm::canSeeTicket($owner, $tMarcel));
+check('Mitarbeiter (info@) sieht info@-Ticket', Perm::canSeeTicket($staff, $tInfo));
+check('Mitarbeiter (info@) sieht marcel@-Ticket NICHT', !Perm::canSeeTicket($staff, $tMarcel));
+check('Unterstützung sieht unzugewiesenes Ticket NICHT', !Perm::canSeeTicket($sup, $tInfo));
+Db::update('tickets', ['assignee_id' => $supId], (int)$tInfo['id']);
+$tInfo = Db::one('SELECT * FROM tickets WHERE id = ?', [$tInfo['id']]);
+check('Unterstützung sieht zugewiesenes Ticket', Perm::canSeeTicket($sup, $tInfo));
+check('Unterstützung darf nicht ins Team', !Perm::can($sup, 'team.manage'));
+check('Mitarbeiter darf nicht ins Team', !Perm::can($staff, 'team.manage'));
+check('Mitarbeiter darf Kunden sehen', Perm::can($staff, 'customers.view'));
+check('Unterstützung darf keine Kunden sehen', !Perm::can($sup, 'customers.view'));
+check('Unterstützung ohne Postfach kann nicht senden', Perm::sendableAccounts($sup) === []);
+check('Mitarbeiter sendet nur aus info@', Perm::sendableAccounts($staff) === ['info']);
+[$sql, $params] = Perm::ticketScope($sup);
+$visible = Db::all("SELECT t.id FROM tickets t WHERE $sql", $params);
+check('SQL-Scope Unterstützung = nur zugewiesenes', count($visible) === 1 && (int)$visible[0]['id'] === (int)$tInfo['id']);
+$pid = Projects::create(['title' => 'Testprojekt'], $owner);
+$p = Db::one('SELECT * FROM projects WHERE id = ?', [$pid]);
+check('Unterstützung sieht fremdes Projekt NICHT', !Perm::canSeeProject($sup, $p));
+Db::insert('project_members', ['project_id' => $pid, 'user_id' => $supId]);
+check('Unterstützung sieht Projekt als Mitglied', Perm::canSeeProject($sup, $p));
+check('Projekt hat Erstgespräch-Vorlage', (bool)Db::value("SELECT COUNT(*) FROM project_notes WHERE project_id = ? AND type = 'meeting'", [$pid]));
+
+echo "Mail-Sortierung\n";
+$mid = Tickets::addMessage((int)$tInfo['id'], ['account' => 'info', 'direction' => 'out', 'subject' => 'Re', 'body' => 'x', 'message_id' => '<abc@rootelio.de>']);
+$base = ['subject' => 'Hallo', 'from_email' => 'neu@kunde.de', 'in_reply_to' => '', 'references' => '', 'headers' => []];
+check('Unbekannter Absender → neues Ticket', MailSort::decide($base, 'info')['action'] === 'ticket');
+$d = MailSort::decide(['subject' => 'Re: Website [' . $tInfo['ref'] . ']'] + $base, 'info');
+check('Referenz im Betreff → anhängen', $d['action'] === 'attach' && (int)$d['ticket']['id'] === (int)$tInfo['id']);
+$d = MailSort::decide(['in_reply_to' => '<abc@rootelio.de>'] + $base, 'marcel');
+check('In-Reply-To → richtiges Ticket (auch anderes Postfach)', $d['action'] === 'attach' && (int)$d['ticket']['id'] === (int)$tInfo['id']);
+$d = MailSort::decide(['from_email' => 'anna@kunde.de'] + $base, 'info');
+check('Absender mit offenem Ticket → anhängen', $d['action'] === 'attach' && $d['reason'] === 'sender');
+check('Absender mit offenem Ticket in ANDEREM Postfach → neues Ticket', MailSort::decide(['from_email' => 'anna@kunde.de'] + $base, 'marcel')['action'] === 'ticket');
+check('Newsletter → Sonstiges', MailSort::decide(['headers' => ['List-Unsubscribe' => '<mailto:x>']] + $base, 'info')['action'] === 'other');
+check('Auto-Submitted → Sonstiges', MailSort::decide(['headers' => ['Auto-Submitted' => 'auto-replied']] + $base, 'info')['action'] === 'other');
+check('Auto-Submitted: no → Ticket', MailSort::decide(['headers' => ['Auto-Submitted' => 'no']] + $base, 'info')['action'] === 'ticket');
+check('noreply → Sonstiges', MailSort::decide(['from_email' => 'noreply@shop.de'] + $base, 'info')['action'] === 'other');
+check('Mail von eigener Adresse → Sonstiges (intern)', MailSort::decide(['from_email' => 'marcel@rootelio.de'] + $base, 'info')['reason'] === 'intern');
+check('Newsletter mit Ticket-Referenz → trotzdem anhängen', MailSort::decide(['subject' => '[' . $tInfo['ref'] . ']', 'headers' => ['List-Id' => 'x']] + $base, 'info')['action'] === 'attach');
+
+echo "Tickets\n";
+$t2 = Tickets::create(['account' => 'info', 'source' => 'form', 'subject' => 'X']);
+check('Nummern fortlaufend', (int)substr($t2['ref'], -4) === (int)substr($tMarcel['ref'], -4) + 1);
+check('Nummernformat RT-JJ-0000', (bool)preg_match('/^RT-\d{2}-\d{4}$/', $t2['ref']));
+Db::update('tickets', ['status' => 'lost'], (int)$t2['id']);
+Tickets::addMessage((int)$t2['id'], ['direction' => 'in', 'body' => 'Doch noch Interesse']);
+check('Antwort öffnet abgesagtes Ticket wieder', Db::value('SELECT status FROM tickets WHERE id = ?', [$t2['id']]) === 'open');
+check('Textbaustein-Platzhalter', Tickets::fillSnippet('Hallo {vorname}, {ich}', ['name' => 'Anna Beispiel', 'company' => '', 'ref' => 'RT'], ['name' => 'Marcel']) === 'Hallo Anna, Marcel');
+check('Textbaustein ohne Namen', str_starts_with(Tickets::fillSnippet('Hallo {vorname}', ['name' => '', 'company' => '', 'ref' => ''], ['name' => 'M']), 'Hallo zusammen'));
+$th = Tickets::threadHeaders((int)$tInfo['id']);
+check('Threading-Header gesetzt', ($th['in_reply_to'] ?? '') === '<abc@rootelio.de>');
+
+echo "Ticket → Projekt\n";
+Tickets::event((int)$tInfo['id'], 'note', 'Will Online-Buchung', (int)$owner['id']);
+$pid2 = Projects::fromTicket(Db::one('SELECT * FROM tickets WHERE id = ?', [$tInfo['id']]), $owner);
+$t = Db::one('SELECT * FROM tickets WHERE id = ?', [$tInfo['id']]);
+check('Ticket mit Projekt verknüpft', (int)$t['project_id'] === $pid2);
+check('Kundenakte angelegt', (int)$t['customer_id'] > 0 && Db::value('SELECT email FROM customers WHERE id = ?', [$t['customer_id']]) === 'anna@kunde.de');
+check('Notizen ins Projekt übernommen', str_contains((string)Db::value("SELECT body FROM project_notes WHERE project_id = ? AND title = 'Notizen aus der Anfrage'", [$pid2]), 'Online-Buchung'));
+$t3 = Tickets::create(['account' => 'info', 'source' => 'mail', 'subject' => 'Nachtrag', 'email' => 'anna@kunde.de']);
+check('Neues Ticket desselben Kunden automatisch zugeordnet', (int)$t3['customer_id'] === (int)$t['customer_id']);
+
+echo "Anonymisierung\n";
+$old = Tickets::create(['account' => 'info', 'source' => 'mail', 'subject' => 'Alt', 'name' => 'Carl', 'email' => 'carl@x.de']);
+Tickets::addMessage((int)$old['id'], ['direction' => 'in', 'body' => 'Geheim', 'from_email' => 'carl@x.de']);
+Db::run("UPDATE tickets SET status = 'no_need', last_activity_at = ? WHERE id = ?", [date('Y-m-d H:i:s', strtotime('-13 months')), $old['id']]);
+$n = Tickets::anonymizeOld();
+$o = Db::one('SELECT * FROM tickets WHERE id = ?', [$old['id']]);
+check('Altes abgesagtes Ticket anonymisiert', $n === 1 && $o['email'] === '' && $o['name'] === 'Anonymisiert');
+check('Nachrichteninhalt entfernt', Db::value('SELECT body FROM ticket_messages WHERE ticket_id = ?', [$old['id']]) === '(anonymisiert)');
+check('Aktive Tickets bleiben', Db::value('SELECT email FROM tickets WHERE id = ?', [$tInfo['id']]) === 'anna@kunde.de');
+
+echo "Benachrichtigung\n";
+@unlink("$tmp/mail.txt");
+Notify::newTicket(Tickets::create(['account' => 'info', 'source' => 'form', 'subject' => 'Neu', 'name' => 'Dora', 'email' => 'dora@x.de']));
+$mail = (string)@file_get_contents("$tmp/mail.txt");
+check('Mail an Inhaber und Mitarbeiter mit info@', str_contains($mail, 'marcel@test.de') && str_contains($mail, 'mia@test.de'));
+check('Keine Mail an Unterstützung', !str_contains($mail, 'kollege@test.de'));
+check('Als automatisch markiert (keine Abwesenheits-Schleifen)', str_contains($mail, 'Auto-Submitted: auto-generated'));
+
+echo "\n$pass bestanden, $fail fehlgeschlagen\n";
+array_map('unlink', glob("$tmp/*") ?: []);
+@rmdir($tmp);
+exit($fail ? 1 : 0);

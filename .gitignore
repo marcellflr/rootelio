@@ -6,3 +6,6 @@ dist/
 .env.*
 !.env.example
 .DS_Store
+
+# Server-Konfiguration des Kontaktformulars (enthält Token)
+public/api/kontakt.config.php
