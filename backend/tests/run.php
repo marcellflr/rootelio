@@ -412,6 +412,14 @@ Settings::set('booking_enabled', '0');
 check('Ausgeschaltet → nichts buchbar', Bookings::available() === []);
 Settings::set('booking_enabled', '1');
 
+echo "Anonymisierung Terminbuchung\n";
+Db::update('tickets', ['status' => 'no_need', 'project_id' => null, 'last_activity_at' => date('Y-m-d H:i:s', strtotime('-13 months'))], (int)$bk['ticket_id']);
+Tickets::anonymizeOld();
+$ab = Bookings::find((int)$bk['id']);
+check('Buchung anonymisiert (Name, Mail, Telefon, Nachricht)', $ab['name'] === 'Anonymisiert' && $ab['email'] === '' && $ab['phone'] === '' && $ab['message'] === '');
+check('Gesprächsentwurf und Verlauf anonymisiert', Meetings::find($mt)['contact'] === [] && !Db::value("SELECT COUNT(*) FROM ticket_events WHERE ticket_id = ? AND body LIKE '%0171%'", [$bk['ticket_id']]));
+check('Keine IP-Prüfwerte in Buchungen', !Db::value("SELECT COUNT(*) FROM bookings WHERE ip_hash <> ''"));
+
 echo "Kalender (iCloud)\n";
 $sample = "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nDTSTART;TZID=Europe/Berlin:20261201T180000\r\nDTEND;TZID=Europe/Berlin:20261201T190000\r\nSUMMARY:Geheim\r\nEND:VEVENT\r\n"
     . "BEGIN:VEVENT\r\nDTSTART:20261202T170000Z\r\nDURATION:PT1H30M\r\nEND:VEVENT\r\n"

@@ -153,7 +153,9 @@ final class Tickets
             Db::run("UPDATE tickets SET name = 'Anonymisiert', email = '', phone = '', company = '', subject = '(anonymisiert)',
                 customer_id = NULL, anonymized_at = ? WHERE id = ?", [now(), $r['id']]);
             Db::run("UPDATE ticket_messages SET from_name = '', from_email = '', to_emails = '', subject = '', body = '(anonymisiert)' WHERE ticket_id = ?", [$r['id']]);
-            Db::run("UPDATE ticket_events SET body = '(anonymisiert)' WHERE ticket_id = ? AND type = 'note'", [$r['id']]);
+            Db::run("UPDATE ticket_events SET body = '(anonymisiert)' WHERE ticket_id = ? AND type IN ('note','system')", [$r['id']]);
+            Db::run("UPDATE bookings SET name = 'Anonymisiert', company = '', email = '', phone = '', address = '', message = '', cancel_reason = '', ip_hash = '' WHERE ticket_id = ?", [$r['id']]);
+            Db::run("UPDATE meetings SET answers = '{}', contact = '{}', demo_what = '' WHERE ticket_id = ?", [$r['id']]);
             Db::run("DELETE FROM files WHERE owner_type = 'ticket' AND owner_id = ?", [$r['id']]);
             Activity::log('ticket_anonymize', 'ticket', (int)$r['id'], $r['ref'], null);
         }

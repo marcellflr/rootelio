@@ -115,7 +115,7 @@ final class Bookings
 
         $token = bin2hex(random_bytes(16));
         $bid = Db::insert('bookings', $d + ['slot_id' => (int)$slot['id'], 'token' => $token, 'status' => 'booked', 'starts_at' => $slot['starts_at'],
-            'minutes' => (int)$slot['minutes'], 'ip_hash' => client_ip_hash(), 'created_at' => now()]);
+            'minutes' => (int)$slot['minutes'], 'created_at' => now()]);
         Db::update('booking_slots', ['booking_id' => $bid], (int)$slot['id']);
         $b = self::find($bid);
 

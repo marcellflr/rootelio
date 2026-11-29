@@ -1,9 +1,11 @@
 <?php
 // Aktuelle Version – wird beim Bauen eines Update-Pakets in update.json übernommen.
 return [
-    'version'  => '0.6.0',
+    'version'  => '0.6.1',
     'released' => '2026-11-29',
     'changes'  => [
+        'Datenschutz: Anonymisierung nach 12 Monaten erfasst jetzt auch Terminbuchungen, Gesprächsnotizen und Verlaufseinträge',
+        'Datenschutz: keine IP-Prüfwerte mehr bei Buchungen; Spamschutz-Einträge werden täglich nach 2 Tagen gelöscht',
         'Neu: Terminbuchung – Kunden buchen ihr kostenloses Erstgespräch direkt auf rootelio.de/termin (Telefon, Video oder vor Ort)',
         'Freie Zeiten pflegst du unter Arbeit › Termine, auf Wunsch wöchentlich wiederholt',
         'iCloud-Abgleich: privat belegte Zeiten werden online automatisch ausgeblendet (App-spezifisches Passwort, nur frei/belegt)',

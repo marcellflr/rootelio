@@ -238,6 +238,7 @@ function cron_run(string $token): void
         if (date('H') === '03' || Settings::get('anonymize_day') !== date('Y-m-d')) {
             Settings::set('anonymize_day', date('Y-m-d'));
             $out['anonymisiert'] = Tickets::anonymizeOld();
+            Db::run('DELETE FROM rate_limits WHERE created_at < ?', [date('Y-m-d H:i:s', time() - 2 * 86400)]);
         }
         if ($b = Backup::maybeRun(true)) $out['backup'] = $b;
         if ($n = Invoices::runReminders()) $out['erinnerungen'] = $n;
