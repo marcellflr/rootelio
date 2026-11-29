@@ -115,7 +115,7 @@ final class Bookings
 
         $token = bin2hex(random_bytes(16));
         $bid = Db::insert('bookings', $d + ['slot_id' => (int)$slot['id'], 'token' => $token, 'status' => 'booked', 'starts_at' => $slot['starts_at'],
-            'minutes' => (int)$slot['minutes'], 'created_at' => now()]);
+            'minutes' => (int)$slot['minutes'], 'video_url' => $d['form'] === 'video' ? self::videoRoom('booking' . $token) : '', 'created_at' => now()]);
         Db::update('booking_slots', ['booking_id' => $bid], (int)$slot['id']);
         $b = self::find($bid);
 
@@ -161,9 +161,28 @@ final class Bookings
         return Db::one("SELECT * FROM bookings WHERE ticket_id = ? AND status = 'booked' ORDER BY starts_at DESC LIMIT 1", [$ticketId]);
     }
 
+    /** Vorgefertigte Video-Anbieter (Jitsi-Server) – frei erweiterbar über „eigene Adresse“ */
+    public const VIDEO = [
+        'https://meet.ffmuc.net' => ['Freifunk München (meet.ffmuc.net)', 'Server in Deutschland, ehrenamtlich betrieben, keine Anmeldung nötig.'],
+        'https://meet.jit.si' => ['Jitsi Meet (meet.jit.si)', 'Betrieben von 8x8, Inc. (USA). Du als Gastgeber musst dich mit Google, GitHub oder Facebook anmelden.'],
+    ];
+
+    public static function videoBase(): string
+    {
+        $b = rtrim(Settings::get('video_base', 'https://meet.jit.si'), '/');
+        return preg_match('#^https://[a-z0-9.-]+(:\d+)?(/[A-Za-z0-9._/-]*)?$#i', $b) ? $b : 'https://meet.jit.si';
+    }
+
+    /** Raum-Link aus dem eingestellten Anbieter und einem geheimen, nicht erratbaren Namen */
+    public static function videoRoom(string $seed): string
+    {
+        return self::videoBase() . '/rootelio-' . substr(hash_hmac('sha256', $seed, (string)config('app_secret')), 0, 14);
+    }
+
+    /** Video-Link einer Buchung – bleibt gleich, auch wenn später der Anbieter gewechselt wird */
     public static function jitsi(array $b): string
     {
-        return 'https://meet.jit.si/rootelio-' . substr(hash_hmac('sha256', 'booking' . $b['token'], (string)config('app_secret')), 0, 14);
+        return ($b['video_url'] ?? '') !== '' ? (string)$b['video_url'] : self::videoRoom('booking' . $b['token']);
     }
 
     public static function cancelUrl(array $b): string

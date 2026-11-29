@@ -14,6 +14,19 @@
     <label class="check gap-t"><input type="checkbox" name="booking_reminders" value="1"<?= Settings::get('booking_reminders', '1') === '1' ? ' checked' : '' ?>> Kunden am Vortag per Mail erinnern</label>
   </div></section>
 
+  <?php $vb = Bookings::videoBase(); $custom = !isset(Bookings::VIDEO[$vb]); ?>
+  <section class="card" id="video"><h2>Video-Anbieter <small>für Gespräche per Video</small></h2><div class="card__body">
+    <fieldset class="field"><legend class="sr-only">Video-Anbieter</legend>
+      <?php foreach (Bookings::VIDEO as $url => [$label, $hint]): ?>
+        <label class="check check--top"><input type="radio" name="video_base" value="<?= e($url) ?>"<?= $vb === $url ? ' checked' : '' ?>> <span><b><?= e($label) ?></b><br><span class="muted"><?= e($hint) ?></span></span></label>
+      <?php endforeach ?>
+      <label class="check check--top"><input type="radio" name="video_base" value="custom"<?= $custom ? ' checked' : '' ?>> <span><b>Eigener Jitsi-Server</b><br><span class="muted">Adresse eines anderen Jitsi-Servers, z. B. von deinem Hoster.</span></span></label>
+      <div class="field"><label for="vc" class="sr-only">Adresse des eigenen Servers</label><input id="vc" name="video_custom" type="url" placeholder="https://meet.example.de" value="<?= $custom ? e($vb) : '' ?>"></div>
+    </fieldset>
+    <p class="hint">Jede Buchung bekommt einen eigenen, nicht erratbaren Raum, z. B. <code><?= e(Bookings::videoRoom('beispiel')) ?></code>. Ein Wechsel gilt nur für neue Buchungen – bereits verschickte Links bleiben gültig.<br>
+      <b>Wichtig:</b> Der Anbieter muss in deiner Datenschutzerklärung stehen. Nach einem Wechsel bitte den Abschnitt „Gespräche per Video“ anpassen.</p>
+  </div></section>
+
   <section class="card"><h2>iCloud-Kalender abgleichen <small>optional</small></h2><div class="card__body">
     <p>Termine, die in deinem iCloud-Kalender schon belegt sind, werden online automatisch ausgeblendet. Die Werkbank liest nur Beginn und Ende – keine Titel, keine Inhalte.</p>
     <ol class="steps gap-t">

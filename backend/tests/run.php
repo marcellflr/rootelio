@@ -420,6 +420,26 @@ check('Buchung anonymisiert (Name, Mail, Telefon, Nachricht)', $ab['name'] === '
 check('Gesprächsentwurf und Verlauf anonymisiert', Meetings::find($mt)['contact'] === [] && !Db::value("SELECT COUNT(*) FROM ticket_events WHERE ticket_id = ? AND body LIKE '%0171%'", [$bk['ticket_id']]));
 check('Keine IP-Prüfwerte in Buchungen', !Db::value("SELECT COUNT(*) FROM bookings WHERE ip_hash <> ''"));
 
+echo "Video-Anbieter\n";
+Settings::set('booking_enabled', '1');
+$vav = Bookings::available();
+$vb1 = Bookings::book(['slot' => $vav[0]['id'], 'form' => 'video', 'name' => 'Vera Video', 'email' => 'vera@test.de']);
+check('Standard: meet.jit.si, Link pro Buchung gespeichert', str_starts_with($vb1['video_url'], 'https://meet.jit.si/rootelio-') && Bookings::jitsi($vb1) === $vb1['video_url']);
+Settings::set('video_base', 'https://meet.ffmuc.net');
+check('Wechsel: alte Buchung behält ihren Link', Bookings::jitsi(Bookings::find((int)$vb1['id'])) === $vb1['video_url']);
+$vb2 = Bookings::book(['slot' => $vav[1]['id'], 'form' => 'video', 'name' => 'Vera Video', 'email' => 'vera@test.de']);
+check('Neue Buchung nutzt neuen Anbieter', str_starts_with($vb2['video_url'], 'https://meet.ffmuc.net/rootelio-') && $vb2['video_url'] !== $vb1['video_url']);
+$vb3 = Bookings::book(['slot' => $vav[2]['id'], 'form' => 'phone', 'name' => 'Paul Phone', 'email' => 'paul@test.de', 'phone' => '0171 333']);
+check('Telefon-Buchung ohne Video-Link', $vb3['video_url'] === '');
+Settings::set('video_base', 'javascript:alert(1)');
+check('Ungültige Adresse → sicherer Standard', Bookings::videoBase() === 'https://meet.jit.si');
+Settings::set('video_base', 'https://meet.ffmuc.net');
+if (Db::driver() === 'sqlite') {
+    Db::pdo()->exec('ALTER TABLE bookings DROP COLUMN video_url');
+    Schema::migrate();
+    check('Fehlende Spalte wird beim Update ergänzt', (bool)Db::pdo()->query('SELECT video_url FROM bookings LIMIT 1'));
+}
+
 echo "Kalender (iCloud)\n";
 $sample = "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nDTSTART;TZID=Europe/Berlin:20261201T180000\r\nDTEND;TZID=Europe/Berlin:20261201T190000\r\nSUMMARY:Geheim\r\nEND:VEVENT\r\n"
     . "BEGIN:VEVENT\r\nDTSTART:20261202T170000Z\r\nDURATION:PT1H30M\r\nEND:VEVENT\r\n"

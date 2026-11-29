@@ -117,6 +117,10 @@ function bookings_settings(): void
         Settings::set('booking_reminders', post('booking_reminders') ? '1' : '0');
         $forms = array_values(array_intersect(array_keys(Bookings::FORMS), (array)($_POST['forms'] ?? [])));
         Settings::set('booking_forms', implode(',', $forms ?: ['phone']));
+        // Video-Anbieter
+        $vb = post('video_base') === 'custom' ? rtrim(trim(post('video_custom')), '/') : post('video_base');
+        if ($vb !== '' && preg_match('#^https://[a-z0-9.-]+(:\d+)?(/[A-Za-z0-9._/-]*)?$#i', $vb)) Settings::set('video_base', $vb);
+        elseif (post('video_base') === 'custom') { flash('Die Adresse des Video-Servers muss mit https:// beginnen, z. B. https://meet.example.de', 'error'); redirect('termine/einstellungen#video'); }
         // Kalender (iCloud)
         if (post('caldav_remove')) {
             foreach (['caldav_user', 'caldav_pass', 'caldav_busy', 'caldav_error', 'caldav_names'] as $k) Settings::set($k, '');

@@ -1,9 +1,11 @@
 <?php
 // Aktuelle Version – wird beim Bauen eines Update-Pakets in update.json übernommen.
 return [
-    'version'  => '0.6.1',
+    'version'  => '0.6.2',
     'released' => '2026-11-29',
     'changes'  => [
+        'Video-Anbieter einstellbar (Termine › Einstellungen): meet.jit.si, Freifunk München (Server in Deutschland, ohne Anmeldung) oder eigener Jitsi-Server',
+        'Video-Links werden pro Buchung gespeichert – ein Anbieterwechsel ändert keine bereits verschickten Links',
         'Datenschutz: Anonymisierung nach 12 Monaten erfasst jetzt auch Terminbuchungen, Gesprächsnotizen und Verlaufseinträge',
         'Datenschutz: keine IP-Prüfwerte mehr bei Buchungen; Spamschutz-Einträge werden täglich nach 2 Tagen gelöscht',
         'Neu: Terminbuchung – Kunden buchen ihr kostenloses Erstgespräch direkt auf rootelio.de/termin (Telefon, Video oder vor Ort)',

@@ -4,7 +4,7 @@ declare(strict_types=1);
 /** Legt alle Tabellen an (idempotent). Neue Spalten später über upgrade(). */
 final class Schema
 {
-    public const VERSION = 6;
+    public const VERSION = 7;
 
     public static function migrate(): void
     {
@@ -356,6 +356,7 @@ final class Schema
                 message TEXT,
                 ticket_id $fk NULL,
                 ip_hash VARCHAR(64) NOT NULL DEFAULT '',
+                video_url VARCHAR(255) NOT NULL DEFAULT '',
                 reminded_at DATETIME NULL,
                 cancelled_at DATETIME NULL,
                 cancelled_by VARCHAR(20) NOT NULL DEFAULT '',
@@ -375,6 +376,17 @@ final class Schema
         foreach ($tables as $t) {
             if (!$mysql) $t = str_replace('MEDIUMTEXT', 'TEXT', $t);
             Db::pdo()->exec('CREATE TABLE IF NOT EXISTS ' . $t . $suffix);
+        }
+        // Neue Spalten für bereits bestehende Tabellen (CREATE TABLE IF NOT EXISTS ergänzt keine Spalten)
+        $columns = [
+            ['bookings', 'video_url', "VARCHAR(255) NOT NULL DEFAULT ''"],
+        ];
+        foreach ($columns as [$table, $col, $def]) {
+            try {
+                Db::pdo()->query("SELECT $col FROM $table LIMIT 0");
+            } catch (PDOException) {
+                Db::pdo()->exec("ALTER TABLE $table ADD COLUMN $col $def");
+            }
         }
         $indexes = [
             'idx_rl ON rate_limits (bucket, ip_hash, created_at)',

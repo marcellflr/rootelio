@@ -4,7 +4,7 @@ $who = trim(($c['name'] ?: 'Kunde') . ($c['company'] ? ' · ' . $c['company'] : 
 $back = $t ? '/tickets/' . (int)$t['id'] : '/projekte/' . (int)$p['id'];
 $backLabel = $t ? $t['ref'] : $p['ref'];
 $booking = $t ? Bookings::forTicket((int)$t['id']) : null;
-$jitsi = $booking ? Bookings::jitsi($booking) : 'https://meet.jit.si/rootelio-' . substr(hash_hmac('sha256', 'meet' . $m['id'], (string)config('app_secret')), 0, 12);
+$jitsi = $booking ? Bookings::jitsi($booking) : Bookings::videoRoom('meet' . $m['id']);
 $done = $m['status'] === 'done';
 $asked = fn(array $s) => [count(array_filter($s['items'], fn($i) => $i['key'] !== '' && !empty($m['answers'][$i['key']]))), count(array_filter($s['items'], fn($i) => $i['key'] !== ''))];
 ?>
