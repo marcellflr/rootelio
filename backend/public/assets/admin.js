@@ -103,9 +103,48 @@
   if (since.length) {
     const tick = () => since.forEach((el) => {
       const m = Math.max(0, Math.floor((Date.now() - Date.parse(el.dataset.since)) / 60000));
-      el.textContent = Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0') + ' h';
+      el.textContent = el.hasAttribute('data-since-min') ? m + ' Min.' : Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0') + ' h';
     });
     tick();
     setInterval(tick, 30000);
+  }
+
+  // Erstgespräch: automatisch speichern, Gesprächsform, Fortschritt, Schnellwahl Datum
+  const meet = document.querySelector('form[data-autosave]');
+  if (meet) {
+    const status = document.querySelector('[data-autosave-status]');
+    let timer = null, dirty = false;
+    const data = () => { const fd = new FormData(meet); fd.set('do', 'autosave'); return fd; };
+    const save = async () => {
+      if (!dirty) return;
+      dirty = false;
+      try {
+        const r = await fetch(meet.action || location.href, { method: 'POST', body: data(), credentials: 'same-origin' });
+        const j = await r.json();
+        if (status) status.textContent = j.ok ? '· gespeichert ' + j.at.slice(0, 5) : '· ' + (j.error || 'nicht gespeichert');
+      } catch (e) { dirty = true; if (status) status.textContent = '· offline – wird erneut versucht'; }
+    };
+    const progress = () => meet.querySelectorAll('.meet__sec').forEach((sec) => {
+      const fields = [...sec.querySelectorAll('textarea, input[type=checkbox]')];
+      const done = fields.filter((f) => (f.type === 'checkbox' ? f.checked : f.value.trim() !== '')).length;
+      const out = document.querySelector('[data-progress="' + sec.id + '"]');
+      if (out && fields.length) out.textContent = done + '/' + fields.length;
+    });
+    const changed = () => { dirty = true; if (status) status.textContent = '· …'; clearTimeout(timer); timer = setTimeout(save, 1200); progress(); };
+    meet.addEventListener('input', changed);
+    meet.addEventListener('change', changed);
+    setInterval(save, 15000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && dirty) { dirty = false; navigator.sendBeacon(meet.action || location.href, data()); } });
+    const showForm = () => {
+      const v = meet.querySelector('input[name=form]:checked')?.value;
+      document.querySelectorAll('[data-show-form]').forEach((el) => { el.hidden = el.dataset.showForm !== v; });
+    };
+    meet.querySelectorAll('input[name=form]').forEach((r) => r.addEventListener('change', showForm));
+    document.querySelectorAll('[data-set-date]').forEach((b) => b.addEventListener('click', () => {
+      const d = new Date(); d.setDate(d.getDate() + Number(b.dataset.days));
+      const inp = document.querySelector(b.dataset.setDate);
+      inp.value = d.toISOString().slice(0, 10);
+      inp.dispatchEvent(new Event('change', { bubbles: true }));
+    }));
   }
 })();

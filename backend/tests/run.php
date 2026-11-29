@@ -333,6 +333,46 @@ check('Export: CSV + PDFs', in_array('Zahlungseingaenge_' . date('Y-m') . '.csv'
 check('Rechnungsausgangsbuch enthält alle Nummern', substr_count($book, 'RE-' . date('Y') . '-') === 5);
 @unlink($zf);
 
+echo "Erstgespräch\n";
+$g = Meetings::parseGuide(Meetings::defaultGuide());
+$allItems = array_merge(...array_column($g, 'items'));
+check('Standard-Leitfaden: Abschnitte, Fragen, Sprechhilfen, Haken', count($g) >= 8 && count(array_filter($allItems, fn($i) => $i['type'] === 'ask')) >= 20
+    && (bool)array_filter($allItems, fn($i) => $i['type'] === 'say') && (bool)array_filter($allItems, fn($i) => $i['type'] === 'check'));
+check('Zeitbudget ≈ 30 Min.', array_sum(array_map(fn($s) => (int)$s['time'], $g)) === 30);
+$pg = Meetings::parseGuide("## Test | 5 Min\n> Hallo\n- Frage A :: Hinweis\n[ ] Haken");
+check('Format: Hinweis, Schlüssel stabil', $pg[0]['time'] === '5 Min' && $pg[0]['items'][1]['hint'] === 'Hinweis' && $pg[0]['items'][1]['key'] === Meetings::parseGuide("- Frage A")[0]['items'][0]['key']);
+$tm = Tickets::create(['account' => 'info', 'source' => 'form', 'subject' => 'Excel-Chaos', 'name' => 'Bernd Bäcker', 'email' => 'bernd@baeckerei.de', 'phone' => '02771 123']);
+$tmRow = Db::one('SELECT * FROM tickets WHERE id = ?', [$tm['id'] ?? $tm]);
+$mid = Meetings::start($tmRow, null, $owner);
+check('Gespräch angelegt, Kontakt aus Ticket', Meetings::find($mid)['contact']['phone'] === '02771 123');
+check('Zweiter Klick setzt Entwurf fort', Meetings::start($tmRow, null, $owner) === $mid);
+$m = Meetings::find($mid);
+$qAlltag = null; $cPrep = null;
+foreach ($m['sections'] as $s) foreach ($s['items'] as $it) { if ($it['type'] === 'ask' && str_starts_with($it['text'], 'Wie kommen Anfragen')) $qAlltag = $it['key']; if ($it['type'] === 'check' && !$cPrep) $cPrep = $it['key']; }
+Meetings::saveDraft($mid, ['form' => 'video', 'a' => [$qAlltag => "Telefon und WhatsApp\nalles auf Zettel", $cPrep => '1', 'qfremd' => 'x'],
+    'contact' => ['name' => 'Bernd Bäcker', 'company' => 'Bäckerei Bäcker', 'phone' => '02771 123', 'email' => 'Bernd@Baeckerei.de', 'address' => "Markt 1\n35683 Dillenburg"],
+    'next_step' => 'demo', 'demo_what' => 'Bestellungen per Formular', 'followup_date' => date('Y-m-d', strtotime('+7 days'))]);
+$m = Meetings::find($mid);
+check('Autosave: Antworten, unbekannte Felder ignoriert', $m['answers'][$qAlltag] === "Telefon und WhatsApp\nalles auf Zettel" && !isset($m['answers']['qfremd']) && $m['form'] === 'video');
+Db::update('meetings', ['started_at' => date('Y-m-d H:i:s', time() - 31 * 60)], $mid);
+$done = Meetings::finish($mid, $owner, true);
+check('Abgeschlossen mit Dauer', $done['status'] === 'done' && $done['minutes'] === 31);
+$pidM = (int)$done['project_id'];
+$noteM = (string)Db::value("SELECT body FROM project_notes WHERE project_id = ? AND type = 'meeting'", [$pidM]);
+check('Projekt angelegt, Vorlage durch Gesprächsnotiz ersetzt', $pidM > 0 && str_contains($noteM, 'alles auf Zettel') && !str_contains($noteM, 'Was macht der Betrieb?') && (int)Db::value("SELECT COUNT(*) FROM project_notes WHERE project_id = ? AND type = 'meeting'", [$pidM]) === 1);
+check('Notiz: nur beantwortete Fragen + Ergebnis', !str_contains($noteM, 'Wer entscheidet') && str_contains($noteM, 'Nächster Schritt: Mini-Demo bauen') && str_contains($noteM, '✓ '));
+$custM = Db::one('SELECT * FROM customers WHERE id = ?', [$done['customer_id']]);
+check('Kundenakte: Firma, Anschrift, E-Mail klein', $custM['company'] === 'Bäckerei Bäcker' && str_contains($custM['address'], 'Markt 1') && $custM['email'] === 'bernd@baeckerei.de');
+check('Kostenlose Zeit 31 Min. im Projekt', (int)Db::value('SELECT minutes FROM time_entries WHERE project_id = ? AND free = 1', [$pidM]) === 31);
+check('Aufgabe „Mini-Demo bauen“ mit Fälligkeit', (bool)Db::value("SELECT COUNT(*) FROM project_tasks WHERE project_id = ? AND title LIKE 'Mini-Demo bauen: Bestellungen%' AND due_date = ?", [$pidM, date('Y-m-d', strtotime('+7 days'))]));
+$tmRow = Db::one('SELECT * FROM tickets WHERE id = ?', [$tmRow['id']]);
+check('Ticket: Wiedervorlage + Notiz', $tmRow['snooze_until'] === date('Y-m-d', strtotime('+7 days')) && (bool)Db::value("SELECT COUNT(*) FROM ticket_events WHERE ticket_id = ? AND type = 'note' AND body LIKE '%Zettel%'", [$tmRow['id']]));
+$threw = false; try { Meetings::saveDraft($mid, []); } catch (RuntimeException) { $threw = true; }
+check('Abgeschlossenes Gespräch nicht mehr änderbar', $threw);
+$mid2 = Meetings::start($tmRow, null, $owner);
+$threw = false; try { Meetings::finish($mid2, $owner, false); } catch (RuntimeException) { $threw = true; }
+check('Abschließen nur mit nächstem Schritt', $threw && $mid2 !== $mid);
+
 echo "\n$pass bestanden, $fail fehlgeschlagen\n";
 exec('rm -r ' . escapeshellarg($tmp));
 exit($fail ? 1 : 0);

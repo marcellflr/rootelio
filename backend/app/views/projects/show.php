@@ -1,10 +1,12 @@
 <?php $phaseKeys = array_keys(PROJECT_PHASES); $cur = array_search($p['phase'], $phaseKeys, true); $all = Perm::can($u, 'projects.all'); ?>
+<?php $draftMeet = Db::value("SELECT id FROM meetings WHERE (project_id = ? OR (ticket_id IS NOT NULL AND ticket_id = ?)) AND status = 'draft' AND user_id = ?", [$p['id'], (int)$p['ticket_id'], (int)$u['id']]); ?>
 <div class="head">
   <div>
     <p class="ref"><?= e($p['ref']) ?><?= $customer ? ' · ' . e($customer['ref']) : '' ?> · seit <?= e(format_date($p['created_at'])) ?></p>
     <h1><?= e($p['title']) ?></h1>
     <?php if ($customer): ?><p class="sub"><a href="<?= Perm::can($u, 'customers.view') ? '/kunden/' . (int)$customer['id'] : '#' ?>"><?= e(Customers::label($customer)) ?></a><?= $customer['email'] ? ' · ' . e($customer['email']) : '' ?></p><?php endif ?>
   </div>
+  <form method="post" action="/projekte/<?= (int)$p['id'] ?>/gespraech"><?= Csrf::field() ?><button class="btn btn--ghost" type="submit"><?= $draftMeet ? 'Gespräch fortsetzen' : 'Gespräch führen' ?></button></form>
 </div>
 
 <form method="post" class="phases" aria-label="Phase"><?= Csrf::field() ?><input type="hidden" name="do" value="phase">

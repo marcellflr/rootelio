@@ -1,16 +1,14 @@
 <?php
 // Aktuelle Version – wird beim Bauen eines Update-Pakets in update.json übernommen.
 return [
-    'version'  => '0.5.0',
+    'version'  => '0.5.1',
     'released' => '2026-11-29',
     'changes'  => [
-        'Neu: Angebote mit PDF und Online-Annahme – der Kunde nimmt per Link mit Namen an, du bekommst eine Mail',
-        'Neu: Rechnungen mit lückenloser Nummer, Pflichtangaben-Prüfung (§ 14 UStG), archiviertem PDF mit Prüfsumme und Storno statt Löschen',
-        'Anzahlungs- und Schlussrechnungen direkt aus dem Zahlungsplan des Vertrags – Anzahlungen werden automatisch abgezogen',
-        'Zahlungen erfassen (auch Teilzahlungen), offene Posten, überfällige Rechnungen, optionale freundliche Zahlungserinnerung',
-        'Monatsexport für den Steuerberater: Rechnungsausgangsbuch, Zahlungseingänge und alle PDFs als ZIP',
-        'Neu: Zeiterfassung mit Start/Stopp-Uhr oder Nachtragen, Kennzeichen „kostenlos“ (Erstgespräch, Mini-Demo), effektiver Stundensatz pro Projekt',
-        'Offene Stunden mit einem Klick als Rechnung abrechnen',
-        'Firmendaten & Belege unter Finanzen › Firmendaten (Steuernummer und IBAN eintragen!)',
+        'Neu: Gesprächsleitfaden fürs Erstgespräch – im Ticket oder Projekt auf „Erstgespräch führen“ klicken',
+        'Fragen Abschnitt für Abschnitt mit Zeitbudget (≈ 30 Min.) und Formulierungshilfen, Antworten werden automatisch gespeichert',
+        'Telefon, Video (Jitsi-Raum wird automatisch erzeugt) oder vor Ort, mit Gesprächsuhr',
+        'Kontaktdaten und Anschrift gleich mit abfragen – landen beim Abschließen in der Kundenakte',
+        'Abschließen schreibt die Gesprächsnotiz ins Ticket/Projekt, setzt Wiedervorlage, bucht die Zeit als kostenlos und legt bei Bedarf die Aufgabe „Mini-Demo bauen“ an',
+        'Fragen anpassbar unter System › Gesprächsleitfaden',
     ],
 ];

@@ -7,6 +7,10 @@
   </div>
   <div class="inline">
     <?= status_badge($t['status']) ?>
+    <?php $draftMeet = Db::value("SELECT id FROM meetings WHERE ticket_id = ? AND status = 'draft' AND user_id = ?", [$tid, (int)$u['id']]); ?>
+    <?php if (!in_array($t['status'], ['lost', 'no_need'], true)): ?>
+      <form method="post" action="/tickets/<?= $tid ?>/gespraech"><?= Csrf::field() ?><button class="btn btn--ghost" type="submit"><?= $draftMeet ? 'Erstgespräch fortsetzen' : 'Erstgespräch führen' ?></button></form>
+    <?php endif ?>
     <?php if ($project): ?>
       <a class="btn btn--sage" href="/projekte/<?= (int)$project['id'] ?>">Zum Projekt <?= e($project['ref']) ?></a>
     <?php elseif (Perm::can($u, 'projects.create') && !in_array($t['status'], ['lost', 'no_need'], true)): ?>

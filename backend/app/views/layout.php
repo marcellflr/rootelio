@@ -52,6 +52,7 @@ $timer = Perm::can($me, 'time.track') ? TimeEntries::running((int)$me['id']) : n
         <?= nav_item('/team', 'Team & Rechte', 'team') ?>
         <?= nav_item('/postfaecher', 'Postfächer', 'mailbox') ?>
         <?= nav_item('/einstellungen', 'Einstellungen', 'gear') ?>
+        <?= nav_item('/gespraeche/leitfaden', 'Gesprächsleitfaden', 'chat') ?>
         <?= nav_item('/backups', 'Backups', 'archive') ?>
         <?= nav_item('/protokoll', 'Protokoll', 'clock') ?>
         <?= nav_item('/updates', 'Updates', 'arrow') ?>

@@ -85,6 +85,11 @@ $routes = [
     ['POST', '#^/projekte/(\d+)/zeiten$#',        'time_project'],
     ['GET|POST', '#^/finanzen/einstellungen$#',   'finance_settings'],
 
+    ['POST', '#^/tickets/(\d+)/gespraech$#',      'meetings_from_ticket'],
+    ['POST', '#^/projekte/(\d+)/gespraech$#',     'meetings_from_project'],
+    ['GET|POST', '#^/gespraeche/(\d+)$#',         'meetings_edit'],
+    ['GET|POST', '#^/gespraeche/leitfaden$#',     'meetings_guide'],
+
     ['GET',  '#^/website$#',                      'website_index'],
     ['GET|POST', '#^/website/seite/([a-z0-9-]+)$#', 'website_page'],
     ['GET',  '#^/website/vorschau$#',             'website_preview'],

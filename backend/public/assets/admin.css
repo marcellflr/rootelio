@@ -388,3 +388,21 @@ details.more[open] > summary { margin-bottom: 10px; }
   .pub__m { display: block; font-size: 13px; color: var(--text-2); }
 }
 .stack-sm .linkbtn { text-align: left; }
+
+/* ───────── Erstgespräch ───────── */
+.meet { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr) 320px; align-items: start; }
+@media (max-width: 1000px) { .meet { grid-template-columns: 1fr; } .meet__side { order: -1; position: static !important; max-height: none !important; } .meet__nav { display: none; } }
+.meet__side { position: sticky; top: 16px; display: grid; gap: 16px; max-height: calc(100vh - 32px); overflow-y: auto; }
+.meet__nav li { padding: 7px 16px; }
+.meet__nav a { display: flex; justify-content: space-between; gap: 8px; text-decoration: none; }
+.meet__tools { margin-top: -8px; font-size: 13.5px; }
+.meet__sec { scroll-margin-top: 16px; }
+.meet__sec .field + .field, .meet__sec .say + .field, .meet__sec .field + .say { margin-top: 16px; }
+.meet__sec .check + .check { margin-top: 4px; }
+.say { border-left: 3px solid var(--accent); padding: 4px 0 4px 12px; color: var(--text-2); font-style: italic; }
+.say + .say { margin-top: 6px; }
+.meet__result { border-color: var(--accent); }
+.meet__req > summary { padding: 12px 16px; cursor: pointer; font-size: 13px; font-weight: 600; }
+.meet__req .card__body { font-size: 13px; color: var(--text-2); max-height: 260px; overflow-y: auto; }
+.meet-timer { font-variant-numeric: tabular-nums; padding: 5px 12px; border-radius: 99px; background: var(--accent-soft); }
+.autosave { font-size: 12.5px; }

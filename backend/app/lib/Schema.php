@@ -4,7 +4,7 @@ declare(strict_types=1);
 /** Legt alle Tabellen an (idempotent). Neue Spalten später über upgrade(). */
 final class Schema
 {
-    public const VERSION = 4;
+    public const VERSION = 5;
 
     public static function migrate(): void
     {
@@ -312,6 +312,26 @@ final class Schema
                 invoice_id $fk NULL,
                 created_at DATETIME NOT NULL
             )",
+            "meetings (
+                id $id,
+                ticket_id $fk NULL,
+                project_id $fk NULL,
+                customer_id $fk NULL,
+                user_id $fk NULL,
+                status VARCHAR(20) NOT NULL DEFAULT 'draft',
+                form VARCHAR(20) NOT NULL DEFAULT 'phone',
+                guide TEXT,
+                answers MEDIUMTEXT,
+                contact TEXT,
+                next_step VARCHAR(20) NOT NULL DEFAULT '',
+                demo_what TEXT,
+                followup_date DATE NULL,
+                started_at DATETIME NULL,
+                finished_at DATETIME NULL,
+                minutes INT NOT NULL DEFAULT 0,
+                created_at DATETIME NOT NULL,
+                updated_at DATETIME NOT NULL
+            )",
             "activity (
                 id $id,
                 user_id $fk NULL,
@@ -344,6 +364,8 @@ final class Schema
             'idx_ilog ON invoice_log (invoice_id)',
             'idx_time_project ON time_entries (project_id, invoice_id)',
             'idx_time_user ON time_entries (user_id, ended_at)',
+            'idx_meet_ticket ON meetings (ticket_id)',
+            'idx_meet_project ON meetings (project_id)',
         ];
         foreach ($indexes as $ix) {
             try { Db::pdo()->exec('CREATE INDEX ' . $ix); } catch (PDOException) { /* existiert schon */ }
