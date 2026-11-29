@@ -411,9 +411,10 @@ Erledigt: Name, Ort (Dillenburg), Anschrift, Pure-Ice-Beschreibung, Screenshot-F
 | # | Was | Wofür |
 |---|---|---|
 | 1 | Foto | Über mich, Kontakt, CTA-Block |
-| 2 | Postfach `marcel@rootelio.de` anlegen + SMTP-Zugang | Kontaktformular |
-| 3 | USt-Status (USt-IdNr. oder Kleinunternehmer § 19 UStG) | Impressum |
-| 4 | Hoster festlegen, Datenschutzerklärung prüfen lassen | Datenschutz |
+| 2 | Postfach `marcel@rootelio.de` bei All-Inkl anlegen | Kontaktformular |
+| 3 | AV-Vertrag im All-Inkl-KAS abschließen | Datenschutz |
+| 4 | Datenschutzerklärung prüfen lassen | Datenschutz |
+| 4b | Entscheidung: allein oder mit Partner (→ Ich/Wir, Impressum, Rechtsform) | gesamte Website |
 | 5 | Echte Screenshots von Pure Ice 24 (Website + Verwaltung, Kundendaten geschwärzt) | Fallstudie |
 | 6 | Optional: Zitat von Pure Ice 24 (wörtlich, freigegeben) | Fallstudie |
 | 7 | Optional: „Warum ich so arbeite“ in eigenen Worten | Über mich |

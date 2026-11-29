@@ -1,6 +1,6 @@
 # ROOTELIO – Website
 
-Website von ROOTELIO (rootelio.de). Gebaut mit [Astro](https://astro.build): statische Seiten, plus eine Serverfunktion für das Kontaktformular.
+Website von ROOTELIO (rootelio.de). Gebaut mit [Astro](https://astro.build) als rein statische Website. Das Kontaktformular läuft über ein kleines PHP-Skript. Gehostet wird bei All-Inkl (Apache + PHP).
 
 ## Entwicklung
 
@@ -8,7 +8,7 @@ Website von ROOTELIO (rootelio.de). Gebaut mit [Astro](https://astro.build): sta
 npm install
 npm run dev      # http://localhost:4321
 npm test         # Tests für die Formular-Validierung
-npm run build    # Produktions-Build nach dist/
+npm run build    # Produktions-Build nach dist/ (das wird hochgeladen)
 ```
 
 ## Wo was liegt
@@ -21,15 +21,25 @@ npm run build    # Produktions-Build nach dist/
 | `src/components/` | Header, Footer, Kontakt-CTA, Prozess, Pure-Ice-Visual … |
 | `src/layouts/ServicePage.astro` | Gemeinsames Layout der drei Leistungsseiten |
 | `src/lib/contact.ts` | Validierung + Spamschutz (Browser und Server) |
-| `src/pages/api/kontakt.ts` | Serverfunktion: prüft und versendet Anfragen per SMTP |
+| `public/api/kontakt.php` | Formular-Empfang auf dem Server: prüft und versendet Anfragen |
+| `public/.htaccess` | HTTPS, URLs ohne `.html`, 404, Caching, Sicherheits-Header |
 | `scripts/build-logo.mjs` | Erzeugt die Wortmarke als Pfad-SVG |
 | `docs/` | Strategie, Sitemap und Texte |
 
 ## Kontaktformular
 
-Der Versand läuft über SMTP, also über das normale Postfach der Domain. Es gibt keinen weiteren Drittanbieter. Die Zugangsdaten werden als Umgebungsvariablen beim Hoster hinterlegt (siehe `.env.example`). Lokal ohne SMTP wird die Anfrage nur in der Konsole geloggt. In Produktion ohne SMTP antwortet das Formular mit einer Fehlermeldung, damit keine Anfrage still verloren geht.
+`public/api/kontakt.php` prüft die Eingaben noch einmal auf dem Server (die gleichen Regeln wie `src/lib/contact.ts` im Browser) und verschickt die Anfrage über die `mail()`-Funktion von All-Inkl an `marcel@rootelio.de`. Es wird nichts gespeichert, und kein Drittanbieter ist beteiligt. Funktioniert auch ohne JavaScript.
 
-Spamschutz: verstecktes Honeypot-Feld, Mindestzeit beim Ausfüllen und ein Link-Limit. Kein Captcha, kein Tracking, keine Cookies.
+Spamschutz: verstecktes Honeypot-Feld, Mindestzeit beim Ausfüllen und ein Link-Limit. Kein Captcha, kein Tracking, keine Cookies. Zeilenumbrüche in Name und E-Mail werden entfernt, damit niemand über das Formular Mail-Header einschleusen kann.
+
+> Lokal mit `npm run dev` gibt es kein PHP, das Formular zeigt dort also einen Fehler. Zum Testen lädst du `dist/` auf einen PHP-Server.
+
+## Veröffentlichen bei All-Inkl
+
+1. Im KAS die Domain `rootelio.de` anlegen, SSL (Let's Encrypt) aktivieren und das Postfach `marcel@rootelio.de` anlegen.
+2. `npm run build`
+3. Den **Inhalt** von `dist/` per SFTP/FTP in das Verzeichnis der Domain hochladen, inklusive der versteckten Datei `.htaccess`.
+4. Formular einmal live testen.
 
 ## Foto einsetzen
 

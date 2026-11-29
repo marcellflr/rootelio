@@ -26,7 +26,7 @@ import { TOPICS, LIMITS } from '../../lib/contact';
         <p class="muted mt-s small">Lieber direkt eine Mail schreiben? Auch gut.</p>
       </div>
 
-      <form class="form" method="post" action="/api/kontakt" novalidate data-contact data-mail={site.email}>
+      <form class="form" method="post" action="/api/kontakt.php" novalidate data-contact data-mail={site.email}>
         <div class="form__status" role="alert" aria-live="assertive" hidden data-status></div>
 
         <div class="field">
