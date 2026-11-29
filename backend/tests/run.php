@@ -440,6 +440,15 @@ if (Db::driver() === 'sqlite') {
     check('Fehlende Spalte wird beim Update ergänzt', (bool)Db::pdo()->query('SELECT video_url FROM bookings LIMIT 1'));
 }
 
+echo "Termin-Buttons ohne Neuveröffentlichen\n";
+Settings::set('booking_enabled', '0');
+$k = (new SiteRenderer(SiteContent::all()))->render('kontakt');
+check('Kontakt: Termin-Button vorhanden, aber versteckt', (bool)preg_match('#<p class="contact__book" data-booking-only hidden>#', $k));
+check('Buttons tragen beide Ziele (Termin/Kontakt)', str_contains($k, 'data-cta-on="/termin"') && str_contains($k, 'data-cta-off="/kontakt"'));
+Settings::set('booking_enabled', '1');
+$k = (new SiteRenderer(SiteContent::all()))->render('kontakt');
+check('Bei eingeschalteter Buchung sichtbar', (bool)preg_match('#<p class="contact__book" data-booking-only>#', $k));
+
 echo "Kalender (iCloud)\n";
 $sample = "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nDTSTART;TZID=Europe/Berlin:20261201T180000\r\nDTEND;TZID=Europe/Berlin:20261201T190000\r\nSUMMARY:Geheim\r\nEND:VEVENT\r\n"
     . "BEGIN:VEVENT\r\nDTSTART:20261202T170000Z\r\nDURATION:PT1H30M\r\nEND:VEVENT\r\n"

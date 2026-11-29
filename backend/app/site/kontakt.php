@@ -1,6 +1,6 @@
 <section class="section"><div class="wrap contact">
   <div class="contact__intro"><p class="eyebrow">Kontakt</p><h1 class="h1"><?= $r->e($p['title']) ?></h1><p class="lead" style="margin-top:20px"><?= $r->e($p['lead']) ?></p>
-    <?php if ($r->booking()): ?><p class="contact__book"><a class="btn btn--ghost" href="<?= $r->e($r->link('/termin')) ?>">Lieber direkt einen Termin buchen</a></p><?php endif ?>
+    <p class="contact__book" data-booking-only<?= $r->booking() ? '' : ' hidden' ?>><a class="btn btn--ghost" href="<?= $r->e($r->link('/termin')) ?>">Lieber direkt einen Termin buchen</a></p>
     <div class="person"><?php if ($g['portrait']['src']): ?><?= $r->img($g['portrait']) ?><?php else: ?><div class="cta__initials" aria-hidden="true"><?= $r->e($r->initials()) ?></div><?php endif ?>
       <div><p style="font-weight:600"><?= $r->e($g['owner']) ?></p><a href="mailto:<?= $r->e($g['email']) ?>"><?= $r->e($g['email']) ?></a><?php if ($g['phone']): ?><br><a href="tel:<?= $r->e(preg_replace('/[^\d+]/', '', $g['phone'])) ?>"><?= $r->e($g['phone']) ?></a><?php endif ?></div></div></div>
   <form class="form" method="post" action="/api/kontakt.php" novalidate data-contact data-mail="<?= $r->e($g['email']) ?>">

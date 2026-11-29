@@ -1,9 +1,10 @@
 <?php
 // Aktuelle Version – wird beim Bauen eines Update-Pakets in update.json übernommen.
 return [
-    'version'  => '0.6.3',
+    'version'  => '0.6.4',
     'released' => '2026-11-29',
     'changes'  => [
+        'Fix: „Termin buchen“ auf Kontaktseite und Buttons erscheint jetzt automatisch, sobald online Termine frei sind – ohne die Website neu zu veröffentlichen',
         'Neu: echte Referenzbilder von Pure Ice 24 (mit Beispieldaten) – Titelbild und Galerie „Einblicke“ auf der Projektseite, Titelbild auch auf Startseite und Projektübersicht',
         'CMS: mitgelieferte Bilder sind im Editor auswählbar und gehen beim Speichern nicht mehr verloren',
         'Video-Anbieter einstellbar (Termine › Einstellungen): meet.jit.si, Freifunk München (Server in Deutschland, ohne Anmeldung) oder eigener Jitsi-Server',

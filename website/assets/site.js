@@ -221,3 +221,33 @@
   });
   load().catch(() => show('empty'));
 })();
+
+/* Terminbuchung: Buttons stellen sich selbst um, sobald online Termine frei sind –
+   ohne dass die Website dafür neu veröffentlicht werden muss. */
+(() => {
+  const ctas = document.querySelectorAll('[data-cta]');
+  const only = document.querySelectorAll('[data-booking-only]');
+  if ((!ctas.length && !only.length) || document.querySelector('[data-booking]')) return;
+  const apply = (on) => {
+    ctas.forEach((a) => {
+      const href = on ? a.dataset.ctaOn : a.dataset.ctaOff;
+      if (href) a.setAttribute('href', href);
+      const label = on ? a.dataset.labelOn : a.dataset.labelOff;
+      if (label) a.textContent = label;
+    });
+    only.forEach((el) => { el.hidden = !on; });
+  };
+  const KEY = 'rootelio-termine';
+  try {
+    const c = JSON.parse(sessionStorage.getItem(KEY) || 'null');
+    if (c && Date.now() - c.t < 5 * 60 * 1000) { apply(c.on); return; }
+  } catch (e) { /* privat */ }
+  fetch('/api/termine.php', { headers: { Accept: 'application/json' } })
+    .then((r) => r.json())
+    .then((j) => {
+      const on = !!(j && j.ok && j.enabled && Array.isArray(j.slots) && j.slots.length);
+      try { sessionStorage.setItem(KEY, JSON.stringify({ on, t: Date.now() })); } catch (e) { /* privat */ }
+      apply(on);
+    })
+    .catch(() => { /* Werkbank nicht erreichbar: Seite bleibt, wie sie veröffentlicht wurde */ });
+})();
