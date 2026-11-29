@@ -18,7 +18,7 @@ final class MailSync
         self::runAll();
     }
 
-    public static function runAll(): array
+    public static function runAll(bool $manual = false): array
     {
         Settings::set('mail_sync_at', (string)time());
         $out = [];
@@ -27,11 +27,17 @@ final class MailSync
                 $out[$key] = 'nicht eingerichtet';
                 continue;
             }
+            // Nach einer abgelehnten Anmeldung 30 Min. Pause – sonst sperrt der Mailserver den Zugang nach vielen Fehlversuchen
+            if (!$manual && (int)Settings::get("mail_paused_$key", '0') > time()) {
+                $out[$key] = 'pausiert (Anmeldung abgelehnt – Passwort unter „Postfächer“ prüfen)';
+                continue;
+            }
             try {
                 $out[$key] = self::syncAccount($key);
                 Settings::set("mail_error_$key", '');
             } catch (Throwable $ex) {
                 $msg = MailAccounts::explain($ex->getMessage());
+                if (MailAccounts::isAuthError($ex->getMessage())) Settings::set("mail_paused_$key", (string)(time() + 1800));
                 Settings::set("mail_error_$key", date('d.m. H:i') . ': ' . $msg);
                 error_log("[MailSync:$key] " . $ex->getMessage());
                 $out[$key] = 'Fehler: ' . $msg;

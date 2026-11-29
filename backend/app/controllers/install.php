@@ -85,7 +85,8 @@ function install_wizard(): void
                 if ($b['pass'] === '') { $warnings[] = "{$b['address']}: kein Passwort – Postfach wird nicht abgeglichen (später unter „Postfächer“ nachtragen)."; continue; }
                 if (!$errors && !post('skip_mailcheck')) {
                     try {
-                        new Imap($acc['imap']);
+                        $accounts[$k]['imap'] = MailAccounts::testLogin($acc['imap']);
+                        if ($accounts[$k]['smtp']['password'] !== '') $accounts[$k]['smtp']['password'] = $accounts[$k]['imap']['password'];
                     } catch (Throwable $ex) {
                         $errors[] = "{$b['address']}: " . MailAccounts::explain($ex->getMessage()) . ' (Zum Überspringen unten „Postfach-Prüfung überspringen“ anhaken.)';
                     }

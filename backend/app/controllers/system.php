@@ -114,9 +114,11 @@ function system_mail(): void
             $pw = (string)($_POST['password'] ?? '');
             $acc = $cfg['mail_accounts'][$key];
             $server = $acc['imap']['host'] . ((int)$acc['imap']['port'] !== 993 ? ':' . $acc['imap']['port'] : '');
-            $new = array_replace($acc, ConfigFile::mailServer(post('server') ?: $server, $acc['address'], $pw));
+            $login = post('login') ?: $acc['address'];
+            $new = array_replace($acc, ConfigFile::mailServer(post('server') ?: $server, $login, $pw));
             try {
-                new Imap($new['imap']);
+                $new['imap'] = MailAccounts::testLogin($new['imap']);
+                if (($new['smtp']['password'] ?? '') !== '') $new['smtp']['password'] = $new['imap']['password'];
             } catch (Throwable $ex) {
                 flash($acc['address'] . ': ' . MailAccounts::explain($ex->getMessage()), 'error');
                 redirect('postfaecher');
@@ -124,12 +126,13 @@ function system_mail(): void
             $cfg['mail_accounts'][$key] = $new;
             ConfigFile::write($cfg);
             Settings::set("mail_error_$key", '');
+            Settings::set("mail_paused_$key", '0');
             Activity::log('settings', '', null, 'Postfach-Zugang ' . $acc['address']);
             flash($acc['address'] . ' ist verbunden.');
             redirect('postfaecher');
         }
         Settings::set('mail_sync_at', '0');
-        $result = MailSync::runAll();
+        $result = MailSync::runAll(true);
     }
     $accounts = [];
     foreach (MailAccounts::all() as $k => $a) {

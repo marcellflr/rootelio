@@ -90,9 +90,43 @@ final class MailAccounts
         self::conn($key)->append($sent, $raw, ['\\Seen']);
     }
 
-    public static function explain(string $msg): string
+    /**
+     * Prüft einen Postfach-Zugang. Scheitert die Anmeldung und das Passwort hat Leerzeichen am Anfang/Ende
+     * (typisch beim Kopieren aus einem Passwort-Manager), wird es ohne diese erneut versucht.
+     * @return array IMAP-Konfiguration, mit der die Anmeldung geklappt hat
+     */
+    public static function testLogin(array $imap): array
+    {
+        try {
+            new Imap($imap);
+            return $imap;
+        } catch (Throwable $ex) {
+            $trimmed = trim((string)($imap['password'] ?? ''));
+            if ($trimmed !== (string)($imap['password'] ?? '') && $trimmed !== '') {
+                $imap['password'] = $trimmed;
+                new Imap($imap); // wirft weiter, wenn es auch so nicht klappt
+                return $imap;
+            }
+            throw $ex;
+        }
+    }
+
+    public static function isAuthError(string $msg): bool
     {
         $m = mb_strtolower($msg);
+        return str_contains($m, 'authenticationfailed') || str_contains($m, 'authentication failed')
+            || str_contains($m, 'login failed') || str_contains($m, 'invalid credentials');
+    }
+
+    public static function explain(string $msg): string
+    {
+        $raw = trim(preg_replace('/^IMAP-Fehler:\s*/', '', $msg) ?? $msg);
+        $m = mb_strtolower($msg);
+        if (self::isAuthError($msg)) {
+            return 'Der Server lehnt die Anmeldung ab. Häufige Ursachen: Passwort gerade erst im KAS geändert (1–2 Minuten warten), '
+                . 'Benutzername ist nicht die Mail-Adresse, sondern der Postfachname (z. B. m0123456), oder der Zugang ist nach vielen '
+                . 'Fehlversuchen kurz gesperrt (15 Minuten warten). Antwort des Servers: „' . $raw . '“';
+        }
         return match (true) {
             str_contains($m, 'authentication failed') || str_contains($m, 'login failed') || str_contains($m, 'invalid credentials')
                 => 'Benutzer oder Passwort ist falsch (Benutzer = komplette Mail-Adresse, Passwort = Postfach-Passwort).',

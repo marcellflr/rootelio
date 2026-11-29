@@ -16,6 +16,9 @@
         <form method="post"><?= Csrf::field() ?><input type="hidden" name="do" value="password"><input type="hidden" name="account" value="<?= e($k) ?>">
           <div class="field"><label>Mail-Server</label><input name="server" type="text" value="<?= e(($a['imap']['host'] ?? '') . ((int)($a['imap']['port'] ?? 993) !== 993 ? ':' . (int)$a['imap']['port'] : '')) ?>" placeholder="w01a2b3c.kasserver.com"></div>
           <div class="field"><label>Postfach-Passwort</label><input name="password" type="password" autocomplete="new-password" required></div>
+          <details class="more"><summary>Anmeldung klappt trotz richtigem Passwort nicht?</summary>
+            <div class="field"><label>Benutzername</label><input name="login" type="text" value="<?= e(($a['imap']['user'] ?? '') !== $a['address'] ? $a['imap']['user'] : '') ?>" placeholder="<?= e($a['address']) ?>">
+              <p class="hint">Leer lassen = Mail-Adresse. Bei All-Inkl geht alternativ der Postfachname aus dem KAS (Muster: m0123456).</p></div></details>
           <div class="field"><button class="btn btn--sm" type="submit">Prüfen & speichern</button></div>
         </form></details>
     </div></section>

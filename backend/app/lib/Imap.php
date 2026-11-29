@@ -41,8 +41,35 @@ final class Imap
                 throw new RuntimeException('STARTTLS fehlgeschlagen');
             }
         }
-        $this->command('LOGIN ' . self::quote((string)$cfg['user']) . ' ' . self::quote((string)$cfg['password']));
+        $this->login((string)$cfg['user'], (string)$cfg['password'], $greeting);
         $this->loadCaps();
+    }
+
+    /**
+     * Anmeldung: bevorzugt AUTHENTICATE PLAIN (überträgt jedes Zeichen sicher, auch Umlaute, €, §, Anführungszeichen),
+     * sonst LOGIN – Sonderzeichen dann als Literal statt in Anführungszeichen.
+     */
+    private function login(string $user, string $pass, string $greeting): void
+    {
+        $caps = [];
+        if (preg_match('/\[CAPABILITY ([^\]]+)\]/i', $greeting, $m)) {
+            $caps = array_map('strtoupper', preg_split('/\s+/', trim($m[1])) ?: []);
+        } else {
+            foreach ($this->command('CAPABILITY')['untagged'] as $t) {
+                if (self::up($t[0] ?? null) === 'CAPABILITY') $caps = array_map(fn($c) => self::up($c), array_slice($t, 1));
+            }
+        }
+        if (in_array('AUTH=PLAIN', $caps, true) && in_array('SASL-IR', $caps, true)) {
+            $this->command('AUTHENTICATE PLAIN ' . base64_encode("\0" . $user . "\0" . $pass));
+            return;
+        }
+        $needsLiteral = fn(string $s) => (bool)preg_match('/[^\x20-\x7e]|["\\\\]/', $s);
+        $parts = ['LOGIN '];
+        foreach ([$user, ' ', $pass] as $i => $v) {
+            if ($i === 1) { $parts[] = ' '; continue; }
+            $parts[] = $needsLiteral($v) ? ['lit' => $v] : self::quote($v);
+        }
+        $this->command($parts);
     }
 
     public function __destruct()
