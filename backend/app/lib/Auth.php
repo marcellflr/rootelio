@@ -22,6 +22,8 @@ final class Auth
         $_SESSION['seen'] = time();
         if (self::$user === null || (int)self::$user['id'] !== (int)$id) {
             self::$user = Db::one('SELECT * FROM users WHERE id = ? AND active = 1', [$id]);
+            // 2FA zurückgesetzt (z. B. durch Inhaber oder Neuinstallation) → laufende Sitzung beenden
+            if (self::$user && !(int)self::$user['totp_enabled']) self::$user = null;
             if (!self::$user) {
                 self::logout();
                 return null;

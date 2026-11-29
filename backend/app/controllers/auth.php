@@ -97,6 +97,18 @@ function auth_account(): void
 {
     $u = Auth::require();
     $error = '';
+    if (is_post() && post('do') === 'reset_2fa') {
+        Csrf::check();
+        if (!password_verify((string)($_POST['current'] ?? ''), $u['password_hash'])) {
+            flash('Das Passwort stimmt nicht – Zwei-Faktor wurde nicht zurückgesetzt.', 'error');
+            redirect('konto');
+        }
+        Db::update('users', ['totp_secret' => '', 'totp_enabled' => 0, 'totp_last_step' => 0], (int)$u['id']);
+        Activity::log('mfa_reset', 'user', (int)$u['id'], 'Selbst neu eingerichtet');
+        Auth::logout();
+        flash('Melde dich jetzt an – danach richtest du die Zwei-Faktor-App neu ein.');
+        redirect('login');
+    }
     if (is_post()) {
         Csrf::check();
         $current = (string)($_POST['current'] ?? '');
