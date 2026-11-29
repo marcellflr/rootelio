@@ -6,6 +6,9 @@
     if (document.body.classList.contains('nav-open') && !e.target.closest('.side') && !e.target.closest('[data-nav-toggle]')) document.body.classList.remove('nav-open');
   });
 
+  // Rückfrage beim Klick auf einen bestimmten Knopf (z. B. Festschreiben)
+  document.querySelectorAll('[data-confirm-click]').forEach((b) => b.addEventListener('click', (e) => { if (!confirm(b.dataset.confirmClick)) e.preventDefault(); }));
+
   // Rückfrage vor gefährlichen Aktionen
   document.querySelectorAll('[data-confirm]').forEach((el) => {
     el.addEventListener('submit', (e) => { if (!confirm(el.dataset.confirm)) e.preventDefault(); });
@@ -54,7 +57,7 @@
   });
 
   // ⌘/Strg + S speichert den Website-Editor
-  const editor = document.querySelector('form.editor');
+  const editor = document.querySelector('form.editor, form#vertrag');
   if (editor) {
     document.addEventListener('keydown', (e) => {
       if ((e.metaKey || e.ctrlKey) && !e.altKey && !(e.ctrlKey && e.metaKey) && e.key.toLowerCase() === 's') {

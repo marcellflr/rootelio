@@ -63,6 +63,12 @@ $routes = [
     ['GET',  '#^/protokoll$#',                    'system_activity'],
     ['GET|POST', '#^/updates$#',                  'system_updates'],
 
+    ['GET',  '#^/vertraege$#',                    'contracts_index'],
+    ['POST', '#^/projekte/(\d+)/vertrag$#',      'contracts_create'],
+    ['GET|POST', '#^/vertraege/(\d+)$#',         'contracts_edit'],
+    ['GET',  '#^/vertraege/(\d+)/pdf$#',         'contracts_pdf'],
+    ['GET|POST', '#^/vertraege/bausteine$#',      'contracts_clauses'],
+
     ['GET',  '#^/website$#',                      'website_index'],
     ['GET|POST', '#^/website/seite/([a-z0-9-]+)$#', 'website_page'],
     ['GET',  '#^/website/vorschau$#',             'website_preview'],

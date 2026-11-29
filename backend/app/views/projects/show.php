@@ -105,6 +105,18 @@
     </form>
     <?php endif ?>
 
+    <?php if (Perm::can($u, 'contracts.manage')): ?>
+    <section class="card" id="vertraege"><h2>Verträge</h2>
+      <?php if ($contracts): ?><ul class="list"><?php foreach ($contracts as $k): $kd = json_decode((string)$k['data'], true) ?: []; ?>
+        <li><a href="/vertraege/<?= (int)$k['id'] ?>"><span class="t"><?= e($k['ref']) ?></span></a> <span class="badge b-<?= ['draft' => 'open', 'final' => 'offer', 'signed' => 'won', 'cancelled' => 'lost'][$k['status']] ?>"><?= e(Contracts::STATUSES[$k['status']]) ?></span>
+          <div class="m"><?= e($kd['title'] ?? '') ?></div></li><?php endforeach ?></ul><?php endif ?>
+      <form method="post" action="/projekte/<?= (int)$p['id'] ?>/vertrag" class="card__body"><?= Csrf::field() ?>
+        <label for="c-type">Neuen Vertrag erstellen</label>
+        <select id="c-type" name="type"><?php foreach (ContractDefaults::TYPES as $tk => $t): ?><option value="<?= $tk ?>"><?= e($t['label']) ?> – <?= e($t['hint']) ?></option><?php endforeach ?></select>
+        <button class="btn btn--sm" type="submit">Vertrag erstellen</button></form>
+    </section>
+    <?php endif ?>
+
     <?php if ($tickets): ?>
     <section class="card"><h2>Tickets</h2>
       <ul class="list"><?php foreach ($tickets as $t): ?><li><a href="/tickets/<?= (int)$t['id'] ?>"><span class="t"><?= e($t['ref']) ?></span></a> <?= status_badge($t['status']) ?><div class="m"><?= e(mb_strimwidth($t['subject'], 0, 50, '…')) ?></div></li><?php endforeach ?></ul>

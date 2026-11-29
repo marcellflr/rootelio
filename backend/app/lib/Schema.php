@@ -4,7 +4,7 @@ declare(strict_types=1);
 /** Legt alle Tabellen an (idempotent). Neue Spalten später über upgrade(). */
 final class Schema
 {
-    public const VERSION = 2;
+    public const VERSION = 3;
 
     public static function migrate(): void
     {
@@ -190,6 +190,30 @@ final class Schema
                 user_id $fk NULL,
                 created_at DATETIME NOT NULL
             )",
+            "contract_clauses (
+                id $id,
+                ckey VARCHAR(40) NOT NULL UNIQUE,
+                title VARCHAR(150) NOT NULL,
+                types VARCHAR(40) NOT NULL DEFAULT 'project,care,combo',
+                default_on TINYINT NOT NULL DEFAULT 1,
+                body MEDIUMTEXT,
+                sort INT NOT NULL DEFAULT 0,
+                updated_at DATETIME NOT NULL
+            )",
+            "contracts (
+                id $id,
+                ref VARCHAR(20) NOT NULL UNIQUE,
+                project_id $fk NOT NULL,
+                type VARCHAR(20) NOT NULL DEFAULT 'project',
+                status VARCHAR(20) NOT NULL DEFAULT 'draft',
+                data MEDIUMTEXT,
+                snapshot MEDIUMTEXT,
+                created_by $fk NULL,
+                created_at DATETIME NOT NULL,
+                updated_at DATETIME NOT NULL,
+                finalized_at DATETIME NULL,
+                signed_at DATETIME NULL
+            )",
             "activity (
                 id $id,
                 user_id $fk NULL,
@@ -224,6 +248,7 @@ final class Schema
                 Db::insert('snippets', ['title' => $title, 'body' => $body, 'sort' => $i]);
             }
         }
+        Contracts::seedClauses();
         Settings::set('schema_version', (string)self::VERSION);
     }
 

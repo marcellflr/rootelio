@@ -62,7 +62,8 @@ function projects_show(string $id): void
     $tickets = Db::all('SELECT * FROM tickets WHERE project_id = ? OR (customer_id IS NOT NULL AND customer_id = ?) ORDER BY id DESC LIMIT 20', [$p['id'], (int)$p['customer_id']]);
     $tickets = array_values(array_filter($tickets, fn($t) => Perm::canSeeTicket($u, $t)));
     $editNote = (int)get('notiz');
-    render('projects/show', compact('u', 'p', 'customer', 'notes', 'tasks', 'files', 'users', 'members', 'tickets', 'editNote') + [
+    $contracts = Perm::can($u, 'contracts.manage') ? Db::all('SELECT * FROM contracts WHERE project_id = ? ORDER BY id DESC', [$p['id']]) : [];
+    render('projects/show', compact('u', 'p', 'customer', 'notes', 'tasks', 'files', 'users', 'members', 'tickets', 'editNote', 'contracts') + [
         'title' => $p['ref'] . ' · ' . $p['title'],
     ]);
 }

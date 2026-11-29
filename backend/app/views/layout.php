@@ -25,6 +25,7 @@ $flash = flash();
         <?= nav_item('/', 'Übersicht', 'home') ?>
         <?= nav_item('/tickets', 'Tickets', 'tray', $newCount) ?>
         <?= nav_item('/projekte', 'Projekte', 'folder') ?>
+        <?php if (Perm::can($me, 'contracts.manage')): ?><?= nav_item('/vertraege', 'Verträge', 'doc') ?><?php endif ?>
         <?php if (Perm::can($me, 'customers.view')): ?><?= nav_item('/kunden', 'Kunden', 'person') ?><?php endif ?>
         <?php if (Perm::can($me, 'mail_other.view')): ?><?= nav_item('/sonstiges', 'Sonstige Mails', 'envelope') ?><?php endif ?>
       </ul>

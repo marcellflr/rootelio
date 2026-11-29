@@ -37,6 +37,8 @@ final class Perm
         'activity.view'    => ['owner'],
         'updates.manage'   => ['owner'],
         'website.manage'   => ['owner', 'staff'],
+        'contracts.manage' => ['owner', 'staff'],
+        'clauses.manage'   => ['owner'],
         'delete'           => ['owner'],
     ];
 
