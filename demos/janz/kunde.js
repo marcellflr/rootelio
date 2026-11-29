@@ -7,9 +7,12 @@
   const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const de = (d) => `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.`;
 
+  // Am Laptop läuft die Kundenseite im Handy-Rahmen: dort scrollt der Bildschirm, nicht das Fenster
+  const scroller = () => { const sc = document.querySelector('.device__screen'); return sc && sc.scrollHeight > sc.clientHeight + 1 && getComputedStyle(sc).overflowY !== 'visible' ? sc : window; };
+  const toTop = () => scroller().scrollTo({ top: 0 });
   const show = (name) => {
     $$('[data-view]').forEach((v) => { v.hidden = v.dataset.view !== name; });
-    window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+    toTop();
     const v = $(`[data-view="${name}"]`);
     (v.querySelector('h2, h1') || v).setAttribute('tabindex', '-1');
     (v.querySelector('h2, h1') || v).focus({ preventScroll: true });
@@ -37,7 +40,7 @@
     tf.querySelector('[data-s3]').classList.toggle('on', n >= 3);
     const h = tf.querySelector(`[data-step="${n}"] h2, [data-step="${n}"] .found b`);
     h?.setAttribute('tabindex', '-1'); h?.focus({ preventScroll: true });
-    window.scrollTo(0, 0);
+    toTop();
   };
   // Demo: aus Nummer und PLZ einen plausiblen Termin erzeugen (im echten System: Abgleich mit dem Kehrbuch)
   const lookup = (code) => {
@@ -196,4 +199,12 @@
   };
   fromHash();
   window.addEventListener('hashchange', fromHash);
+
+  // QR-Code in der Erklärspalte (nur am großen Bildschirm sichtbar)
+  const qr = document.querySelector('[data-qr-kunde]');
+  if (qr && window.qrcode && location.protocol.startsWith('http')) {
+    const q = qrcode(0, 'M'); q.addData(new URL('./#termin', location.href).href); q.make();
+    qr.innerHTML = q.createSvgTag({ cellSize: 3, margin: 2, scalable: true });
+    const svg = qr.querySelector('svg'); if (svg) { svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'QR-Code zur Kundenansicht'); }
+  } else if (qr) qr.closest('.side__qr').hidden = true;
 })();

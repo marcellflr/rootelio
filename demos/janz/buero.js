@@ -117,12 +117,21 @@
     if (!editing) renderDetail();
     $('[data-live]').textContent = Store.isOnline() ? 'Live – neue Anliegen erscheinen automatisch' : 'Offline-Demo (nur dieses Gerät)';
   }
+  let toastTimer = null;
+  function toast(x, n) {
+    const t = $('[data-toast]');
+    $('[data-toast-title]').textContent = n > 1 ? `${n} neue Anliegen` : `Neues Anliegen: ${x.name}`;
+    $('[data-toast-text]').textContent = TYPES[x.type] + (x.type === 'termin' ? ' · ' + summary(x) : '');
+    t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 7000);
+  }
   refresh();
   setInterval(async () => {
     const before = new Set(items.map((x) => x.id));
     const fresh = await Store.list();
     if (fresh.length !== items.length || fresh.some((x) => !before.has(x.id)) || JSON.stringify(fresh) !== JSON.stringify(items)) {
+      const added = fresh.filter((x) => !before.has(x.id));
       items = fresh; known = before; renderList(); known = new Set(items.map((x) => x.id));
+      if (added.length) toast(added[0], added.length);
       if (!document.activeElement?.matches?.('[data-reply]')) renderDetail();
     }
   }, 3000);

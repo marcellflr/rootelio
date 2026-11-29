@@ -8,8 +8,11 @@
 <title>Dein Anliegen · Schornsteinfeger Christof Janz (Demo)</title>
 <link rel="stylesheet" href="demo.css">
 </head>
-<body>
-<nav class="demo-flag demo-nav" aria-label="Demo"><b>Demo von ROOTELIO</b><span><a href="konzept.html">Konzept</a><a href="./" aria-current="page">Kundenseite</a><a href="buero.html">Büro-Ansicht</a></span></nav>
+<body class="theme-kunde">
+<nav class="demo-nav" aria-label="Demo-Ablauf"><a class="demo-nav__brand" href="konzept.html">Demo von <b>ROOTELIO</b></a><ol><li><a href="konzept.html" class=""><span class="demo-nav__n">1</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span class="demo-nav__l">Konzept</span></a></li><li><a href="website.html" class=""><span class="demo-nav__n">2</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 9h18M6.5 6.8h.01M9 6.8h.01"/></svg><span class="demo-nav__l">Neue Website</span></a></li><li><a href="./" class="is-kunde" aria-current="page"><span class="demo-nav__n">3</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg><span class="demo-nav__l">Kunde</span></a></li><li><a href="buero.html" class="is-buero"><span class="demo-nav__n">4</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span class="demo-nav__l">Büro</span></a></li></ol></nav>
+<div class="mode mode--kunde" role="note"><span class="mode__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg></span><p><b>Kundenansicht</b><span>So sehen deine Kunden den Online-Service – auf dem Handy, ohne Anmeldung.</span></p><a class="mode__switch" href="buero.html">Zum Büro wechseln <span aria-hidden="true">→</span></a></div>
+<div class="stage">
+<div class="device"><div class="device__notch" aria-hidden="true"></div><div class="device__screen">
 <header class="top">
   <a class="brand" href="./"><b>Christof Janz</b><small>Schornsteinfegermeister · Rabenscheid</small></a>
   <a class="call" href="tel:+4927779110041" aria-label="Büro anrufen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Anrufen</a>
@@ -173,6 +176,20 @@
   </section>
 </main>
 <footer>Entwurf von ROOTELIO für Schornsteinfeger Christof Janz · Beispielinhalte, nicht abgestimmt · <a href="konzept.html">Zum Konzept</a></footer>
+</div></div>
+<aside class="stage__side" aria-label="Erklärung zur Kundenansicht">
+  <p class="side__eyebrow">Kundenansicht</p>
+  <h2>Das sieht dein Kunde, wenn der Termin nicht passt.</h2>
+  <ol class="side__steps">
+    <li><b>Zettel im Briefkasten</b><span>Ein QR-Code darauf führt direkt zu „Termin verschieben“.</span></li>
+    <li><b>Zwei Minuten statt Anruf</b><span>Nummer eingeben, Wunschtage antippen, fertig. Kein Konto, keine App.</span></li>
+    <li><b>Landet sofort bei dir</b><span>Das Anliegen erscheint in deiner Büro-Ansicht – mit allem, was du brauchst.</span></li>
+  </ol>
+  <div class="side__qr"><div data-qr-kunde></div><p><b>Auf dem eigenen Handy ausprobieren</b><span>Code scannen – Testnummer <code>2611-0427</code>, PLZ <code>35767</code>.</span></p></div>
+  <a class="side__link" href="buero.html" target="_blank" rel="noopener">Büro-Ansicht in neuem Fenster öffnen <span aria-hidden="true">↗</span></a>
+</aside>
+</div>
+<script src="qrcode.js"></script>
 <script src="store.js"></script>
 <script src="kunde.js"></script>
 </body>
