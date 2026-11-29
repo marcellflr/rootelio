@@ -118,7 +118,6 @@ if (!empty($cfg['intake_url']) && !empty($cfg['intake_token']) && function_exist
   ]);
   $res = curl_exec($ch);
   $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-  curl_close($ch);
   $json = is_string($res) ? json_decode($res, true) : null;
   if ($code === 200 && !empty($json['ok'])) {
     respond(200, ['ok' => true], '/kontakt/danke'); // Werkbank benachrichtigt selbst
