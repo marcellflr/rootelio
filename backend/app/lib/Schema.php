@@ -4,7 +4,7 @@ declare(strict_types=1);
 /** Legt alle Tabellen an (idempotent). Neue Spalten später über upgrade(). */
 final class Schema
 {
-    public const VERSION = 3;
+    public const VERSION = 4;
 
     public static function migrate(): void
     {
@@ -214,6 +214,104 @@ final class Schema
                 finalized_at DATETIME NULL,
                 signed_at DATETIME NULL
             )",
+            "offers (
+                id $id,
+                ref VARCHAR(20) NOT NULL UNIQUE,
+                project_id $fk NULL,
+                ticket_id $fk NULL,
+                customer_id $fk NULL,
+                status VARCHAR(20) NOT NULL DEFAULT 'draft',
+                title VARCHAR(190) NOT NULL DEFAULT '',
+                intro TEXT,
+                items MEDIUMTEXT,
+                terms TEXT,
+                valid_until DATE NULL,
+                tax_mode VARCHAR(10) NOT NULL DEFAULT 'small',
+                token VARCHAR(32) NOT NULL UNIQUE,
+                net_total DECIMAL(12,2) NOT NULL DEFAULT 0,
+                tax_total DECIMAL(12,2) NOT NULL DEFAULT 0,
+                gross_total DECIMAL(12,2) NOT NULL DEFAULT 0,
+                recipient TEXT,
+                sent_at DATETIME NULL,
+                accepted_at DATETIME NULL,
+                accepted_name VARCHAR(150) NOT NULL DEFAULT '',
+                accepted_ip VARCHAR(64) NOT NULL DEFAULT '',
+                declined_at DATETIME NULL,
+                decline_reason TEXT,
+                created_by $fk NULL,
+                created_at DATETIME NOT NULL,
+                updated_at DATETIME NOT NULL
+            )",
+            "invoices (
+                id $id,
+                number VARCHAR(40) NULL UNIQUE,
+                type VARCHAR(20) NOT NULL DEFAULT 'invoice',
+                status VARCHAR(20) NOT NULL DEFAULT 'draft',
+                customer_id $fk NULL,
+                project_id $fk NULL,
+                contract_id $fk NULL,
+                offer_id $fk NULL,
+                ref_invoice_id $fk NULL,
+                title VARCHAR(190) NOT NULL DEFAULT '',
+                intro TEXT,
+                items MEDIUMTEXT,
+                deductions TEXT,
+                terms TEXT,
+                tax_mode VARCHAR(10) NOT NULL DEFAULT 'small',
+                service_date VARCHAR(100) NOT NULL DEFAULT '',
+                invoice_date DATE NULL,
+                due_date DATE NULL,
+                net_total DECIMAL(12,2) NOT NULL DEFAULT 0,
+                tax_total DECIMAL(12,2) NOT NULL DEFAULT 0,
+                gross_total DECIMAL(12,2) NOT NULL DEFAULT 0,
+                amount_due DECIMAL(12,2) NOT NULL DEFAULT 0,
+                paid_total DECIMAL(12,2) NOT NULL DEFAULT 0,
+                paid_at DATE NULL,
+                recipient TEXT,
+                recipient_email VARCHAR(190) NOT NULL DEFAULT '',
+                issuer TEXT,
+                file_id $fk NULL,
+                pdf_sha256 VARCHAR(64) NOT NULL DEFAULT '',
+                sent_at DATETIME NULL,
+                reminder_level INT NOT NULL DEFAULT 0,
+                reminded_at DATETIME NULL,
+                reminders_off TINYINT NOT NULL DEFAULT 0,
+                created_by $fk NULL,
+                created_at DATETIME NOT NULL,
+                updated_at DATETIME NOT NULL,
+                finalized_at DATETIME NULL
+            )",
+            "invoice_payments (
+                id $id,
+                invoice_id $fk NOT NULL,
+                amount DECIMAL(12,2) NOT NULL,
+                method VARCHAR(20) NOT NULL DEFAULT 'transfer',
+                paid_on DATE NOT NULL,
+                note VARCHAR(300) NOT NULL DEFAULT '',
+                user_id $fk NULL,
+                created_at DATETIME NOT NULL,
+                cancelled_at DATETIME NULL
+            )",
+            "invoice_log (
+                id $id,
+                invoice_id $fk NOT NULL,
+                action VARCHAR(40) NOT NULL,
+                detail VARCHAR(500) NOT NULL DEFAULT '',
+                user_id $fk NULL,
+                created_at DATETIME NOT NULL
+            )",
+            "time_entries (
+                id $id,
+                project_id $fk NOT NULL,
+                user_id $fk NOT NULL,
+                started_at DATETIME NOT NULL,
+                ended_at DATETIME NULL,
+                minutes INT NOT NULL DEFAULT 0,
+                note VARCHAR(300) NOT NULL DEFAULT '',
+                free TINYINT NOT NULL DEFAULT 0,
+                invoice_id $fk NULL,
+                created_at DATETIME NOT NULL
+            )",
             "activity (
                 id $id,
                 user_id $fk NULL,
@@ -239,6 +337,13 @@ final class Schema
             'idx_files_owner ON files (owner_type, owner_id)',
             'idx_c_email ON customers (email)',
             'idx_pm ON project_members (project_id, user_id)',
+            'idx_off_project ON offers (project_id)',
+            'idx_inv_project ON invoices (project_id)',
+            'idx_inv_state ON invoices (status, due_date)',
+            'idx_pay_inv ON invoice_payments (invoice_id)',
+            'idx_ilog ON invoice_log (invoice_id)',
+            'idx_time_project ON time_entries (project_id, invoice_id)',
+            'idx_time_user ON time_entries (user_id, ended_at)',
         ];
         foreach ($indexes as $ix) {
             try { Db::pdo()->exec('CREATE INDEX ' . $ix); } catch (PDOException) { /* existiert schon */ }

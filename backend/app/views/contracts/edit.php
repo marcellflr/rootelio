@@ -31,6 +31,7 @@ $badge = ['draft' => 'open', 'final' => 'offer', 'signed' => 'won', 'cancelled' 
       <?= $c['finalized_at'] ? ' · festgeschrieben ' . e(format_date($c['finalized_at'])) : '' ?><?= $c['signed_at'] ? ' · unterschrieben ' . e(format_date($c['signed_at'])) : '' ?></p></div>
   <div class="toolbar">
     <a class="btn btn--ghost" href="/vertraege/<?= (int)$c['id'] ?>/pdf" target="_blank" rel="noopener"><?= $locked ? 'PDF öffnen' : 'PDF-Vorschau' ?></a>
+    <?php if (in_array($c['status'], ['final', 'signed'], true) && Perm::can($u, 'invoices.manage') && (Contracts::data($c)['pricing'] ?? '') === 'fixed'): ?><form method="post" action="/vertraege/<?= (int)$c['id'] ?>/rechnungen" data-confirm="Rechnungsentwürfe für alle Raten des Zahlungsplans anlegen?"><?= Csrf::field() ?><button class="btn btn--ghost">Rechnungen aus Zahlungsplan</button></form><?php endif ?>
     <?php if ($c['status'] === 'final'): ?><form method="post" data-confirm="Als unterschrieben markieren?"><?= Csrf::field() ?><button class="btn" name="do" value="signed">Als unterschrieben markieren</button></form><?php endif ?>
   </div>
 </div>

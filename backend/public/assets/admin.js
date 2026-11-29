@@ -97,4 +97,15 @@
     ['dragleave', 'drop'].forEach((ev) => zone.addEventListener(ev, () => zone.classList.remove('is-over')));
     zone.addEventListener('drop', (e) => { e.preventDefault(); if (e.dataTransfer?.files.length) { input.files = e.dataTransfer.files; zone.requestSubmit(); } });
   });
+
+  // Laufende Uhr: verstrichene Zeit live anzeigen
+  const since = document.querySelectorAll('[data-since]');
+  if (since.length) {
+    const tick = () => since.forEach((el) => {
+      const m = Math.max(0, Math.floor((Date.now() - Date.parse(el.dataset.since)) / 60000));
+      el.textContent = Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0') + ' h';
+    });
+    tick();
+    setInterval(tick, 30000);
+  }
 })();

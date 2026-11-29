@@ -240,6 +240,7 @@ function cron_run(string $token): void
             $out['anonymisiert'] = Tickets::anonymizeOld();
         }
         if ($b = Backup::maybeRun(true)) $out['backup'] = $b;
+        if ($n = Invoices::runReminders()) $out['erinnerungen'] = $n;
     } catch (Throwable $ex) {
         $out['fehler'] = $ex->getMessage();
         http_response_code(500);

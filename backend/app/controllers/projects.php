@@ -63,7 +63,20 @@ function projects_show(string $id): void
     $tickets = array_values(array_filter($tickets, fn($t) => Perm::canSeeTicket($u, $t)));
     $editNote = (int)get('notiz');
     $contracts = Perm::can($u, 'contracts.manage') ? Db::all('SELECT * FROM contracts WHERE project_id = ? ORDER BY id DESC', [$p['id']]) : [];
-    render('projects/show', compact('u', 'p', 'customer', 'notes', 'tasks', 'files', 'users', 'members', 'tickets', 'editNote', 'contracts') + [
+    $offers = Perm::can($u, 'offers.manage') ? array_map([Offers::class, 'hydrate'], Db::all('SELECT * FROM offers WHERE project_id = ? ORDER BY id DESC', [$p['id']])) : [];
+    $invoices = Perm::can($u, 'invoices.manage') ? array_map([Invoices::class, 'hydrate'], Db::all('SELECT * FROM invoices WHERE project_id = ? ORDER BY id DESC', [$p['id']])) : [];
+    $times = Db::all('SELECT t.*, us.name AS user_name FROM time_entries t LEFT JOIN users us ON us.id = t.user_id WHERE t.project_id = ?'
+        . (Perm::can($u, 'time.all') ? '' : ' AND t.user_id = ' . (int)$u['id']) . ' ORDER BY t.started_at DESC LIMIT 50', [$p['id']]);
+    $timeSum = TimeEntries::summary((int)$p['id']);
+    $running = TimeEntries::running((int)$u['id']);
+    $estimate = '';
+    foreach ($contracts ?: Db::all('SELECT * FROM contracts WHERE project_id = ? ORDER BY id DESC', [$p['id']]) as $k) {
+        if ($k['status'] === 'cancelled') continue;
+        $estimate = (string)(Contracts::data($k)['estimate'] ?? '');
+        if ($estimate !== '') break;
+    }
+    render('projects/show', compact('u', 'p', 'customer', 'notes', 'tasks', 'files', 'users', 'members', 'tickets', 'editNote', 'contracts',
+        'offers', 'invoices', 'times', 'timeSum', 'running', 'estimate') + [
         'title' => $p['ref'] . ' · ' . $p['title'],
     ]);
 }

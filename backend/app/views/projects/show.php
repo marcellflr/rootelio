@@ -60,6 +60,43 @@
           <input name="due_date" type="date" aria-label="Fällig am"><button class="btn btn--sm" type="submit">Hinzufügen</button></div></form>
     </section>
 
+
+    <section class="card" id="zeiten">
+      <h2>Zeiten <small><?= e(TimeEntries::hours($timeSum['total'])) ?> gesamt<?= $estimate !== '' ? ' · geschätzt ' . e($estimate) : '' ?></small></h2>
+      <div class="card__body">
+        <div class="kpis kpis--sm">
+          <div class="kpi"><span>kostenlos</span><b><?= e(TimeEntries::hours($timeSum['free'])) ?></b></div>
+          <div class="kpi"><span>offen, abrechenbar</span><b><?= e(TimeEntries::hours($timeSum['open'])) ?></b></div>
+          <?php if (Perm::can($u, 'invoices.manage')): ?><div class="kpi"><span>effektiver Stundensatz</span><b><?= $timeSum['effective'] !== null ? e(Docs::money($timeSum['effective'])) : '–' ?></b></div><?php endif ?>
+        </div>
+        <?php if (Perm::can($u, 'invoices.manage')): ?><p class="hint">Effektiv = festgeschriebener Netto-Umsatz des Projekts ÷ alle erfassten Stunden (auch kostenlose). So siehst du ehrlich, was ein Projekt pro Stunde gebracht hat.</p><?php endif ?>
+        <?php if ($running && (int)$running['project_id'] === (int)$p['id']): ?>
+          <form method="post" action="/zeiten/uhr" class="inline gap-t"><?= Csrf::field() ?><input type="hidden" name="do" value="stop">
+            <span>Uhr läuft seit <b data-since="<?= e(date('c', strtotime($running['started_at']))) ?>"><?= e(format_date($running['started_at'], 'H:i')) ?> Uhr</b></span><button class="btn btn--sm" type="submit">Stoppen</button></form>
+        <?php else: ?>
+          <form method="post" action="/zeiten/uhr" class="inline gap-t"><?= Csrf::field() ?><input type="hidden" name="project_id" value="<?= (int)$p['id'] ?>">
+            <input name="note" type="text" placeholder="Woran arbeitest du?" aria-label="Notiz zur Uhr">
+            <label class="check"><input type="checkbox" name="free" value="1"> kostenlos</label>
+            <button class="btn btn--sm" type="submit">▶ Uhr starten</button></form>
+        <?php endif ?>
+        <details class="more gap-t"><summary>+ Zeit nachtragen</summary>
+          <form method="post" action="/projekte/<?= (int)$p['id'] ?>/zeiten" class="inline"><?= Csrf::field() ?><input type="hidden" name="do" value="add">
+            <input name="date" type="date" value="<?= e(date('Y-m-d')) ?>" max="<?= e(date('Y-m-d')) ?>" aria-label="Datum">
+            <input name="duration" type="text" placeholder="1:30 oder 1,5" size="8" required aria-label="Dauer">
+            <input name="note" type="text" placeholder="Notiz" aria-label="Notiz">
+            <label class="check"><input type="checkbox" name="free" value="1"> kostenlos (z. B. Mini-Demo)</label>
+            <button class="btn btn--ghost btn--sm" type="submit">Erfassen</button></form></details>
+      </div>
+      <?php if ($times): ?><ul class="list"><?php foreach ($times as $t): ?>
+        <li><span class="t"><?= $t['ended_at'] ? e(TimeEntries::hours((int)$t['minutes'])) : 'läuft' ?></span> <span class="muted">· <?= e(format_date($t['started_at'])) ?><?= Perm::can($u, 'time.all') ? ' · ' . e($t['user_name']) : '' ?></span>
+          <?= $t['free'] ? ' <span class="badge">kostenlos</span>' : ($t['invoice_id'] ? ' <span class="badge b-won">abgerechnet</span>' : '') ?>
+          <?php if ($t['note']): ?><div class="m"><?= e($t['note']) ?></div><?php endif ?>
+          <?php if (!$t['invoice_id'] && $t['ended_at']): ?><div class="inline">
+            <form method="post" action="/projekte/<?= (int)$p['id'] ?>/zeiten"><?= Csrf::field() ?><input type="hidden" name="entry_id" value="<?= (int)$t['id'] ?>"><button class="linkbtn" name="do" value="toggle_free"><?= $t['free'] ? 'abrechenbar machen' : 'als kostenlos markieren' ?></button></form>
+            <form method="post" action="/projekte/<?= (int)$p['id'] ?>/zeiten" data-confirm="Eintrag löschen?"><?= Csrf::field() ?><input type="hidden" name="entry_id" value="<?= (int)$t['id'] ?>"><button class="linkbtn linkbtn--danger" name="do" value="delete">löschen</button></form></div><?php endif ?></li>
+      <?php endforeach ?></ul><?php endif ?>
+    </section>
+
     <section class="card" id="dateien">
       <h2>Dateien <small><?= count($files) ?></small></h2>
       <div class="card__body">
@@ -103,6 +140,22 @@
         <button class="btn btn--ghost btn--sm" type="submit">Speichern</button>
       </div>
     </form>
+    <?php endif ?>
+
+    <?php if (Perm::can($u, 'offers.manage') || Perm::can($u, 'invoices.manage')): ?>
+    <section class="card" id="finanzen"><h2>Finanzen</h2>
+      <?php if ($offers || $invoices): ?><ul class="list">
+        <?php foreach ($offers as $o): ?><li><a href="/angebote/<?= (int)$o['id'] ?>"><span class="t"><?= e($o['ref']) ?></span></a> <?= offer_badge($o['status']) ?><div class="m">Angebot · <?= e(Docs::money((float)$o['gross_total'])) ?></div></li><?php endforeach ?>
+        <?php foreach ($invoices as $iv): ?><li><a href="/rechnungen/<?= (int)$iv['id'] ?>"><span class="t"><?= e($iv['number'] ?: 'Entwurf') ?></span></a> <?= invoice_badge($iv['state']) ?><div class="m"><?= e(Invoices::TYPES[$iv['type']]) ?> · <?= e(Docs::money((float)$iv['amount_due'])) ?></div></li><?php endforeach ?>
+      </ul><?php endif ?>
+      <div class="card__body stack-sm">
+        <?php if (Perm::can($u, 'offers.manage')): ?><form method="post" action="/projekte/<?= (int)$p['id'] ?>/angebot"><?= Csrf::field() ?><button class="btn btn--sm" type="submit">Angebot erstellen</button></form><?php endif ?>
+        <?php if (Perm::can($u, 'invoices.manage')): ?>
+          <?php if ($timeSum['open'] > 0): ?><form method="post" action="/projekte/<?= (int)$p['id'] ?>/rechnung"><?= Csrf::field() ?><input type="hidden" name="from" value="time"><button class="btn btn--ghost btn--sm" type="submit">Offene Stunden abrechnen (<?= e(TimeEntries::hours($timeSum['open'])) ?>)</button></form><?php endif ?>
+          <form method="post" action="/projekte/<?= (int)$p['id'] ?>/rechnung"><?= Csrf::field() ?><button class="linkbtn" type="submit">Leere Rechnung anlegen</button></form>
+        <?php endif ?>
+      </div>
+    </section>
     <?php endif ?>
 
     <?php if (Perm::can($u, 'contracts.manage')): ?>

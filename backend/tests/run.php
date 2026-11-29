@@ -212,6 +212,127 @@ check('Festgeschrieben + PDF in Projektdateien', $k['status'] === 'final' && (bo
 Db::run("UPDATE contract_clauses SET body = 'GEÄNDERT' WHERE ckey = 'haftung'");
 check('Festgeschriebener Vertrag ändert sich nicht mehr', !str_contains(implode('', array_column(Contracts::compose($k)['sections'], 'body')), 'GEÄNDERT'));
 
+echo "Belege: Summen\n";
+$items = Docs::itemsFromPost([['title' => 'A', 'qty' => '3', 'price' => '0,10'], ['title' => 'B', 'qty' => '1,5', 'unit' => 'Std.', 'price' => '1.234,56'], ['title' => '', 'price' => ''], ['title' => 'X', 'price' => '5', '_delete' => 1]]);
+check('Leere und entfernte Positionen fallen weg', count($items) === 2);
+check('Deutsche Zahlen (1.234,56 / 1,5)', $items[1]['price'] === 1234.56 && $items[1]['qty'] === 1.5);
+$tt = Docs::totals($items, 'small');
+check('Summe in Cent ohne Rundungsfehler', $tt['net_total'] === 1852.14 && $tt['tax_total'] === 0.0 && $tt['gross_total'] === 1852.14);
+$tt = Docs::totals($items, '19');
+check('19 % USt.', $tt['tax_total'] === 351.91 && $tt['gross_total'] === 2204.05);
+check('Dauer „1:30“ / „1,5“ / „90m“ / „45“', TimeEntries::parseDuration('1:30') === 90 && TimeEntries::parseDuration('1,5') === 90 && TimeEntries::parseDuration('90m') === 90 && TimeEntries::parseDuration('45') === 45 && TimeEntries::parseDuration('2') === 120);
+
+echo "Angebote\n";
+$_SESSION['uid'] = $owner['id'];
+$cust = Db::one('SELECT * FROM customers WHERE id = (SELECT customer_id FROM projects WHERE id = ?)', [$pid2]);
+Db::update('customers', ['address' => "Eisweg 1\n35683 Dillenburg", 'email' => 'kunde@eis.de', 'company' => 'Pure Ice GmbH'], (int)$cust['id']);
+$proj2 = Db::one('SELECT * FROM projects WHERE id = ?', [$pid2]);
+$oid = Offers::create($proj2, null, $owner);
+$o = Offers::find($oid);
+check('Angebotsnummer AN-JJ-NNN, Token', (bool)preg_match('/^AN-\d{2}-\d{3}$/', $o['ref']) && strlen($o['token']) === 32 && $o['status'] === 'draft');
+check('Leeres Angebot nicht sendbar', (bool)Offers::missing($o));
+Offers::save($oid, ['title' => 'Website Pure Ice', 'intro' => 'Hallo', 'terms' => 'AGB', 'valid_until' => date('Y-m-d', strtotime('+10 days')), 'tax_mode' => 'small',
+    'items' => [['title' => 'Website', 'qty' => '1', 'unit' => 'pauschal', 'price' => '2400'], ['title' => 'Betreuung', 'qty' => '3', 'unit' => 'Monat', 'price' => '49']]]);
+$o = Offers::find($oid);
+check('Summe gespeichert', (float)$o['gross_total'] === 2547.0 && !Offers::missing($o));
+@unlink(getenv('WERKBANK_MAIL_CAPTURE'));
+Offers::send($oid, $owner, 'marcel', 'Hier dein Angebot: ' . Offers::publicUrl($o));
+$o = Offers::find($oid);
+$mailRaw = (string)@file_get_contents(getenv('WERKBANK_MAIL_CAPTURE'));
+$plain = quoted_printable_decode($mailRaw);
+check('Versendet mit PDF-Anhang und Link', $o['status'] === 'sent' && str_contains($mailRaw, 'application/pdf') && str_contains($plain, 'angebot/' . $o['token']));
+check('Angebots-PDF in Projektdateien', (bool)Db::value("SELECT COUNT(*) FROM files WHERE owner_type = 'project' AND owner_id = ? AND name LIKE 'Angebot AN-%'", [$pid2]));
+check('Öffentlicher Link findet Angebot, falscher nicht', Offers::byToken($o['token'])['id'] === $oid && Offers::byToken(str_repeat('a', 32)) === null && Offers::byToken('../x') === null);
+Offers::accept($o, 'Anna Eis');
+$o = Offers::find($oid);
+check('Online angenommen mit Name + Zeit', $o['status'] === 'accepted' && $o['accepted_name'] === 'Anna Eis' && $o['accepted_at'] !== null);
+$threw = false; try { Offers::accept($o, 'Nochmal'); } catch (RuntimeException) { $threw = true; }
+check('Zweite Annahme wird abgewiesen', $threw);
+Db::update('offers', ['status' => 'sent', 'valid_until' => date('Y-m-d', strtotime('-1 day'))], $oid);
+check('Abgelaufen nach Gültigkeit', Offers::find($oid)['status'] === 'expired');
+Db::update('offers', ['status' => 'accepted', 'valid_until' => date('Y-m-d', strtotime('+10 days'))], $oid);
+$o = Offers::find($oid);
+$kid = Contracts::fromOffer($o, $proj2, $owner);
+$kd2 = Contracts::data(Db::one('SELECT * FROM contracts WHERE id = ?', [$kid]));
+check('Vertrag aus Angebot übernimmt Positionen', count($kd2['items']) === 2 && Docs::num($kd2['items'][1]['price']) === 147.0 && str_contains($kd2['note'], $o['ref']));
+
+echo "Rechnungen\n";
+foreach (['company_owner' => 'Marcel Löffler', 'company_street' => 'Birkenstraße 3', 'company_city' => '35685 Dillenburg', 'company_tax_id' => '012/345/67890', 'company_iban' => 'DE02120300000000202051'] as $k => $v) Settings::set($k, $v);
+$iid = Invoices::fromOffer($o, $owner);
+$i = Invoices::find($iid);
+check('Rechnungsentwurf aus Angebot', $i['status'] === 'draft' && (float)$i['gross_total'] === 2547.0 && $i['number'] === null);
+check('Pflichtangabe Leistungsdatum fehlt', (bool)array_filter(Invoices::missing($i), fn($m) => str_contains($m, 'Leistungsdatum')));
+$threw = false; try { Invoices::finalize($iid); } catch (RuntimeException) { $threw = true; }
+check('Festschreiben ohne Pflichtangaben scheitert', $threw && Invoices::find($iid)['number'] === null);
+Invoices::save($iid, ['title' => 'Website', 'service_date' => 'November 2026', 'intro' => 'Danke', 'terms' => 'Bitte zahlen', 'tax_mode' => 'small',
+    'items' => array_map(fn($x) => $x + [], $i['items'])]);
+$i = Invoices::finalize($iid, date('Y-m-d'));
+check('Nummer RE-JJJJ-001, fällig in 14 Tagen', $i['number'] === 'RE-' . date('Y') . '-001' && $i['due_date'] === date('Y-m-d', strtotime('+14 days')));
+check('PDF archiviert mit Prüfsumme', $i['file_id'] && hash('sha256', Invoices::storedPdf($i)) === $i['pdf_sha256']);
+check('Empfänger eingefroren', ($i['recipient'][0] ?? '') === 'Pure Ice GmbH');
+$threw = false; try { Invoices::save($iid, ['items' => []]); } catch (RuntimeException) { $threw = true; }
+check('Festgeschriebene Rechnung unveränderbar', $threw);
+check('Status offen', $i['state'] === 'open');
+Invoices::addPayment($iid, 1000, 'transfer', date('Y-m-d'));
+check('Teilzahlung', Invoices::find($iid)['state'] === 'partial' && Invoices::find($iid)['open'] === 1547.0);
+$threw = false; try { Invoices::addPayment($iid, 2000, 'transfer', date('Y-m-d')); } catch (RuntimeException) { $threw = true; }
+check('Überzahlung wird abgewiesen', $threw);
+Invoices::addPayment($iid, 1547, 'transfer', date('Y-m-d'));
+check('Bezahlt', Invoices::find($iid)['state'] === 'paid' && Invoices::find($iid)['paid_at'] === date('Y-m-d'));
+$pay = Db::one('SELECT id FROM invoice_payments WHERE invoice_id = ? ORDER BY id DESC', [$iid]);
+Invoices::cancelPayment((int)$pay['id']);
+check('Zahlung storniert → wieder teilweise', Invoices::find($iid)['state'] === 'partial');
+Db::update('invoices', ['due_date' => date('Y-m-d', strtotime('-20 days'))], $iid);
+check('Überfällig nach Fälligkeit', Invoices::find($iid)['state'] === 'overdue');
+check('Erinnerungstext nennt offenen Betrag', str_contains(Invoices::mailText(Invoices::find($iid), 'reminder'), '1.547,00 €'));
+
+$i2 = Invoices::create(['customer_id' => $cust['id'], 'project_id' => $pid2, 'items' => [['title' => 'Test', 'text' => '', 'qty' => 1, 'unit' => 'pauschal', 'price' => 100]], 'service_date' => 'heute'], $owner);
+Invoices::finalize($i2);
+$f2 = Invoices::find($i2);
+check('Lückenlos: zweite Rechnung -002', $f2['number'] === 'RE-' . date('Y') . '-002');
+$sid = Invoices::cancel($i2, 'Testfehler', $owner);
+$st = Invoices::find($sid);
+check('Storno: eigene Nummer -003, negativer Betrag, Original storniert', $st['number'] === 'RE-' . date('Y') . '-003' && (float)$st['gross_total'] === -100.0 && Invoices::find($i2)['state'] === 'cancelled');
+
+echo "Rechnungen aus Vertrag\n";
+$kfix = Db::one('SELECT * FROM contracts WHERE id = ?', [$cid]);
+$ids = Invoices::fromContract($kfix, $owner);
+$dep = Invoices::find($ids[0]); $fin = Invoices::find($ids[1]);
+check('Anzahlung 40 % und Schlussrechnung', count($ids) === 2 && $dep['type'] === 'deposit' && (float)$dep['gross_total'] === 1200.0 && $fin['type'] === 'final');
+Invoices::finalize($ids[0]);
+check('Schlussrechnung braucht Leistungsdatum', (bool)Invoices::missing(Invoices::find($ids[1])));
+Invoices::save($ids[1], ['title' => 'Schluss', 'service_date' => 'Abnahme am ' . date('d.m.Y'), 'intro' => 'x', 'terms' => 'y', 'tax_mode' => 'small', 'items' => $fin['items']]);
+$fin = Invoices::finalize($ids[1]);
+check('Schlussrechnung zieht Anzahlung ab', (float)$fin['gross_total'] === 3000.0 && (float)$fin['amount_due'] === 1800.0 && count($fin['deductions']) === 1);
+
+echo "Zeiten\n";
+TimeEntries::add($pid2, (int)$owner['id'], date('Y-m-d'), 120, 'Konzept', false);
+TimeEntries::add($pid2, (int)$owner['id'], date('Y-m-d'), 60, 'Mini-Demo', true);
+TimeEntries::start($pid2, (int)$owner['id'], 'läuft', false);
+check('Uhr läuft', TimeEntries::running((int)$owner['id'])['project_id'] == $pid2);
+TimeEntries::start($pid2, (int)$owner['id'], 'neu', false);
+check('Nur eine Uhr gleichzeitig', (int)Db::value('SELECT COUNT(*) FROM time_entries WHERE user_id = ? AND ended_at IS NULL', [$owner['id']]) === 1);
+TimeEntries::stop((int)$owner['id']);
+$sm = TimeEntries::summary($pid2);
+check('Kennzahlen: gesamt, kostenlos, offen', $sm['free'] === 60 && $sm['open'] >= 120 && $sm['total'] >= 180);
+check('Effektiver Stundensatz', $sm['effective'] !== null && $sm['effective'] > 0);
+$threw = false; try { TimeEntries::add($pid2, (int)$owner['id'], date('Y-m-d', strtotime('+2 days')), 30, '', false); } catch (RuntimeException) { $threw = true; }
+check('Keine Zeiten in der Zukunft', $threw);
+$tid = TimeEntries::invoiceOpen($proj2, $owner);
+$ti = Invoices::find($tid);
+check('Stunden abrechnen: Menge in Std., kostenlose ausgenommen', $ti['items'][0]['unit'] === 'Std.' && $ti['items'][0]['qty'] >= 2.0 && $ti['items'][0]['qty'] < 3.0);
+check('Abgerechnete Stunden markiert', TimeEntries::summary($pid2)['open'] === 0);
+
+echo "Export\n";
+$zipData = Invoices::exportMonth(date('Y-m'));
+$zf = tempnam(sys_get_temp_dir(), 'z'); file_put_contents($zf, $zipData);
+$za = new ZipArchive(); $za->open($zf);
+$names = []; for ($n = 0; $n < $za->numFiles; $n++) $names[] = $za->getNameIndex($n);
+$book = (string)$za->getFromName('Rechnungsausgangsbuch_' . date('Y-m') . '.csv');
+check('Export: CSV + PDFs', in_array('Zahlungseingaenge_' . date('Y-m') . '.csv', $names, true) && in_array('Rechnungen/RE-' . date('Y') . '-001.pdf', $names, true));
+check('Rechnungsausgangsbuch enthält alle Nummern', substr_count($book, 'RE-' . date('Y') . '-') === 5);
+@unlink($zf);
+
 echo "\n$pass bestanden, $fail fehlgeschlagen\n";
 exec('rm -r ' . escapeshellarg($tmp));
 exit($fail ? 1 : 0);

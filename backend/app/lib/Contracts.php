@@ -35,6 +35,21 @@ final class Contracts
         return $id;
     }
 
+    /** Vertrag aus einem angenommenen Angebot: Positionen und Projekt übernehmen */
+    public static function fromOffer(array $offer, array $project, array $u): int
+    {
+        $id = self::create($project, 'project', $u);
+        $c = Db::one('SELECT * FROM contracts WHERE id = ?', [$id]);
+        $d = self::data($c);
+        $d['title'] = $offer['title'] ?: $d['title'];
+        $d['items'] = array_map(fn($it) => ['title' => (string)$it['title'], 'text' => (string)$it['text'],
+            'price' => number_format(Docs::lineCents($it) / 100, 2, ',', '')], $offer['items']);
+        $d['pricing'] = 'fixed';
+        $d['note'] = trim(($d['note'] ?? '') . "\nGrundlage: Angebot {$offer['ref']}" . ($offer['accepted_at'] ? ' vom ' . format_date($offer['accepted_at']) : '') . '.');
+        Db::update('contracts', ['data' => json_encode($d, JSON_UNESCAPED_UNICODE), 'updated_at' => now()], $id);
+        return $id;
+    }
+
     public static function library(): array
     {
         return Db::all('SELECT * FROM contract_clauses ORDER BY sort, id');

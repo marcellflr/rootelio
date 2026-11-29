@@ -39,6 +39,11 @@ final class Perm
         'website.manage'   => ['owner', 'staff'],
         'contracts.manage' => ['owner', 'staff'],
         'clauses.manage'   => ['owner'],
+        'offers.manage'    => ['owner', 'staff'],
+        'invoices.manage'  => ['owner'],
+        'finance.settings' => ['owner'],
+        'time.track'       => ['owner', 'staff', 'support'],
+        'time.all'         => ['owner'],
         'delete'           => ['owner'],
     ];
 
