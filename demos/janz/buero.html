@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Anliegen · Büro (Demo)</title>
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<div class="demo-flag"><b>Demo von ROOTELIO</b> · Büro-Ansicht mit Beispieldaten</div>
+<div class="office">
+  <aside class="office__list">
+    <div class="office__head">
+      <h1>Anliegen</h1>
+      <p><span class="dot" aria-hidden="true"></span><span data-live>Live – neue Anliegen erscheinen automatisch</span></p>
+      <div class="kpis">
+        <div class="kpi"><b data-k-neu>0</b><span>neu</span></div>
+        <div class="kpi"><b data-k-termin>0</b><span>Terminwünsche</span></div>
+        <div class="kpi"><b data-k-all>0</b><span>online statt Telefon</span></div>
+      </div>
+    </div>
+    <div class="filters" role="group" aria-label="Filter">
+      <button type="button" data-f="alle" aria-pressed="true">Alle</button>
+      <button type="button" data-f="neu" aria-pressed="false">Neu</button>
+      <button type="button" data-f="termin" aria-pressed="false">Termine</button>
+      <button type="button" data-f="feuerstaette" aria-pressed="false">Feuerstätten</button>
+      <button type="button" data-f="nachweis" aria-pressed="false">Nachweise</button>
+      <button type="button" data-f="energie" aria-pressed="false">Energie</button>
+    </div>
+    <ul class="items" data-items aria-label="Anliegen"></ul>
+  </aside>
+  <main class="office__detail" data-detail>
+    <p class="office__empty">Wählen Sie links ein Anliegen.</p>
+  </main>
+</div>
+<script src="qrcode.js"></script>
+<script src="store.js"></script>
+<script src="buero.js"></script>
+</body>
+</html>
