@@ -77,6 +77,7 @@ button, input, select, textarea { font: inherit; color: inherit; letter-spacing:
 h1, h2, h3 { font-weight: 700; letter-spacing: -0.03em; line-height: 1.08; text-wrap: balance; }
 p { text-wrap: pretty; }
 
+[hidden] { display: none !important; }
 .wrap { width: 100%; max-width: calc(var(--wide) + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); }
 .wrap--narrow { max-width: calc(var(--narrow) + 2 * var(--gutter)); }
 .section { padding-block: var(--section); }
