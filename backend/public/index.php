@@ -61,6 +61,7 @@ $routes = [
     ['GET|POST', '#^/backups$#',                  'system_backups'],
     ['GET',  '#^/backups/download$#',             'system_backup_download'],
     ['GET',  '#^/protokoll$#',                    'system_activity'],
+    ['GET|POST', '#^/updates$#',                  'system_updates'],
 
     ['POST', '#^/api/anfrage$#',                  'api_intake'],
     ['GET',  '#^/cron/([A-Za-z0-9_-]{16,})$#',    'cron_run'],

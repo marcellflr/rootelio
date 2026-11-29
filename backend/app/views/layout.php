@@ -35,6 +35,7 @@ $flash = flash();
         <?= nav_link('/einstellungen', 'Einstellungen') ?>
         <?= nav_link('/backups', 'Backups') ?>
         <?= nav_link('/protokoll', 'Protokoll') ?>
+        <?= nav_link('/updates', 'Updates') ?>
       </ul>
       <?php endif ?>
     </nav>

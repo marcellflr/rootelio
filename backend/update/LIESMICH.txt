@@ -1,0 +1,6 @@
+Update per FTP (nur falls der Upload in der Werkbank zu groß ist):
+
+1. Die Update-ZIP UNVERAENDERT (nicht entpacken!) in diesen Ordner legen.
+2. In der Werkbank unter System > Updates auf "Pruefen" und dann auf "Jetzt installieren" klicken.
+
+Normalerweise einfacher: In der Werkbank unter System > Updates die ZIP direkt hochladen.

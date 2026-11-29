@@ -1,7 +1,7 @@
 # Fallback, wenn die Domain auf den Projektordner statt auf /public zeigt.
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  RewriteRule ^(app|storage|tests)(/|$) - [F,L]
+  RewriteRule ^(app|storage|tests|update)(/|$) - [F,L]
   RewriteCond %{REQUEST_URI} !^/public/
   RewriteRule ^(.*)$ public/$1 [L]
 </IfModule>
