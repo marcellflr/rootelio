@@ -180,6 +180,18 @@ final class SiteRenderer
         return (string)ob_get_clean();
     }
 
+    /** Ist die Online-Terminbuchung eingeschaltet? (ohne Datenbank, z. B. im Installationspaket: nein) */
+    public function booking(): bool
+    {
+        try { return Bookings::enabled(); } catch (Throwable) { return false; }
+    }
+
+    /** Ziel des Haupt-Buttons: Terminbuchung, wenn aktiv – sonst Kontaktformular */
+    public function ctaHref(): string
+    {
+        return $this->link($this->booking() ? '/termin' : '/kontakt');
+    }
+
     public function services(): array
     {
         $out = [];

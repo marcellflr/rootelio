@@ -147,4 +147,6 @@
       inp.dispatchEvent(new Event('change', { bubbles: true }));
     }));
   }
+
+  document.querySelectorAll('[data-select-all]').forEach((el) => el.addEventListener('focus', () => el.select()));
 })();

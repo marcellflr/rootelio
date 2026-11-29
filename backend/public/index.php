@@ -97,6 +97,10 @@ $routes = [
     ['GET|POST', '#^/website/medien$#',           'website_media'],
 
     ['POST', '#^/api/anfrage$#',                  'api_intake'],
+    ['GET|POST', '#^/api/termine$#',              'api_bookings'],
+    ['GET',  '#^/kalender/([a-f0-9]{40})\.ics$#', 'bookings_feed'],
+    ['GET|POST', '#^/termine$#',                  'bookings_index'],
+    ['GET|POST', '#^/termine/einstellungen$#',    'bookings_settings'],
     ['GET',  '#^/cron/([A-Za-z0-9_-]{16,})$#',    'cron_run'],
 ];
 

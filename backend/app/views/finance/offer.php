@@ -31,6 +31,9 @@
     </div></section>
     <section class="card"><h2>Positionen</h2><div class="card__body">
       <?php partial('finance/_items', ['items' => $o['items'], 'ro' => $ro]) ?>
+      <?php if (!$ro && $packages): ?><div class="inline gap-t"><label for="o-pkg" class="muted">Aus Paket:</label>
+        <select id="o-pkg" name="package"><?php foreach ($packages as $n => $pk): ?><option value="<?= $n ?>"><?= e($pk['name']) ?></option><?php endforeach ?></select>
+        <button class="btn btn--ghost btn--sm" type="submit" name="do" value="package">Paket einfügen</button></div><?php endif ?>
       <?php partial('finance/_totals', ['doc' => $o]) ?>
       <p class="hint">Summen werden beim Speichern neu berechnet.</p>
     </div></section>

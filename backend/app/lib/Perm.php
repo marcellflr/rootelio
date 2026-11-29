@@ -44,6 +44,7 @@ final class Perm
         'finance.settings' => ['owner'],
         'time.track'       => ['owner', 'staff', 'support'],
         'time.all'         => ['owner'],
+        'bookings.manage'  => ['owner'],
         'delete'           => ['owner'],
     ];
 

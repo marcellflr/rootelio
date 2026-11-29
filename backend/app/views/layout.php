@@ -25,6 +25,7 @@ $timer = Perm::can($me, 'time.track') ? TimeEntries::running((int)$me['id']) : n
       <ul class="nav">
         <?= nav_item('/', 'Übersicht', 'home') ?>
         <?= nav_item('/tickets', 'Tickets', 'tray', $newCount) ?>
+        <?php if (Perm::can($me, 'bookings.manage')): ?><?= nav_item('/termine', 'Termine', 'calendar') ?><?php endif ?>
         <?= nav_item('/projekte', 'Projekte', 'folder') ?>
         <?php if (Perm::can($me, 'contracts.manage')): ?><?= nav_item('/vertraege', 'Verträge', 'doc') ?><?php endif ?>
         <?php if (Perm::can($me, 'customers.view')): ?><?= nav_item('/kunden', 'Kunden', 'person') ?><?php endif ?>

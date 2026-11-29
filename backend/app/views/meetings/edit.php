@@ -3,7 +3,8 @@ $c = $m['contact'];
 $who = trim(($c['name'] ?: 'Kunde') . ($c['company'] ? ' · ' . $c['company'] : ''));
 $back = $t ? '/tickets/' . (int)$t['id'] : '/projekte/' . (int)$p['id'];
 $backLabel = $t ? $t['ref'] : $p['ref'];
-$jitsi = 'https://meet.jit.si/rootelio-' . substr(hash_hmac('sha256', 'meet' . $m['id'], (string)config('app_secret')), 0, 12);
+$booking = $t ? Bookings::forTicket((int)$t['id']) : null;
+$jitsi = $booking ? Bookings::jitsi($booking) : 'https://meet.jit.si/rootelio-' . substr(hash_hmac('sha256', 'meet' . $m['id'], (string)config('app_secret')), 0, 12);
 $done = $m['status'] === 'done';
 $asked = fn(array $s) => [count(array_filter($s['items'], fn($i) => $i['key'] !== '' && !empty($m['answers'][$i['key']]))), count(array_filter($s['items'], fn($i) => $i['key'] !== ''))];
 ?>
@@ -31,7 +32,7 @@ $asked = fn(array $s) => [count(array_filter($s['items'], fn($i) => $i['key'] !=
     </div>
     <div class="meet__tools muted">
       <span data-show-form="phone"<?= $m['form'] !== 'phone' ? ' hidden' : '' ?>><?= $c['phone'] ? 'Anrufen: <a href="tel:' . e(preg_replace('/[^\d+]/', '', $c['phone'])) . '">' . e($c['phone']) . '</a>' : 'Keine Telefonnummer hinterlegt – rechts unter Kontaktdaten eintragen.' ?></span>
-      <span data-show-form="video"<?= $m['form'] !== 'video' ? ' hidden' : '' ?>>Video-Raum: <a href="<?= e($jitsi) ?>" target="_blank" rel="noopener"><?= e(preg_replace('#^https://#', '', $jitsi)) ?></a> – Link an den Kunden schicken, kein Konto nötig.</span>
+      <span data-show-form="video"<?= $m['form'] !== 'video' ? ' hidden' : '' ?>>Video-Raum: <a href="<?= e($jitsi) ?>" target="_blank" rel="noopener"><?= e(preg_replace('#^https://#', '', $jitsi)) ?></a> <?= $booking ? '– hat der Kunde mit der Terminbestätigung bekommen.' : '– Link an den Kunden schicken, kein Konto nötig.' ?></span>
       <span data-show-form="onsite"<?= $m['form'] !== 'onsite' ? ' hidden' : '' ?>><?= $c['address'] ? 'Adresse: ' . e(str_replace("\n", ', ', $c['address'])) : 'Adresse rechts unter Kontaktdaten eintragen.' ?></span>
     </div>
 

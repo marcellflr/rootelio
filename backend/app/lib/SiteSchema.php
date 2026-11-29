@@ -102,6 +102,22 @@ final class SiteSchema
                 'start_text' => ['type' => 'textarea', 'label' => 'Am Anfang: Text', 'default' => 'Kostenlos und unverbindlich. Du erzählst, wie dein Betrieb arbeitet und was dich aufhält. Ich höre zu, frage nach und sage dir danach ehrlich, ob und wie ich helfen kann.'],
                 'care_title' => ['type' => 'text', 'label' => 'Danach: Überschrift', 'default' => 'Danach: Betreuung & Weiterentwicklung'],
                 'care_text' => ['type' => 'textarea', 'label' => 'Danach: Text', 'default' => 'Updates, Sicherheit, kleine Änderungen, neue Funktionen. Damit deine Lösung auch in zwei Jahren noch passt.'],
+                'packages_title' => ['type' => 'text', 'label' => 'Pakete: Überschrift', 'default' => 'Zum Einstieg: zwei Pakete'],
+                'packages_lead' => ['type' => 'textarea', 'label' => 'Pakete: Einleitung', 'default' => 'Wenn du schon ungefähr weißt, wo es hakt: Diese beiden Pakete sind der häufigste Startpunkt. Den genauen Umfang und einen Festpreis legen wir nach dem Erstgespräch gemeinsam fest.'],
+                'packages' => ['type' => 'repeat', 'label' => 'Pakete', 'item' => 'Paket', 'fields' => [
+                    'name' => ['type' => 'text', 'label' => 'Name'],
+                    'for_whom' => ['type' => 'textarea', 'label' => 'Für wen?'],
+                    'items' => ['type' => 'list', 'label' => 'Was drin ist (eine Zeile pro Punkt)'],
+                    'price' => ['type' => 'text', 'label' => 'Preis-Hinweis auf der Website', 'hint' => 'z. B. „Festpreis nach dem Erstgespräch“ oder „ab 1.490 €“'],
+                    'offer_price' => ['type' => 'text', 'label' => 'Richtpreis für Angebote (nur intern, erscheint nicht auf der Website)'],
+                ], 'default' => [
+                    ['name' => 'Anfragen-Ordnung', 'for_whom' => 'Für Betriebe, bei denen Anfragen per Telefon, Mail und WhatsApp reinkommen – und im Alltag untergehen.',
+                        'items' => ['Alle Anfragen an einem Ort, mit klarem Status: neu, in Arbeit, Angebot raus, erledigt', 'Ein Anfrageformular, das die wichtigen Infos gleich mit abfragt', 'Automatische Eingangsbestätigung für deine Kunden', 'Angebote mit wenigen Klicks als PDF', 'Einweisung für dich und dein Team'],
+                        'price' => 'Festpreis – nach dem Erstgespräch und einer kostenlosen Mini-Demo', 'offer_price' => ''],
+                    ['name' => 'Betreuung', 'for_whom' => 'Für alle, die nach dem Start einen festen Ansprechpartner wollen, statt sich selbst um die Technik zu kümmern.',
+                        'items' => ['Updates und Sicherheit', 'Backups im Blick', 'Kleine Änderungen und Anpassungen', 'Ein Ansprechpartner, der dein System kennt', 'Weiterentwicklung, wenn dein Betrieb wächst'],
+                        'price' => 'Monatliche Pauschale – je nach Umfang', 'offer_price' => ''],
+                ]],
             ] + $seo('Leistungen – Websites, Webanwendungen & Automatisierung | ROOTELIO', 'Websites, die Anfragen bringen. Werkzeuge, die zu deinen Abläufen passen. Automatisierungen, die Routinearbeit abnehmen. Am Anfang steht immer das Gespräch.')],
 
             'websites' => $service('Websites', 'Websites, die nicht nur da sind, sondern arbeiten.', 'Gefunden werden. Verstanden werden. Angefragt werden.',
@@ -197,6 +213,15 @@ final class SiteSchema
                 'thanks_title' => ['type' => 'text', 'label' => 'Danke-Seite: Überschrift', 'default' => 'Danke, deine Nachricht ist angekommen.'],
                 'thanks_text' => ['type' => 'textarea', 'label' => 'Danke-Seite: Text', 'default' => 'Ich lese sie mir in Ruhe durch und melde mich innerhalb von zwei Werktagen bei dir. Bis dahin musst du nichts weiter tun.'],
             ] + $seo('Kontakt – kostenloses Erstgespräch | ROOTELIO', 'Du musst noch nicht wissen, welche Lösung du brauchst. Erzähl einfach, was dich beschäftigt – das Erstgespräch ist kostenlos und unverbindlich.')],
+
+            'termin' => ['title' => 'Termin buchen', 'path' => '/termin', 'group' => 'Seiten', 'fields' => [
+                'title' => ['type' => 'text', 'label' => 'Überschrift', 'default' => 'Such dir einen Termin aus.'],
+                'lead' => ['type' => 'textarea', 'label' => 'Einleitung', 'default' => 'Im kostenlosen Erstgespräch erzählst du, wie dein Betrieb arbeitet und was dich aufhält. Ich höre zu, frage nach und sage dir danach ehrlich, ob und wie ich helfen kann. Etwa 30 Minuten, unverbindlich – am Telefon, per Video oder bei dir vor Ort.'],
+                'empty_text' => ['type' => 'textarea', 'label' => 'Wenn gerade kein Termin frei ist', 'default' => 'Gerade ist online kein Termin frei. Schreib mir kurz über das Kontaktformular – ich melde mich innerhalb von zwei Werktagen mit Terminvorschlägen.'],
+                'message_placeholder' => ['type' => 'text', 'label' => 'Beispieltext im Nachrichtenfeld', 'default' => 'Optional: Worum geht es ungefähr? Zum Beispiel: Unsere Aufträge laufen über Excel und Zettel.'],
+                'success_title' => ['type' => 'text', 'label' => 'Nach der Buchung: Überschrift', 'default' => 'Gebucht – ich freu mich auf unser Gespräch.'],
+                'success_text' => ['type' => 'textarea', 'label' => 'Nach der Buchung: Text', 'default' => 'Du bekommst gleich eine Bestätigung per Mail, mit dem Termin für deinen Kalender und einem Link, falls du absagen musst. Vorbereiten musst du nichts.'],
+            ] + $seo('Termin buchen – kostenloses Erstgespräch | ROOTELIO', 'Buch dir direkt einen Termin für ein kostenloses, unverbindliches Erstgespräch – am Telefon, per Video oder vor Ort im Lahn-Dill-Kreis.')],
 
             'impressum' => ['title' => 'Impressum', 'path' => '/impressum', 'group' => 'Rechtliches', 'fields' => [
                 'body' => ['type' => 'markup', 'label' => 'Text', 'rows' => 18, 'default' => "## Angaben gemäß § 5 DDG\nMarcel Löffler\nROOTELIO\nBirkenstraße 3\n35685 Dillenburg\n\n## Kontakt\nE-Mail: marcel@rootelio.de\nKontaktformular: https://rootelio.de/kontakt\n\n## Umsatzsteuer\nKleinunternehmer im Sinne von § 19 UStG. Es wird keine Umsatzsteuer ausgewiesen.\n\n## Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV\nMarcel Löffler, Birkenstraße 3, 35685 Dillenburg"],

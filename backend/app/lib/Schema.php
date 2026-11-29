@@ -4,7 +4,7 @@ declare(strict_types=1);
 /** Legt alle Tabellen an (idempotent). Neue Spalten später über upgrade(). */
 final class Schema
 {
-    public const VERSION = 5;
+    public const VERSION = 6;
 
     public static function migrate(): void
     {
@@ -332,6 +332,36 @@ final class Schema
                 created_at DATETIME NOT NULL,
                 updated_at DATETIME NOT NULL
             )",
+            "booking_slots (
+                id $id,
+                starts_at DATETIME NOT NULL,
+                minutes INT NOT NULL DEFAULT 30,
+                status VARCHAR(20) NOT NULL DEFAULT 'free',
+                booking_id $fk NULL,
+                created_at DATETIME NOT NULL
+            )",
+            "bookings (
+                id $id,
+                slot_id $fk NULL,
+                token VARCHAR(32) NOT NULL UNIQUE,
+                status VARCHAR(20) NOT NULL DEFAULT 'booked',
+                starts_at DATETIME NOT NULL,
+                minutes INT NOT NULL DEFAULT 30,
+                name VARCHAR(150) NOT NULL DEFAULT '',
+                company VARCHAR(150) NOT NULL DEFAULT '',
+                email VARCHAR(190) NOT NULL DEFAULT '',
+                phone VARCHAR(60) NOT NULL DEFAULT '',
+                form VARCHAR(20) NOT NULL DEFAULT 'phone',
+                address VARCHAR(300) NOT NULL DEFAULT '',
+                message TEXT,
+                ticket_id $fk NULL,
+                ip_hash VARCHAR(64) NOT NULL DEFAULT '',
+                reminded_at DATETIME NULL,
+                cancelled_at DATETIME NULL,
+                cancelled_by VARCHAR(20) NOT NULL DEFAULT '',
+                cancel_reason TEXT,
+                created_at DATETIME NOT NULL
+            )",
             "activity (
                 id $id,
                 user_id $fk NULL,
@@ -366,6 +396,8 @@ final class Schema
             'idx_time_user ON time_entries (user_id, ended_at)',
             'idx_meet_ticket ON meetings (ticket_id)',
             'idx_meet_project ON meetings (project_id)',
+            'idx_slot_start ON booking_slots (starts_at, status)',
+            'idx_book_ticket ON bookings (ticket_id)',
         ];
         foreach ($indexes as $ix) {
             try { Db::pdo()->exec('CREATE INDEX ' . $ix); } catch (PDOException) { /* existiert schon */ }

@@ -406,3 +406,15 @@ details.more[open] > summary { margin-bottom: 10px; }
 .meet__req .card__body { font-size: 13px; color: var(--text-2); max-height: 260px; overflow-y: auto; }
 .meet-timer { font-variant-numeric: tabular-nums; padding: 5px 12px; border-radius: 99px; background: var(--accent-soft); }
 .autosave { font-size: 12.5px; }
+
+/* ───────── Termine ───────── */
+.slot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.slot__time { font-weight: 600; font-variant-numeric: tabular-nums; min-width: 48px; }
+.slot__what { flex: 1; min-width: 180px; }
+.slot--booked { background: var(--accent-soft); }
+.slot--busy .slot__time { color: var(--text-2); text-decoration: line-through; }
+.slot--past { opacity: 0.55; }
+.slot__cancel { margin-top: 8px; min-width: 260px; }
+ol.steps { padding-left: 20px; }
+ol.steps li + li { margin-top: 6px; }
+input.code { font-family: var(--mono); font-size: 12.5px; }

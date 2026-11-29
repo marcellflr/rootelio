@@ -95,3 +95,129 @@
     submit.innerHTML = label;
   });
 })();
+
+/* Terminbuchung (rootelio.de/termin) */
+(() => {
+  const box = document.querySelector('[data-booking]');
+  if (!box) return;
+  const API = '/api/termine.php';
+  const $ = (s) => box.querySelector(s);
+  const show = (name) => box.querySelectorAll('[data-step]').forEach((el) => { el.hidden = el.dataset.step !== name; });
+  const call = async (body) => {
+    const r = await fetch(API, body ? { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) } : { headers: { Accept: 'application/json' } });
+    let j = {};
+    try { j = await r.json(); } catch (e) { j = { ok: false }; }
+    return j;
+  };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const mail = box.dataset.mail || '';
+  const params = new URLSearchParams(location.search);
+
+  // ── Absagen über den Link aus der Bestätigungsmail
+  const cancelToken = params.get('absagen');
+  if (cancelToken) {
+    show('cancel');
+    const form = $('[data-cancel-form]');
+    const msg = $('[data-cancel-msg]');
+    call({ action: 'info', token: cancelToken }).then((j) => {
+      if (!j.ok) { form.hidden = true; msg.hidden = false; msg.textContent = j.message || 'Diesen Termin gibt es nicht (mehr).'; return; }
+      $('[data-cancel-when]').textContent = j.label + ' · ' + j.form;
+      if (j.status !== 'booked' || j.past) { form.hidden = true; msg.hidden = false; msg.textContent = j.status !== 'booked' ? 'Dieser Termin ist bereits abgesagt.' : 'Dieser Termin liegt in der Vergangenheit.'; }
+    });
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      form.querySelector('button').disabled = true;
+      const j = await call({ action: 'cancel', token: cancelToken, reason: form.elements.reason.value });
+      form.hidden = true; msg.hidden = false;
+      $('[data-cancel-title]').textContent = j.ok ? 'Termin abgesagt' : 'Das hat nicht geklappt';
+      msg.innerHTML = j.ok ? 'Danke für die Rückmeldung. Du bekommst eine kurze Bestätigung per Mail. <a href="/termin">Neuen Termin buchen</a>' : esc(j.message || `Bitte schreib mir direkt an ${mail}.`);
+    });
+    return;
+  }
+
+  // ── Buchen
+  const daysEl = $('[data-days]'), timesEl = $('[data-times]'), form = $('[data-step=form]');
+  const status = form.querySelector('[data-status]');
+  let slots = [], forms = {}, chosen = null;
+  const fail = (m) => { status.textContent = m; status.hidden = false; status.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+
+  const renderTimes = (date) => {
+    daysEl.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', b.dataset.date === date ? 'true' : 'false'));
+    timesEl.innerHTML = slots.filter((s) => s.date === date).map((s) => `<button type="button" class="book__time" data-slot="${s.id}">${esc(s.time)} Uhr</button>`).join('');
+  };
+  const load = async () => {
+    show('loading');
+    const j = await call();
+    slots = (j.ok && j.enabled && j.slots) || [];
+    forms = j.forms || {};
+    if (!slots.length) { show('empty'); return; }
+    const days = [...new Map(slots.map((s) => [s.date, s])).values()];
+    daysEl.innerHTML = days.map((s) => {
+      const [wd, dm] = s.day.split(', ');
+      const n = slots.filter((x) => x.date === s.date).length;
+      return `<button type="button" class="book__day" role="tab" data-date="${s.date}" aria-selected="false"><small>${esc(wd)}</small><b>${esc(dm)}</b><small>${n} frei</small></button>`;
+    }).join('');
+    $('[data-forms]').innerHTML = Object.entries(forms).map(([k, l], i) => `<label class="choice"><input type="radio" name="form" value="${k}"${i === 0 ? ' checked' : ''}><span>${esc(l)}</span></label>`).join('');
+    syncForm();
+    show('pick');
+    renderTimes(days[0].date);
+  };
+  daysEl.addEventListener('click', (e) => { const b = e.target.closest('[data-date]'); if (b) renderTimes(b.dataset.date); });
+  timesEl.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-slot]');
+    if (!b) return;
+    chosen = slots.find((s) => String(s.id) === b.dataset.slot);
+    const ps = $('[data-pick-status]'); if (ps) ps.hidden = true;
+    $('[data-chosen]').textContent = chosen.label;
+    status.hidden = true;
+    show('form');
+    form.querySelector('input[name=form]:checked')?.focus();
+    form.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  });
+  $('[data-change]').addEventListener('click', () => { show('pick'); if (chosen) renderTimes(chosen.date); });
+
+  const syncForm = () => {
+    const v = form.querySelector('input[name=form]:checked')?.value;
+    form.querySelector('[data-for-form=onsite]').hidden = v !== 'onsite';
+    form.querySelector('[data-phone-opt]').textContent = v === 'phone' ? '(ich rufe dich an)' : '(optional)';
+  };
+  form.addEventListener('change', (e) => { if (e.target.name === 'form') syncForm(); });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    status.hidden = true;
+    form.querySelectorAll('[data-error]').forEach((el) => { el.textContent = ''; });
+    const v = (n) => (form.elements[n]?.value || '').trim();
+    const f = form.querySelector('input[name=form]:checked')?.value || '';
+    const errors = {};
+    if (!v('name')) errors.name = 'Wie darf ich dich ansprechen?';
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v('email'))) errors.email = 'Bitte gib eine gültige E-Mail-Adresse an.';
+    if (f === 'phone' && !/^[+0-9][0-9 ()/.-]{4,}$/.test(v('phone'))) errors.phone = 'Für ein Telefongespräch brauche ich deine Nummer.';
+    if (f === 'onsite' && v('address').length < 8) errors.address = 'Wohin soll ich kommen? Bitte Straße und Ort angeben.';
+    const paint = (errs) => Object.entries(errs).forEach(([k, m]) => { const el = form.querySelector(`[data-error=${k}]`); if (el) el.textContent = m; form.elements[k]?.setAttribute?.('aria-invalid', 'true'); });
+    if (Object.keys(errors).length) { paint(errors); form.elements[Object.keys(errors)[0]]?.focus?.(); return; }
+    const btn = form.querySelector('[data-submit]');
+    btn.disabled = true; const label = btn.textContent; btn.textContent = 'Wird gebucht …';
+    const j = await call({ action: 'book', slot: chosen.id, form: f, name: v('name'), company: v('company'), email: v('email'), phone: v('phone'),
+      address: v('address'), message: v('message'), website: v('website') });
+    btn.disabled = false; btn.textContent = label;
+    if (j.ok) {
+      $('[data-done-when]').textContent = j.label;
+      $('[data-done-how]').innerHTML = j.jitsi ? `Video-Raum: <a href="${esc(j.jitsi)}" target="_blank" rel="noopener">${esc(j.jitsi.replace('https://', ''))}</a>` : esc(j.form) + (f === 'phone' ? ' – ich rufe dich an.' : '');
+      try { $('[data-ics]').href = URL.createObjectURL(new Blob([Uint8Array.from(atob(j.ics), (c) => c.charCodeAt(0))], { type: 'text/calendar' })); } catch (err) { $('[data-ics]').hidden = true; }
+      show('done');
+      $('[data-step=done]').focus();
+      window.scrollTo({ top: box.getBoundingClientRect().top + scrollY - 120, behavior: 'smooth' });
+      return;
+    }
+    if (j.errors?.slot) {
+      await load();
+      const ps = $('[data-pick-status]');
+      if (ps) { ps.textContent = j.errors.slot; ps.hidden = false; }
+      return;
+    }
+    if (j.errors) { paint(j.errors); }
+    fail(j.message || `Da ist etwas schiefgelaufen. Versuch es bitte noch einmal oder schreib mir an ${mail}.`);
+  });
+  load().catch(() => show('empty'));
+})();

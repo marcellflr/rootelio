@@ -373,6 +373,58 @@ $mid2 = Meetings::start($tmRow, null, $owner);
 $threw = false; try { Meetings::finish($mid2, $owner, false); } catch (RuntimeException) { $threw = true; }
 check('Abschließen nur mit nächstem Schritt', $threw && $mid2 !== $mid);
 
+echo "Terminbuchung\n";
+Settings::set('booking_enabled', '1'); Settings::set('booking_lead_hours', '0'); Settings::set('booking_weeks', '4');
+$day = date('Y-m-d', strtotime('+2 days'));
+check('Slots anlegen, wöchentlich wiederholt', Bookings::addSlots($day, '18:00, 18:30 und 9.15', 2) === 6);
+check('Doppelte Slots werden übersprungen', Bookings::addSlots($day, '18:00', 1) === 0);
+$threw = false; try { Bookings::addSlots($day, 'abends', 1); } catch (RuntimeException) { $threw = true; }
+check('Ohne Uhrzeit: Hinweis', $threw);
+$av = Bookings::available();
+check('Öffentlich buchbar: 6 Slots, sortiert', count($av) === 6 && $av[0]['time'] === '09:15' && str_contains($av[0]['label'], 'um 09:15 Uhr'));
+@unlink(getenv('WERKBANK_MAIL_CAPTURE'));
+$errs = null; try { Bookings::book(['slot' => $av[0]['id'], 'form' => 'phone', 'name' => 'Carla', 'email' => 'carla@cafe.de', 'phone' => '']); } catch (BookingError $ex) { $errs = $ex->errors; }
+check('Telefon ohne Nummer abgelehnt', isset($errs['phone']));
+$errs = null; try { Bookings::book(['slot' => $av[0]['id'], 'form' => 'onsite', 'name' => 'Carla', 'email' => 'carla@cafe.de', 'address' => 'x']); } catch (BookingError $ex) { $errs = $ex->errors; }
+check('Vor Ort ohne Adresse abgelehnt', isset($errs['address']));
+$bk = Bookings::book(['slot' => $av[0]['id'], 'form' => 'video', 'name' => 'Carla Café', 'company' => 'Café Carla', 'email' => 'Carla@Cafe.de', 'phone' => '0171 222', 'message' => 'Bestellungen über Instagram']);
+check('Gebucht, Slot belegt', $bk['status'] === 'booked' && Db::value('SELECT status FROM booking_slots WHERE id = ?', [$av[0]['id']]) === 'booked' && count(Bookings::available()) === 5);
+$tk = Db::one('SELECT * FROM tickets WHERE id = ?', [$bk['ticket_id']]);
+check('Ticket „Erstgespräch geplant“ mit Nachricht', $tk['status'] === 'meeting' && $tk['email'] === 'carla@cafe.de' && (bool)Db::value("SELECT COUNT(*) FROM ticket_messages WHERE ticket_id = ? AND body LIKE '%Instagram%'", [$tk['id']]));
+$errs = null; try { Bookings::book(['slot' => $av[0]['id'], 'form' => 'phone', 'name' => 'Zweiter', 'email' => 'z@z.de', 'phone' => '0123 456']); } catch (BookingError $ex) { $errs = $ex->errors; }
+check('Doppelbuchung verhindert', isset($errs['slot']));
+$mailB = quoted_printable_decode((string)@file_get_contents(getenv('WERKBANK_MAIL_CAPTURE')));
+check('Bestätigung mit Jitsi-Link, Absage-Link und .ics', str_contains($mailB, 'carla@cafe.de') && str_contains($mailB, Bookings::jitsi($bk)) && str_contains($mailB, '/termin?absagen=' . $bk['token']) && str_contains($mailB, 'text/calendar'));
+$ics = Bookings::ics($bk);
+check('Kalenderdatei: UTC-Zeit, Zeilen ≤ 75 Zeichen', str_contains($ics, 'DTSTART:' . gmdate('Ymd\THis\Z', strtotime($bk['starts_at']))) && max(array_map('strlen', explode("\r\n", $ics))) <= 75);
+check('Kalender-Abo enthält Termin', str_contains(Bookings::feed(), 'UID:' . $bk['token']) && str_contains(Bookings::feed(), 'Café Carla'));
+$bk2 = Bookings::book(['slot' => $av[1]['id'], 'form' => 'phone', 'name' => 'Carla Café', 'email' => 'carla@cafe.de', 'phone' => '0171 222']);
+check('Zweite Buchung derselben Person → gleiches Ticket', (int)$bk2['ticket_id'] === (int)$bk['ticket_id']);
+$mt = Meetings::start(Db::one('SELECT * FROM tickets WHERE id = ?', [$bk['ticket_id']]), null, $owner);
+check('Erstgespräch übernimmt Gesprächsform aus der Buchung', Meetings::find($mt)['form'] === 'phone' || Meetings::find($mt)['form'] === 'video');
+Bookings::cancel(Bookings::find((int)$bk2['id']), 'customer', 'Krank');
+check('Absage durch Kunde gibt Slot frei', Db::value('SELECT status FROM booking_slots WHERE id = ?', [$av[1]['id']]) === 'free' && Bookings::find((int)$bk2['id'])['status'] === 'cancelled');
+Bookings::cancel(Bookings::find((int)$bk['id']), 'owner', 'Mir ist was dazwischengekommen.');
+check('Absage durch mich sperrt Slot', Db::value('SELECT status FROM booking_slots WHERE id = ?', [$av[0]['id']]) === 'deleted');
+$threw = false; try { Bookings::cancel(Bookings::find((int)$bk['id']), 'customer'); } catch (RuntimeException) { $threw = true; }
+check('Doppelte Absage abgewiesen', $threw);
+Settings::set('booking_enabled', '0');
+check('Ausgeschaltet → nichts buchbar', Bookings::available() === []);
+Settings::set('booking_enabled', '1');
+
+echo "Kalender (iCloud)\n";
+$sample = "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nDTSTART;TZID=Europe/Berlin:20261201T180000\r\nDTEND;TZID=Europe/Berlin:20261201T190000\r\nSUMMARY:Geheim\r\nEND:VEVENT\r\n"
+    . "BEGIN:VEVENT\r\nDTSTART:20261202T170000Z\r\nDURATION:PT1H30M\r\nEND:VEVENT\r\n"
+    . "BEGIN:VEVENT\r\nDTSTART;VALUE=DATE:20261203\r\nDTEND;VALUE=DATE:20261204\r\nSUMMARY:Geburtstag\r\nEND:VEVENT\r\n"
+    . "BEGIN:VEVENT\r\nDTSTART:20261204T170000Z\r\nDTEND:20261204T180000Z\r\nTRANSP:TRANSPARENT\r\nEND:VEVENT\r\n"
+    . "BEGIN:VEVENT\r\nDTSTART:20261205T170000Z\r\nDTEND:20261205T180000Z\r\nSTATUS:CANCELLED\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+$ev = CalDav::eventsFromIcs($sample);
+check('Zeitzone Europe/Berlin korrekt', ($ev[0][0] ?? 0) === strtotime('2026-12-01 18:00:00') && ($ev[0][1] ?? 0) === strtotime('2026-12-01 19:00:00'));
+check('UTC + DURATION', ($ev[1][1] ?? 0) - ($ev[1][0] ?? 0) === 5400);
+check('Ganztägig, „frei“ und abgesagt ignoriert', count($ev) === 2);
+check('Ganztägig optional blockierend', count(CalDav::eventsFromIcs($sample, true)) === 3);
+check('Überschneidung erkannt', CalDav::isBusy(strtotime('2026-12-01 18:30'), strtotime('2026-12-01 19:00'), $ev) && !CalDav::isBusy(strtotime('2026-12-01 19:00'), strtotime('2026-12-01 19:30'), $ev));
+
 echo "\n$pass bestanden, $fail fehlgeschlagen\n";
 exec('rm -r ' . escapeshellarg($tmp));
 exit($fail ? 1 : 0);

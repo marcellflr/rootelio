@@ -1,14 +1,15 @@
 <?php
 // Aktuelle Version – wird beim Bauen eines Update-Pakets in update.json übernommen.
 return [
-    'version'  => '0.5.1',
+    'version'  => '0.6.0',
     'released' => '2026-11-29',
     'changes'  => [
-        'Neu: Gesprächsleitfaden fürs Erstgespräch – im Ticket oder Projekt auf „Erstgespräch führen“ klicken',
-        'Fragen Abschnitt für Abschnitt mit Zeitbudget (≈ 30 Min.) und Formulierungshilfen, Antworten werden automatisch gespeichert',
-        'Telefon, Video (Jitsi-Raum wird automatisch erzeugt) oder vor Ort, mit Gesprächsuhr',
-        'Kontaktdaten und Anschrift gleich mit abfragen – landen beim Abschließen in der Kundenakte',
-        'Abschließen schreibt die Gesprächsnotiz ins Ticket/Projekt, setzt Wiedervorlage, bucht die Zeit als kostenlos und legt bei Bedarf die Aufgabe „Mini-Demo bauen“ an',
-        'Fragen anpassbar unter System › Gesprächsleitfaden',
+        'Neu: Terminbuchung – Kunden buchen ihr kostenloses Erstgespräch direkt auf rootelio.de/termin (Telefon, Video oder vor Ort)',
+        'Freie Zeiten pflegst du unter Arbeit › Termine, auf Wunsch wöchentlich wiederholt',
+        'iCloud-Abgleich: privat belegte Zeiten werden online automatisch ausgeblendet (App-spezifisches Passwort, nur frei/belegt)',
+        'Jede Buchung wird zum Ticket „Erstgespräch geplant“; Bestätigung mit Kalendereintrag, Jitsi-Link und Absage-Link, Erinnerung am Vortag',
+        'Gebuchte Termine als Kalenderabo fürs iPhone, nächste Termine auf der Übersicht',
+        'Neu: Pakete „Anfragen-Ordnung“ und „Betreuung“ auf der Leistungsseite – im CMS pflegbar und im Angebot per Klick übernehmbar',
+        'Buttons „Termin buchen“ auf der Website, sobald die Buchung eingeschaltet ist (danach einmal veröffentlichen)',
     ],
 ];

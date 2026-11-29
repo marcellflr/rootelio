@@ -241,6 +241,8 @@ function cron_run(string $token): void
         }
         if ($b = Backup::maybeRun(true)) $out['backup'] = $b;
         if ($n = Invoices::runReminders()) $out['erinnerungen'] = $n;
+        if ($n = Bookings::runReminders()) $out['termin_erinnerungen'] = $n;
+        if (CalDav::configured()) { CalDav::busy(true); $out['kalender'] = Settings::get('caldav_error', '') ?: 'ok'; }
     } catch (Throwable $ex) {
         $out['fehler'] = $ex->getMessage();
         http_response_code(500);

@@ -136,9 +136,13 @@ TXT;
             'phone' => (string)(($cust['phone'] ?? '') ?: ($ticket['phone'] ?? '')), 'email' => (string)(($cust['email'] ?? '') ?: ($ticket['email'] ?? '')),
             'address' => (string)($cust['address'] ?? ''),
         ];
+        if ($tid && ($bk = Bookings::forTicket((int)$tid))) {
+            if ($contact['address'] === '' && $bk['address'] !== '') $contact['address'] = $bk['address'];
+            if ($contact['phone'] === '') $contact['phone'] = $bk['phone'];
+        }
         return Db::insert('meetings', [
             'ticket_id' => $tid, 'project_id' => $pid, 'customer_id' => $cid, 'user_id' => (int)$u['id'], 'status' => 'draft',
-            'form' => 'phone', 'guide' => self::guideText(), 'answers' => '{}', 'contact' => json_encode($contact, JSON_UNESCAPED_UNICODE),
+            'form' => ($tid && ($bk = Bookings::forTicket((int)$tid))) ? $bk['form'] : 'phone', 'guide' => self::guideText(), 'answers' => '{}', 'contact' => json_encode($contact, JSON_UNESCAPED_UNICODE),
             'next_step' => '', 'demo_what' => '', 'followup_date' => null, 'started_at' => null, 'minutes' => 0,
             'created_at' => now(), 'updated_at' => now(),
         ]);

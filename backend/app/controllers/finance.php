@@ -70,6 +70,17 @@ function offers_edit(string $id): void
                 } else {
                     flash('Gespeichert.');
                 }
+            } elseif ($do === 'package' && $o['status'] === 'draft') {
+                Offers::save((int)$o['id'], $_POST);
+                $pk = (SiteContent::page('leistungen')['packages'] ?? [])[(int)post('package')] ?? null;
+                if ($pk) {
+                    $o = Offers::find((int)$o['id']);
+                    $items = array_values(array_filter($o['items'], fn($it) => trim((string)$it['title']) !== '' || (float)$it['price'] > 0));
+                    $items[] = ['title' => (string)$pk['name'], 'text' => implode("\n", array_map(fn($x) => '• ' . $x, (array)($pk['items'] ?? []))),
+                        'qty' => 1, 'unit' => mb_stripos((string)$pk['name'], 'betreuung') !== false ? 'Monat' : 'pauschal', 'price' => round(Docs::num($pk['offer_price'] ?? 0), 2)];
+                    Db::update('offers', ['items' => json_encode($items, JSON_UNESCAPED_UNICODE), 'updated_at' => now()] + Docs::totals($items, $o['tax_mode']), (int)$o['id']);
+                    flash('Paket „' . $pk['name'] . '“ eingefügt' . (Docs::num($pk['offer_price'] ?? 0) > 0 ? '.' : ' – bitte noch den Preis eintragen.'));
+                }
             } elseif ($do === 'customer' && $o['status'] === 'draft') {
                 Db::update('offers', ['customer_id' => int_or_null(post('customer_id')), 'updated_at' => now()], (int)$o['id']);
             } elseif ($do === 'accept_manual' && in_array($o['status'], ['sent', 'expired', 'draft'], true)) {
@@ -113,7 +124,8 @@ function offers_edit(string $id): void
         . Offers::publicUrl($o) . "\n\nDas Angebot gilt bis " . format_date($o['valid_until']) . ". Bei Fragen melde dich gern jederzeit.\n\nViele Grüße\n" . Docs::company()['company_owner'];
     render('finance/offer', ['title' => $o['ref'], 'u' => $u, 'o' => $o, 'customer' => $customer, 'project' => $project, 'mail' => $mail,
         'missing' => Offers::missing($o), 'sendable' => Perm::sendableAccounts($u), 'account' => default_account($u, $o['ticket_id'] ? (int)$o['ticket_id'] : null),
-        'customers' => Db::all('SELECT id, ref, name, company FROM customers ORDER BY company, name')]);
+        'customers' => Db::all('SELECT id, ref, name, company FROM customers ORDER BY company, name'),
+        'packages' => SiteContent::page('leistungen')['packages'] ?? []]);
 }
 
 function send_pdf(string $pdf, string $name): never

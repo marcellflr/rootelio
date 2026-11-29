@@ -32,7 +32,8 @@ function dashboard(): void
             elseif (!MailAccounts::imapConfigured($k)) $mailErrors[$k] = 'Postfach ist noch nicht eingerichtet (app/config.php).';
         }
     }
-    render('dashboard', compact('u', 'mine', 'unassigned', 'due', 'projects', 'tasks', 'mailErrors') + ['title' => 'Übersicht']);
+    $appointments = Perm::can($u, 'bookings.manage') ? Db::all("SELECT * FROM bookings WHERE status = 'booked' AND starts_at >= ? ORDER BY starts_at LIMIT 6", [date('Y-m-d H:i:s', time() - 3600)]) : [];
+    render('dashboard', compact('u', 'mine', 'unassigned', 'due', 'projects', 'tasks', 'mailErrors', 'appointments') + ['title' => 'Übersicht']);
 }
 
 function tickets_index(): void

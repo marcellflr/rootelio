@@ -11,6 +11,15 @@
 <?php endforeach ?>
 
 <div class="grid-cards">
+  <?php if ($appointments): ?>
+  <section class="card">
+    <h2>Nächste Termine <small><a href="/termine">alle</a></small></h2>
+    <ul class="list"><?php foreach ($appointments as $b): ?>
+      <li><a href="/tickets/<?= (int)$b['ticket_id'] ?>"><span class="t"><?= e(Bookings::label($b['starts_at'])) ?></span></a>
+        <div class="m"><?= e($b['name']) ?><?= $b['company'] ? ' · ' . e($b['company']) : '' ?> · <?= e(Bookings::FORMS[$b['form']] ?? '') ?></div></li>
+    <?php endforeach ?></ul>
+  </section>
+  <?php endif ?>
   <section class="card">
     <h2>Mir zugewiesen <small><?= count($mine) ?></small></h2>
     <?php if (!$mine): ?><p class="empty">Nichts offen. Gönn dir einen Kaffee.</p><?php else: ?>
