@@ -102,9 +102,9 @@
   tf.addEventListener('submit', async (ev) => {
     ev.preventDefault();
     const e = {};
-    if (!val(tf, 'name')) e.name = 'Wie dürfen wir Sie ansprechen?';
+    if (!val(tf, 'name')) e.name = 'Wie dürfen wir dich ansprechen?';
     if (val(tf, 'address').length < 5) e.address = 'Bitte Straße und Ort angeben.';
-    if (!val(tf, 'phone') && !val(tf, 'email')) e.phone = 'Bitte Telefon oder E-Mail angeben, damit wir Ihnen antworten können.';
+    if (!val(tf, 'phone') && !val(tf, 'email')) e.phone = 'Bitte Telefon oder E-Mail angeben, damit wir dir antworten können.';
     if (!err(tf, e)) return;
     const art = tf.querySelector('input[name=art]:checked').value;
     const tage = $$('input[name=tage]:checked', tf).map((i) => i.value);
@@ -114,8 +114,8 @@
       wunsch: { art, tage: art === 'verschieben' ? tage : [], zeit: art === 'verschieben' ? tf.querySelector('input[name=zeit]:checked').value : '' },
     };
     const list = art === 'verschieben'
-      ? [`Ihre Wunschtage: ${tage.map((t) => { const d = new Date(t + 'T12:00'); return WD[d.getDay()] + ' ' + de(d); }).join(', ')}`, 'Wir prüfen die Route und schicken Ihnen den neuen Termin.', 'Bis dahin gilt: Sie müssen nichts weiter tun.']
-      : ['Wir kommen wie angekündigt und nutzen Ihren Hinweis zum Zugang.', 'Falls etwas unklar ist, rufen wir Sie kurz an.'];
+      ? [`Deine Wunschtage: ${tage.map((t) => { const d = new Date(t + 'T12:00'); return WD[d.getDay()] + ' ' + de(d); }).join(', ')}`, 'Wir prüfen die Route und schicken dir den neuen Termin.', 'Bis dahin musst du nichts weiter tun.']
+      : ['Wir kommen wie angekündigt und nutzen deinen Hinweis zum Zugang.', 'Falls etwas unklar ist, rufen wir dich kurz an.'];
     await submit(tf, item, art === 'verschieben' ? 'Wir melden uns innerhalb eines Werktags mit einem neuen Termin.' : 'Danke für den Hinweis – so sparen wir uns beide einen zweiten Termin.', list);
   });
 
@@ -135,25 +135,25 @@
   ff.addEventListener('submit', async (ev) => {
     ev.preventDefault();
     const e = {};
-    if (!val(ff, 'name')) e.name = 'Wie dürfen wir Sie ansprechen?';
+    if (!val(ff, 'name')) e.name = 'Wie dürfen wir dich ansprechen?';
     if (val(ff, 'address').length < 5) e.address = 'Wo steht die Feuerstätte?';
-    if (!val(ff, 'phone')) e.phone = 'Für die Terminabsprache brauchen wir Ihre Nummer.';
+    if (!val(ff, 'phone')) e.phone = 'Für die Terminabsprache brauchen wir deine Nummer.';
     if (!err(ff, e)) return;
     await submit(ff, { type: 'feuerstaette', name: val(ff, 'name'), phone: val(ff, 'phone'), address: val(ff, 'address'), note: val(ff, 'note'),
       details: { art: ff.querySelector('input[name=art]:checked').value, datum: val(ff, 'datum'), dateien: files(ff) } },
-    'Wir melden uns für einen Termin zur Abnahme.', ['Ab wann Sie die Feuerstätte nutzen können, besprechen wir bei der Terminvereinbarung.', 'Halten Sie die Unterlagen des Herstellers bereit.']);
+    'Wir melden uns für einen Termin zur Abnahme.', ['Ab wann du die Feuerstätte nutzen kannst, besprechen wir bei der Terminvereinbarung.', 'Leg dir die Unterlagen des Herstellers bereit.']);
   });
   const nf = $('[data-view="nachweis"]');
   nf.addEventListener('submit', async (ev) => {
     ev.preventDefault();
     const e = {};
     if (!files(nf).length) e.dateien = 'Bitte eine Datei oder ein Foto auswählen.';
-    if (!val(nf, 'name')) e.name = 'Wie dürfen wir Sie ansprechen?';
+    if (!val(nf, 'name')) e.name = 'Wie dürfen wir dich ansprechen?';
     if (val(nf, 'address').length < 5) e.address = 'Für welches Gebäude gilt der Nachweis?';
     if (!err(nf, e)) return;
     await submit(nf, { type: 'nachweis', name: val(nf, 'name'), email: val(nf, 'email'), address: val(nf, 'address'),
       details: { art: nf.querySelector('input[name=art]:checked').value, dateien: files(nf) } },
-    'Wir tragen den Nachweis ein.', ['Eine Bestätigung bekommen Sie per E-Mail, wenn Sie eine Adresse angegeben haben.']);
+    'Wir tragen den Nachweis ein.', ['Eine Bestätigung bekommst du per E-Mail, wenn du eine Adresse angegeben hast.']);
   });
   const ef = $('[data-view="energie"]');
   ef.addEventListener('submit', async (ev) => {
@@ -161,7 +161,7 @@
     const themen = $$('input[name=themen]:checked', ef).map((i) => i.value);
     const e = {};
     if (!themen.length) e.themen = 'Bitte mindestens ein Thema wählen.';
-    if (!val(ef, 'name')) e.name = 'Wie dürfen wir Sie ansprechen?';
+    if (!val(ef, 'name')) e.name = 'Wie dürfen wir dich ansprechen?';
     if (!val(ef, 'phone')) e.phone = 'Damit wir einen Termin vereinbaren können.';
     if (!err(ef, e)) return;
     await submit(ef, { type: 'energie', name: val(ef, 'name'), phone: val(ef, 'phone'), address: val(ef, 'address'), note: val(ef, 'note'),

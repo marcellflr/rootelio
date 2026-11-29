@@ -32,20 +32,24 @@
   }
 
   function replyText(x, day) {
-    const anrede = x.name.startsWith('Familie') ? `Guten Tag ${x.name}` : `Guten Tag ${x.name}`;
+    const pl = /^Familie\b/.test(x.name);
+    const first = x.name.replace(/\s*\(.*\)$/, '').split(/\s+/)[0];
+    const hi = pl ? 'Hallo zusammen' : `Hallo ${first}`;
+    const dein = pl ? 'eure' : 'deine', Dein = pl ? 'Euer' : 'Dein', dich = pl ? 'euch' : 'dich';
+    const gruss = '\n\nViele Grüße\nChristof Janz';
     if (x.type === 'termin' && x.wunsch?.art === 'verschieben') {
-      const zeit = x.wunsch.zeit === 'vormittags' ? 'zwischen 8 und 12 Uhr' : x.wunsch.zeit === 'nachmittags' ? 'zwischen 12 und 16 Uhr' : 'zwischen 8 und 12 Uhr';
-      return `${anrede},\n\ndanke für Ihre Nachricht. Ihr neuer Termin: ${day ? dayDe(day, true) : '…'} ${zeit}.\n\nViele Grüße\nIhr Schornsteinfeger Christof Janz`;
+      const zeit = x.wunsch.zeit === 'nachmittags' ? 'zwischen 12 und 16 Uhr' : 'zwischen 8 und 12 Uhr';
+      return `${hi},\n\ndanke für ${dein} Nachricht. ${Dein} neuer Termin: ${day ? dayDe(day, true) : '…'} ${zeit}.${gruss}`;
     }
-    if (x.type === 'termin') return `${anrede},\n\ndanke für den Hinweis zum Zugang – wir kommen wie angekündigt.\n\nViele Grüße\nIhr Schornsteinfeger Christof Janz`;
-    if (x.type === 'feuerstaette') return `${anrede},\n\ndanke für Ihre Meldung. Für die Abnahme Ihres ${x.details?.art || 'Ofens'} schlage ich vor: …\n\nViele Grüße\nIhr Schornsteinfeger Christof Janz`;
-    if (x.type === 'energie') return `${anrede},\n\ndanke für Ihre Anfrage zur Energieberatung. Ich rufe Sie in den nächsten Tagen für ein kurzes Vorgespräch an.\n\nViele Grüße\nChristof Janz`;
-    return `${anrede},\n\nIhr Nachweis ist bei uns eingegangen und eingetragen.\n\nViele Grüße\nIhr Schornsteinfeger Christof Janz`;
+    if (x.type === 'termin') return `${hi},\n\ndanke für den Hinweis zum Zugang – wir kommen wie angekündigt.${gruss}`;
+    if (x.type === 'feuerstaette') return `${hi},\n\ndanke für ${dein} Meldung (${x.details?.art || 'Feuerstätte'}). Für die Abnahme schlage ich folgenden Termin vor: …${gruss}`;
+    if (x.type === 'energie') return `${hi},\n\ndanke für ${dein} Anfrage zur Energieberatung. Ich rufe ${dich} in den nächsten Tagen für ein kurzes Vorgespräch an.${gruss}`;
+    return `${hi},\n\n${Dein} Nachweis ist bei uns eingegangen und eingetragen.${gruss}`;
   }
 
   function renderDetail() {
     const x = items.find((i) => i.id === sel);
-    if (!x) { detail.innerHTML = '<p class="office__empty">Wählen Sie links ein Anliegen.</p>' + liveBox(); drawQr(); return; }
+    if (!x) { detail.innerHTML = '<p class="office__empty">Wähl links ein Anliegen.</p>' + liveBox(); drawQr(); return; }
     let what = '';
     if (x.type === 'termin') {
       const t = x.termin || {};
@@ -80,7 +84,7 @@
             ${x.status !== 'erledigt' ? '<button class="btn btn--ghost" type="button" data-status="erledigt">Erledigt</button>' : ''}
           </div>
           ${x.status === 'erledigt' && x.reply ? '<p class="sent">✓ Antwort gesendet (Demo)</p>' : ''}
-          <p class="hint">Im echten System: SMS oder E-Mail an den Kunden, der Termin wandert in Ihren Kalender bzw. Ihre Kehrbuch-Software.</p>
+          <p class="hint">Im echten System: SMS oder E-Mail an den Kunden, der Termin wandert in deinen Kalender bzw. deine Kehrbuch-Software.</p>
         </div>
       </div>` + liveBox();
     drawQr();
