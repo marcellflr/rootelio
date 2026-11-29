@@ -382,3 +382,9 @@ details.more[open] > summary { margin-bottom: 10px; }
 .pub__foot { font-size: 12px; text-align: center; }
 .pub__decline { padding: 0 4px; }
 @media (max-width: 560px) { .pub__brand span { display: none; } }
+.pub__m { display: none; }
+@media (max-width: 560px) {
+  .pub__items th:nth-child(2), .pub__items th:nth-child(3), .pub__items td:nth-child(2), .pub__items td:nth-child(3) { display: none; }
+  .pub__m { display: block; font-size: 13px; color: var(--text-2); }
+}
+.stack-sm .linkbtn { text-align: left; }

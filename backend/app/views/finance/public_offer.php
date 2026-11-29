@@ -9,11 +9,11 @@ $c = $o['customer_id'] ? Db::one('SELECT name FROM customers WHERE id = ?', [$o[
     <?php if ($o['recipient']): ?><p class="muted">für <?= e(implode(', ', array_slice($o['recipient'], 0, 2))) ?></p><?php endif ?>
     <?php if (trim((string)$o['intro']) !== ''): ?><p class="gap-t"><?= text_html($o['intro']) ?></p><?php endif ?>
   </div>
-  <div class="table-wrap"><table class="table"><thead><tr><th>Leistung</th><th class="num">Menge</th><th class="num">Einzelpreis</th><th class="num">Gesamt</th></tr></thead><tbody>
-    <?php foreach ($o['items'] as $it): ?><tr><td><b><?= e($it['title']) ?></b><?= trim((string)$it['text']) !== '' ? '<br><span class="muted">' . text_html($it['text']) . '</span>' : '' ?></td>
+  <div class="table-wrap"><table class="table pub__items"><thead><tr><th>Leistung</th><th class="num">Menge</th><th class="num">Einzelpreis</th><th class="num">Gesamt</th></tr></thead><tbody>
+    <?php foreach ($o['items'] as $it): ?><tr><td><b><?= e($it['title']) ?></b><span class="pub__m"><?= e(Docs::qty((float)$it['qty']) . ' ' . $it['unit'] . ' × ' . Docs::money((float)$it['price'])) ?></span><?= trim((string)$it['text']) !== '' ? '<br><span class="muted">' . text_html($it['text']) . '</span>' : '' ?></td>
       <td class="num"><?= e(Docs::qty((float)$it['qty']) . ' ' . $it['unit']) ?></td><td class="num"><?= e(Docs::money((float)$it['price'])) ?></td><td class="num"><?= e(Docs::money(Docs::lineCents($it) / 100)) ?></td></tr><?php endforeach ?>
   </tbody></table></div>
-  <div class="card__body"><?php partial('finance/_totals', ['doc' => $o]) ?>
+  <div class="card__body"><?php partial('finance/_totals', ['doc' => $o, 'public' => true]) ?>
     <?php if (trim((string)$o['terms']) !== ''): ?><p class="gap-t muted"><?= text_html($o['terms']) ?></p><?php endif ?>
     <p class="gap-t"><a href="?pdf=1">Als PDF herunterladen</a></p>
   </div>
