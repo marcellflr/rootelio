@@ -56,8 +56,8 @@
           <?php foreach ($snippets as $s): ?><option value="<?= (int)$s['id'] ?>" data-body="<?= e(Tickets::fillSnippet($s['body'], $t, $u)) ?>"><?= e($s['title']) ?></option><?php endforeach ?></select></div>
         <?php endif ?>
         <div><label for="body">Nachricht</label><textarea id="body" name="body" rows="9" data-reply-body required><?= e($draft) ?></textarea></div>
-        <?php if ($files): ?><details class="more"><summary>Dateien anhängen (<?= count($files) ?>)</summary>
-          <?php foreach ($files as $f): ?><label class="check"><input type="checkbox" name="attach[]" value="<?= (int)$f['id'] ?>"> <?= e($f['name']) ?> <span class="muted"><?= e(Files::human((int)$f['size'])) ?></span></label><?php endforeach ?></details><?php endif ?>
+        <?php if ($attachables): ?><details class="more"><summary>Dateien anhängen (<?= count($attachables) ?>)</summary>
+          <?php foreach ($attachables as $f): ?><label class="check"><input type="checkbox" name="attach[]" value="<?= (int)$f['id'] ?>"> <?= e($f['name']) ?> <span class="muted"><?= e(Files::human((int)$f['size'])) ?><?= !empty($f['project']) ? ' · aus dem Projekt' : '' ?></span></label><?php endforeach ?></details><?php endif ?>
         <div class="inline">
           <button class="btn" type="submit">Senden</button>
           <label class="check">Wiedervorlage in <select name="snooze" aria-label="Wiedervorlage"><option value="">–</option><option value="3">3 Tagen</option><option value="7">7 Tagen</option><option value="14">14 Tagen</option></select></label>

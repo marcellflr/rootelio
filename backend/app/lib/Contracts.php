@@ -293,7 +293,7 @@ final class Contracts
         $doc['warnings'] = [];
         $doc['finalized_at'] = date('d.m.Y');
         $pdf = self::pdf($doc);
-        $name = $contract['ref'] . ' – ' . preg_replace('/[^\p{L}\p{N} .,&+-]/u', '', $doc['title']) . '.pdf';
+        $name = $contract['ref'] . ' - ' . preg_replace('/[^\p{L}\p{N} .,&+-]/u', '', $doc['title']) . '.pdf';
         Files::store('project', (int)$contract['project_id'], $name, 'application/pdf', $pdf, (int)$u['id']);
         Db::update('contracts', ['status' => 'final', 'snapshot' => json_encode($doc, JSON_UNESCAPED_UNICODE), 'finalized_at' => now(), 'updated_at' => now()], (int)$contract['id']);
         Activity::log('contract', 'project', (int)$contract['project_id'], $contract['ref'] . ' festgeschrieben');

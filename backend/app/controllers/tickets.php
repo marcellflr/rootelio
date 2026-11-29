@@ -101,6 +101,11 @@ function tickets_show(string $id): void
     if ((int)$t['unread'] === 1) Db::update('tickets', ['unread' => 0], (int)$t['id']);
     $timeline = Tickets::timeline((int)$t['id']);
     $files = Db::all("SELECT id, name, size, created_at FROM files WHERE owner_type = 'ticket' AND owner_id = ? ORDER BY id DESC", [$t['id']]);
+    // Zum Anhängen: Dateien des Tickets und – falls verknüpft – des Projekts (z. B. festgeschriebene Verträge)
+    $attachables = $files;
+    if ($t['project_id']) {
+        foreach (Db::all("SELECT id, name, size, created_at FROM files WHERE owner_type = 'project' AND owner_id = ? ORDER BY id DESC", [$t['project_id']]) as $pf) $attachables[] = $pf + ['project' => 1];
+    }
     $users = Db::all('SELECT id, name, role FROM users WHERE active = 1 ORDER BY name');
     $customer = $t['customer_id'] ? Db::one('SELECT * FROM customers WHERE id = ?', [$t['customer_id']]) : null;
     $project = $t['project_id'] ? Db::one('SELECT id, ref, title FROM projects WHERE id = ?', [$t['project_id']]) : null;
@@ -108,7 +113,7 @@ function tickets_show(string $id): void
     $others = array_values(array_filter($others, fn($o) => Perm::canSeeTicket($u, $o)));
     $snippets = Db::all('SELECT * FROM snippets ORDER BY sort, id');
     $sendable = Perm::sendableAccounts($u);
-    render('tickets/show', compact('u', 't', 'timeline', 'files', 'users', 'customer', 'project', 'others', 'snippets', 'sendable') + [
+    render('tickets/show', compact('u', 't', 'timeline', 'files', 'attachables', 'users', 'customer', 'project', 'others', 'snippets', 'sendable') + [
         'title' => $t['ref'] . ' · ' . $t['subject'],
         'replySubject' => (str_starts_with(mb_strtolower($t['subject']), 're:') ? $t['subject'] : 'Re: ' . $t['subject']),
     ]);
