@@ -32,10 +32,8 @@
   }
 
   function replyText(x, day) {
-    const pl = /^Familie\b/.test(x.name);
-    const first = x.name.replace(/\s*\(.*\)$/, '').split(/\s+/)[0];
-    const hi = pl ? 'Hallo zusammen' : `Hallo ${first}`;
-    const dein = pl ? 'eure' : 'deine', Dein = pl ? 'Euer' : 'Dein', dich = pl ? 'euch' : 'dich';
+    const hi = `Guten Tag ${x.name.replace(/\s*\(.*\)$/, '')}`;
+    const dein = 'Ihre', Dein = 'Ihr', dich = 'Sie';
     const gruss = '\n\nViele Grüße\nRobert Wagner';
     if (x.type === 'termin' && x.wunsch?.art === 'verschieben') {
       const zeit = x.wunsch.zeit === 'nachmittags' ? 'zwischen 12 und 16 Uhr' : 'zwischen 8 und 12 Uhr';
@@ -84,7 +82,7 @@
             ${x.status !== 'erledigt' ? '<button class="btn btn--ghost" type="button" data-status="erledigt">Erledigt</button>' : ''}
           </div>
           ${x.status === 'erledigt' && x.reply ? '<p class="sent">✓ Antwort gesendet (Demo)</p>' : ''}
-          <p class="hint">Im echten System: SMS oder E-Mail an den Kunden, der Termin wandert in deinen Kalender bzw. deine Kehrbuch-Software.</p>
+          <p class="hint">Im echten System: SMS oder E-Mail an den Kunden, der Termin wandert in Ihren Kalender bzw. Ihre Kehrbuch-Software.</p>
         </div>
       </div>` + liveBox();
     drawQr();
