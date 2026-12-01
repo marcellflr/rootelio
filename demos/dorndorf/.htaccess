@@ -1,0 +1,11 @@
+# Demo – nicht in Suchmaschinen
+<IfModule mod_headers.c>
+  Header set X-Robots-Tag "noindex, nofollow"
+</IfModule>
+Options -Indexes
+# Eigene Regeln statt der Regeln der Website (die entfernt den Schrägstrich am Ende von Ordnern)
+DirectorySlash On
+<IfModule mod_rewrite.c>
+  RewriteEngine Off
+</IfModule>
+DirectoryIndex index.html
