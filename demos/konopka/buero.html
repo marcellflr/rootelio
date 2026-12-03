@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Anfragen · Büro (Demo)</title>
+<link rel="stylesheet" href="demo.css">
+</head>
+<body class="theme-buero">
+<nav class="demo-nav" aria-label="Demo-Ablauf"><a class="demo-nav__brand" href="konzept.html">Demo von <b>ROOTELIO</b></a><ol><li><a href="konzept.html" class=""><span class="demo-nav__n">1</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span class="demo-nav__l">Konzept</span></a></li><li><a href="website.html" class=""><span class="demo-nav__n">2</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 9h18M6.5 6.8h.01M9 6.8h.01"/></svg><span class="demo-nav__l">Neue Website</span></a></li><li><a href="./" class="is-kunde"><span class="demo-nav__n">3</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg><span class="demo-nav__l">Kunde</span></a></li><li><a href="buero.html" class="is-buero" aria-current="page"><span class="demo-nav__n">4</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span class="demo-nav__l">Büro</span></a></li></ol></nav>
+<div class="mode mode--buero" role="note"><span class="mode__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span><p><b>Ihre Büro-Ansicht</b><span>Nur für Sie – im echten System mit Passwort geschützt. Läuft auch auf dem Handy, z. B. auf der Baustelle.</span></p><a class="mode__switch" href="./">Zur Kundenansicht wechseln <span aria-hidden="true">→</span></a></div>
+<div class="office">
+  <aside class="office__list">
+    <div class="office__head">
+      <h1>Anfragen</h1>
+      <p><span class="dot" aria-hidden="true"></span><span data-live>Live – neue Anfragen erscheinen automatisch</span></p>
+      <div class="kpis">
+        <div class="kpi"><b data-k-neu>0</b><span>neu</span></div>
+        <div class="kpi"><b data-k-bes>0</b><span>Aufmaß offen</span></div>
+        <div class="kpi"><b data-k-foto>0</b><span>m² angefragt</span></div>
+      </div>
+    </div>
+    <div class="filters" role="group" aria-label="Filter">
+      <button type="button" data-f="alle" aria-pressed="true">Alle</button>
+      <button type="button" data-f="neu" aria-pressed="false">Neu</button>
+      <button type="button" data-f="fassade" aria-pressed="false">Fassade</button>
+      <button type="button" data-f="dach" aria-pressed="false">Dach</button>
+      <button type="button" data-f="verleih" aria-pressed="false">Verleih</button>
+    </div>
+    <ul class="items" data-items aria-label="Anfragen"></ul>
+  </aside>
+  <main class="office__detail" data-detail><p class="office__empty">Wählen Sie links eine Anfrage.</p></main>
+</div>
+<div class="toast" role="status" aria-live="polite" data-toast hidden><span class="toast__dot" aria-hidden="true"></span><div><b data-toast-title></b><span data-toast-text></span></div></div>
+<script src="qrcode.js"></script>
+<script src="store.js"></script>
+<script src="buero.js"></script>
+</body>
+</html>
