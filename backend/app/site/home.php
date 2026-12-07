@@ -1,12 +1,32 @@
 <?php $qs = $p['questions'] ?: ['']; $pi = $c['pure-ice-24']; ?>
-<section class="hero">
-  <div class="wrap">
-    <p class="eyebrow">ROOTELIO · Digitalstudio</p>
-    <h1 class="sr-only"><?= $r->e($qs[0]) ?> <?= $r->e($p['intro']) ?></h1>
-    <p class="hero__q" aria-hidden="true" data-rotate><?php foreach ($qs as $i => $q): ?><span class="<?= $i === 0 ? 'is-on' : '' ?>"><?= $r->question($q) ?></span><?php endforeach ?></p>
-    <p class="lead hero__intro"><?= $r->e($p['intro']) ?> <span class="claim"><?= $r->e($g['claim']) ?></span></p>
-    <div class="actions"><a class="btn" href="<?= $r->e($r->link('/kontakt')) ?>"><?= $r->e($g['cta_label']) ?></a><a class="more" href="<?= $r->e($r->link('/arbeitsweise')) ?>">Wie ich arbeite</a></div>
-    <p class="note"><?= $r->e($g['cta_note']) ?></p>
+<section class="hero hero--split">
+  <div class="wrap hero__grid">
+    <div class="hero__text">
+      <p class="eyebrow">ROOTELIO · Digitalstudio aus Dillenburg</p>
+      <h1 class="sr-only"><?= $r->e($qs[0]) ?> <?= $r->e($p['intro']) ?></h1>
+      <p class="hero__q" aria-hidden="true" data-rotate><?php foreach ($qs as $i => $q): ?><span class="<?= $i === 0 ? 'is-on' : '' ?>"><?= $r->question($q) ?></span><?php endforeach ?></p>
+      <p class="lead hero__intro"><?= $r->e($p['intro']) ?> <span class="claim"><?= $r->e($g['claim']) ?></span></p>
+      <div class="actions"><a class="btn" href="<?= $r->e($r->link('/kontakt')) ?>"><?= $r->e($g['cta_label']) ?></a><a class="more" href="#demos">Beispiele ansehen</a></div>
+      <p class="note"><?= $r->e($g['cta_note']) ?></p>
+    </div>
+    <figure class="flow" data-flow>
+      <div class="flow__phone" aria-hidden="true">
+        <div class="flow__notch"></div>
+        <p class="flow__label">Anfrage</p>
+        <p class="flow__title" data-flow-title>Dachschaden melden</p>
+        <ul class="flow__chips" data-flow-chips><li>Ziegel abgedeckt</li><li>heute noch</li><li>2 Fotos</li></ul>
+        <span class="flow__send" data-flow-send>Absenden</span>
+      </div>
+      <div class="flow__desk" aria-hidden="true">
+        <div class="flow__bar"><i></i><i></i><i></i><span>Ihre Anfragen</span><b class="flow__live">Live</b></div>
+        <ul class="flow__list" data-flow-list>
+          <li><span class="flow__tag">Termin</span><b>Kehrtermin</b><small>Herborn · vor 2 Std.</small></li>
+          <li><span class="flow__tag">Angebot raus</span><b>Fassadengerüst · 342 m²</b><small>Haiger · gestern</small></li>
+          <li><span class="flow__tag">Erledigt</span><b>Dachrinne · Zink</b><small>Dillenburg · Mo</small></li>
+        </ul>
+      </div>
+      <figcaption class="note flow__cap">So kommt eine Anfrage bei dir an: sortiert, mit Fotos, ohne Abtippen.</figcaption>
+    </figure>
   </div>
 </section>
 
@@ -20,12 +40,32 @@
 <section class="section">
   <div class="wrap wrap--narrow">
     <h2 class="h2 reveal"><?= $r->e($p['pains_title']) ?></h2>
-    <ul class="rows"><?php foreach ($p['pains'] as $x): ?><li class="reveal"><?= $r->e($x) ?></li><?php endforeach ?></ul>
+    <ul class="rows" data-pains><?php foreach ($p['pains'] as $x): ?><li class="reveal"><?= $r->e($x) ?></li><?php endforeach ?></ul>
+    <p class="pains__count note" data-pains-count aria-live="polite" hidden></p>
     <p class="lead" style="margin-top:32px"><?= $r->e($p['pains_close']) ?></p>
   </div>
 </section>
 
-<section class="section section--alt">
+<?php if (!empty($p['demos'])): ?>
+<section class="section section--alt" id="demos">
+  <div class="wrap">
+    <div class="center"><p class="eyebrow reveal">Demos statt Folien</p><h2 class="h2 reveal"><?= $r->e($p['demos_title']) ?></h2><p class="lead reveal" style="margin-top:20px"><?= $r->e($p['demos_intro']) ?></p></div>
+    <div class="tiles tiles--3 demos">
+      <?php foreach ($p['demos'] as $i => $d): ?>
+        <article class="tile demo reveal" style="--d:<?= (int)$i ?>">
+          <p class="demo__trade"><span class="demo__dot" aria-hidden="true"></span><?= $r->e($d['trade']) ?></p>
+          <h3 class="h3"><?= $r->e($d['title']) ?></h3>
+          <p><?= $r->e($d['text']) ?></p>
+          <?php if (!empty($d['points'])): ?><ul class="demo__points"><?php foreach ($d['points'] as $x): ?><li><?= $r->e($x) ?></li><?php endforeach ?></ul><?php endif ?>
+        </article>
+      <?php endforeach ?>
+    </div>
+    <p class="note center" style="margin-top:32px"><?= $r->e($p['demos_note']) ?></p>
+  </div>
+</section>
+<?php endif ?>
+
+<section class="section">
   <div class="wrap">
     <div class="center"><h2 class="h2 reveal"><?= $r->e($p['services_title']) ?></h2><p class="lead reveal" style="margin-top:20px"><?= $r->e($p['services_intro']) ?></p></div>
     <div class="tiles tiles--3">
@@ -38,7 +78,7 @@
   </div>
 </section>
 
-<section class="section">
+<section class="section section--alt">
   <div class="wrap">
     <h2 class="h2 reveal"><?= $r->e($p['process_title']) ?></h2>
     <ol class="steps"><?php foreach ($g['steps'] as $s): ?><li class="step reveal"><h3><?= $r->e($s['title']) ?></h3><p><?= $r->e($s['short']) ?></p></li><?php endforeach ?></ol>

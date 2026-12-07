@@ -21,6 +21,56 @@
     d.addEventListener('visibilitychange', () => { clearInterval(timer); if (!d.hidden) timer = setInterval(next, 5200); });
   }
 
+  // Startseite: Anfrage-Fluss (Handy → Büro)
+  const flow = d.querySelector('[data-flow]');
+  if (flow) {
+    const S = [
+      { title: 'Dachschaden melden', chips: ['Ziegel abgedeckt', 'heute noch', '2 Fotos'], tag: 'Notfall', urgent: true, row: 'Dachschaden · Schiefer', where: 'Dillenburg' },
+      { title: 'Kehrtermin anfragen', chips: ['Kaminofen', 'nächste Woche', 'vormittags'], tag: 'Neu', row: 'Kehrtermin · Kaminofen', where: 'Eschenburg' },
+      { title: 'Gerüst anfragen', chips: ['18 m × 9 m', '4 Wochen', '1 Foto'], tag: 'Neu', row: 'Fassadengerüst · 162 m²', where: 'Herborn' },
+    ];
+    const $t = flow.querySelector('[data-flow-title]'), $c = flow.querySelector('[data-flow-chips]'), $s = flow.querySelector('[data-flow-send]'), $l = flow.querySelector('[data-flow-list]');
+    const li = (h) => { const e = d.createElement('li'); e.innerHTML = h; return e; };
+    const esc = (x) => x.replace(/[&<>]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[m]);
+    const row = (x) => { const e = li(`<span class="flow__tag">${esc(x.tag)}</span><b>${esc(x.row)}</b><small>${esc(x.where)} · gerade eben</small>`); e.className = 'is-new' + (x.urgent ? ' is-urgent' : ''); return e; };
+    if (reduce) { $l.prepend(row(S[0])); $l.lastElementChild.remove(); }
+    else {
+      let n = 0, timers = [];
+      const later = (ms, f) => timers.push(setTimeout(f, ms));
+      const play = () => {
+        const x = S[n % S.length]; n++;
+        $t.textContent = x.title; $c.innerHTML = '';
+        x.chips.forEach((c, i) => later(500 + i * 550, () => $c.append(li(esc(c)))));
+        later(2400, () => { $s.classList.remove('is-press'); void $s.offsetWidth; $s.classList.add('is-press'); });
+        later(2900, () => {
+          $l.querySelectorAll('.is-new').forEach((e) => { e.classList.remove('is-new', 'is-urgent'); e.querySelector('.flow__tag').textContent = 'Termin'; e.querySelector('small').textContent = e.querySelector('small').textContent.replace('gerade eben', 'vor 5 Min.'); });
+          $l.prepend(row(x)); while ($l.children.length > 4) $l.lastElementChild.remove();
+        });
+        later(6200, play);
+      };
+      let on = false;
+      const start = () => { if (!on) { on = true; play(); } };
+      const stop = () => { on = false; timers.forEach(clearTimeout); timers = []; };
+      if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => (e.isIntersecting && !d.hidden ? start() : stop())).observe(flow);
+      else start();
+      d.addEventListener('visibilitychange', () => (d.hidden ? stop() : start()));
+    }
+  }
+
+  // Startseite: „Kommt dir das bekannt vor?“ antippen
+  const pains = d.querySelector('[data-pains]'), count = d.querySelector('[data-pains-count]');
+  if (pains && count) {
+    const items = [...pains.children];
+    items.forEach((x) => { const b = d.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', 'false'); b.append(...x.childNodes); x.append(b); });
+    const upd = () => {
+      const k = pains.querySelectorAll('[aria-pressed=true]').length;
+      count.hidden = false;
+      count.innerHTML = k === 0 ? 'Tipp an, was auf dich zutrifft.' : `<b>${k} von ${items.length}</b> – ${k >= 3 ? 'da steckt ordentlich Zeit drin. Lass uns drüber reden.' : 'schon das lohnt einen Blick.'}`;
+    };
+    pains.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); upd(); });
+    upd();
+  }
+
   // Einblenden beim Scrollen
   const els = d.querySelectorAll('.reveal');
   if ('IntersectionObserver' in window && !reduce) {
