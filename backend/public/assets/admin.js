@@ -150,3 +150,36 @@
 
   document.querySelectorAll('[data-select-all]').forEach((el) => el.addEventListener('focus', () => el.select()));
 })();
+
+// Akquise-Board: Karten per Ziehen in eine andere Spalte verschieben (nutzt das Auswahlfeld der Karte)
+(() => {
+  const board = document.querySelector('[data-board]');
+  if (!board) return;
+  let dragged = null;
+  board.addEventListener('dragstart', (e) => {
+    dragged = e.target.closest('[data-lead]');
+    if (!dragged) return;
+    dragged.classList.add('is-dragging');
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', dragged.dataset.lead);
+  });
+  board.addEventListener('dragend', () => { dragged?.classList.remove('is-dragging'); board.querySelectorAll('.is-over').forEach((c) => c.classList.remove('is-over')); });
+  board.addEventListener('dragover', (e) => {
+    const col = e.target.closest('[data-stage]');
+    if (!col || !dragged) return;
+    e.preventDefault();
+    board.querySelectorAll('.is-over').forEach((c) => c !== col && c.classList.remove('is-over'));
+    col.classList.add('is-over');
+  });
+  board.addEventListener('drop', (e) => {
+    const col = e.target.closest('[data-stage]');
+    if (!col || !dragged) return;
+    e.preventDefault();
+    const sel = dragged.querySelector('[data-stage-select]');
+    if (sel && sel.value !== col.dataset.stage) {
+      col.querySelector('.board__cards')?.prepend(dragged);
+      sel.value = col.dataset.stage;
+      sel.form.requestSubmit();
+    }
+  });
+})();

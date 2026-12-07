@@ -484,6 +484,88 @@ $html = (new SiteRenderer(SiteContent::all()))->render('pure-ice-24');
 check('Seite: Titelbild ohne Doppelrahmen, Galerie mit Bildunterschriften', str_contains($html, 'shot shot--bare') && substr_count($html, 'gallery__item') === 5 && str_contains($html, 'Preisschätzung'));
 check('Bilder mit festen Maßen (kein Springen beim Laden)', (bool)preg_match('#pure-ice-24\.webp" alt="[^"]+" width="2000" height="1400"#', $html));
 
+echo "Akquise\n";
+$me = $owner + ['name' => 'Marcel Löffler'];
+[$none, $errs] = Leads::save(null, ['company' => '', 'email' => 'kaputt'], (int)$owner['id']);
+check('Pflichtfeld Betrieb + E-Mail geprüft', $none === null && isset($errs['company'], $errs['email']));
+[$ld] = Leads::save(null, ['company' => 'Dach Muster', 'salutation' => 'Herr', 'contact_name' => 'Jonas van Muster', 'trade' => 'Dachdecker',
+    'city' => 'Haiger', 'website' => 'WWW.Dach-Muster.de/', 'email' => 'Info@Dach-Muster.de', 'reason' => 'Ihr Notdienst ist online kaum sichtbar.'], (int)$owner['id']);
+check('Lead angelegt mit Nummer, Website und E-Mail normalisiert', str_starts_with($ld['ref'], 'LD-') && $ld['website'] === 'https://www.dach-muster.de' && $ld['email'] === 'info@dach-muster.de' && $ld['stage'] === 'idea');
+check('URL-Prüfung lehnt Unsinn ab', LeadCheck::normalizeUrl('javascript:alert(1)') === '' && LeadCheck::normalizeUrl('ftp://x.de') === '' && LeadCheck::normalizeUrl('beispiel.de') === 'https://beispiel.de/');
+check('Keine internen Adressen (Schutz vor SSRF)', !LeadCheck::publicHost('127.0.0.1') && !LeadCheck::publicHost('192.168.0.10') && !LeadCheck::publicHost('169.254.169.254') && LeadCheck::publicHost('8.8.8.8'));
+
+$sampleHtml = '<!doctype html><html><head><title>Startseite - Dach Muster</title><meta name="generator" content="WordPress 6.4">'
+    . '<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto"></head><body><img src="a.jpg"><img src="b.jpg"><img src="c.jpg" alt="">'
+    . '<p>Rufen Sie an: 02771 1234</p><a href="/kontakt">Kontakt</a><a href="/impressum">Impressum</a><footer>© 2019 Dach Muster</footer></body></html>';
+$fs = LeadCheck::analyze($sampleHtml, 'https://www.dach-muster.de/', ['https' => 'invalid', 'seconds' => 6.2, 'weight_kb' => 4700, 'imprint' => 'Angaben gemäß § 5 TMG'], 'Haiger');
+$keys = array_column($fs, 'key');
+foreach (['ssl_invalid', 'slow', 'heavy', 'no_viewport', 'system', 'old_year', 'title_generic', 'no_desc', 'no_h1', 'img_alt', 'form_maybe', 'no_tel', 'no_privacy', 'tmg', 'third_party'] as $k) {
+    if (!in_array($k, $keys, true)) check("Befund fehlt: $k", false);
+}
+check('Website-Check findet die typischen Probleme', count(array_intersect(['ssl_invalid', 'slow', 'heavy', 'no_viewport', 'title_generic', 'no_h1', 'img_alt', 'form_maybe', 'no_tel', 'tmg', 'third_party'], $keys)) === 11);
+check('WordPress erkannt, kein Impressum-Fehlalarm', in_array('Gebaut mit WordPress.', array_column($fs, 'text'), true) && !in_array('no_imprint', $keys, true));
+$good = LeadCheck::analyze('<html lang="de"><head><title>Dachdecker in Haiger | Dach Muster</title><meta name="viewport" content="width=device-width"><meta name="description" content="x"></head><body><h1>Dach</h1>'
+    . '<form><input type="email"><textarea></textarea></form><a href="tel:+49">Anrufen</a><a href="mailto:a@b.de">Mail</a><a href="/impressum">Impressum</a><a href="/datenschutz">Datenschutz</a></body></html>',
+    'https://x.de/', ['https' => 'ok', 'seconds' => 0.8, 'weight_kb' => 600], 'Haiger');
+check('Gute Seite: keine Probleme, nur Lob', !array_filter($good, fn($f) => in_array($f['level'], ['bad', 'warn'], true)) && in_array('form_ok', array_column($good, 'key'), true));
+$sug = LeadCheck::suggested($fs);
+check('Vorschlag für die Mail: max. 4, Probleme zuerst, ohne Rechtliches', count($sug) === 4 && !array_intersect($sug, ['tmg', 'third_party', 'no_privacy']) && in_array($sug[0], ['ssl_invalid', 'slow', 'heavy', 'no_viewport', 'title_generic'], true));
+
+Db::update('leads', ['check_json' => json_encode(['ok' => true, 'url' => 'https://www.dach-muster.de/', 'error' => '', 'stats' => [], 'findings' => $fs]), 'findings_selected' => 'no_tel,slow'], (int)$ld['id']);
+$ld = Leads::find((int)$ld['id']);
+$tp = Leads::templates();
+$mailText = Leads::fill($tp['first']['body'], $ld, 'Marcel Löffler');
+check('Anrede mit Nachname', str_starts_with($mailText, 'Guten Tag Herr Muster,'));
+check('Befunde und Bezug eingesetzt', str_contains($mailText, '– Die Seite braucht lange zum Laden') && str_contains($mailText, '– Die Telefonnummer ist am Handy') && str_contains($mailText, 'Notdienst ist online kaum sichtbar'));
+check('Ohne Demo-Link fällt der Demo-Absatz weg', !str_contains($mailText, 'klickbare Demo') && !str_contains($mailText, '{demo_link}') && str_contains($mailText, 'kurzes Gespräch'));
+check('Ohne Anrede-Daten: „Guten Tag,“', str_starts_with(Leads::fill('{anrede}', ['contact_name' => '', 'salutation' => ''] + $ld, 'x'), 'Guten Tag,'));
+
+Leads::saveDemo($ld, 'dach.rootelio.de/konzept.html', 'online', (int)$owner['id']);
+$ld = Leads::find((int)$ld['id']);
+check('Demo online setzt Datum, Link und Spalte', $ld['demo_url'] === 'https://dach.rootelio.de/konzept.html' && $ld['demo_online_at'] !== null && $ld['stage'] === 'demo_online');
+check('Mit Demo-Link steht der Absatz drin', str_contains(Leads::fill($tp['first']['body'], $ld, 'M'), "klickbare Demo gebaut:\nhttps://dach.rootelio.de/konzept.html"));
+
+$caught = '';
+try { Leads::send($ld, 'marcel', 'first', 'Hallo {betrieb}', 'Text', $me); } catch (RuntimeException $ex) { $caught = $ex->getMessage(); }
+check('Unersetzte Platzhalter blockieren das Senden', str_contains($caught, '{betrieb}'));
+@unlink(getenv('WERKBANK_MAIL_CAPTURE'));
+Leads::send($ld, 'marcel', 'first', 'Ein Vorschlag für Dach Muster', $mailText, $me);
+$sent = quoted_printable_decode((string)@file_get_contents(getenv('WERKBANK_MAIL_CAPTURE')));
+$ld = Leads::find((int)$ld['id']);
+check('Mail gesendet, mit Abmelde-Zeile', str_contains($sent, 'info@dach-muster.de') && str_contains($sent, 'keine weiteren Nachrichten'));
+check('Nach dem Senden: Angeschrieben + Datum + Verlauf', $ld['stage'] === 'contacted' && $ld['contacted_at'] !== null && (int)Db::value("SELECT COUNT(*) FROM lead_events WHERE lead_id = ? AND type = 'mail'", [$ld['id']]) === 1);
+
+check('Noch nichts fällig direkt nach dem Senden', !array_filter(Leads::due(), fn($d) => (int)$d['lead']['id'] === (int)$ld['id']));
+Db::update('leads', ['contacted_at' => date('Y-m-d H:i:s', time() - 8 * 86400), 'demo_online_at' => date('Y-m-d H:i:s', time() - 31 * 86400)], (int)$ld['id']);
+$kinds = array_column(array_filter(Leads::due(), fn($d) => (int)$d['lead']['id'] === (int)$ld['id']), 'kind');
+check('Nach 7 Tagen: Nachfassen fällig, nach 30 Tagen: Demo löschen', in_array('followup', $kinds, true) && in_array('demo', $kinds, true));
+$ans = Tickets::create(['account' => 'info', 'source' => 'mail', 'subject' => 'Re: Ein Vorschlag', 'email' => 'info@dach-muster.de', 'name' => 'Jonas']);
+$kinds = array_column(array_filter(Leads::due(), fn($d) => (int)$d['lead']['id'] === (int)$ld['id']), 'kind');
+check('Antwort eingegangen: kein Nachfassen mehr, Hinweis „Antwort da“', !in_array('followup', $kinds, true) && in_array('answer', $kinds, true));
+$tk = Leads::toTicket(Leads::find((int)$ld['id']), $me);
+$ld = Leads::find((int)$ld['id']);
+check('Wird Ticket: verknüpft die Antwort statt doppelt anzulegen', (int)$tk['id'] === (int)$ans['id'] && (int)$ld['ticket_id'] === (int)$ans['id'] && $ld['stage'] === 'talk');
+check('Ticket bekommt Notiz mit Demo und Befunden', (bool)Db::value("SELECT COUNT(*) FROM ticket_events WHERE ticket_id = ? AND type = 'note' AND body LIKE '%dach.rootelio.de%' AND body LIKE '%Befunde%'", [$ans['id']]));
+check('Mit Gespräch keine Lösch-Erinnerung mehr', !array_filter(Leads::due(), fn($d) => (int)$d['lead']['id'] === (int)$ld['id']));
+
+[$l2] = Leads::save(null, ['company' => 'Gerüst Nein', 'email' => 'chef@geruest-nein.de', 'website' => 'geruest-nein.de'], (int)$owner['id']);
+Leads::drop($l2, true, 'hat schon jemanden', (int)$owner['id']);
+check('Kein Interesse → Sperrliste, nur Prüfwerte gespeichert', Leads::find((int)$l2['id'])['blocked'] == 1 && Leads::isBlocked('', 'https://www.geruest-nein.de')
+    && !Db::value("SELECT COUNT(*) FROM lead_blocklist WHERE hash LIKE '%geruest%'"));
+[$l3] = Leads::save(null, ['company' => 'Gerüst Nein (neu angelegt)', 'email' => 'buero@geruest-nein.de'], (int)$owner['id']);
+check('Neuer Lead derselben Firma wird als gesperrt erkannt (über die Domain)', (int)$l3['blocked'] === 1);
+$caught = '';
+try { Leads::send($l3, 'marcel', 'first', 'x', 'y', $me); } catch (RuntimeException $ex) { $caught = $ex->getMessage(); }
+check('Gesperrte Betriebe können nicht angeschrieben werden', str_contains($caught, 'Sperrliste'));
+check('Freemail-Domains sperren nicht alle', !Leads::isBlocked('jemand@gmail.com', '') && (Leads::block('a@gmail.com', '') === 1) && !Leads::isBlocked('b@gmail.com', ''));
+Leads::unblock('', 'geruest-nein.de');
+check('Entsperren hebt die Kennzeichnung wieder auf', (int)Leads::find((int)$l3['id'])['blocked'] === 0);
+
+Db::update('leads', ['last_activity_at' => date('Y-m-d H:i:s', strtotime('-13 months'))], (int)$l2['id']);
+$purged = Leads::purgeOld();
+check('Alte Leads ohne Gespräch werden gelöscht, mit Ticket bleiben sie', $purged === 1 && !Leads::find((int)$l2['id']) && Leads::find((int)$ld['id']) !== null);
+check('Sperrliste bleibt nach dem Löschen bestehen', Leads::isBlocked('chef@geruest-nein.de', ''));
+
 echo "\n$pass bestanden, $fail fehlgeschlagen\n";
 exec('rm -r ' . escapeshellarg($tmp));
 exit($fail ? 1 : 0);

@@ -20,6 +20,15 @@
     <?php endforeach ?></ul>
   </section>
   <?php endif ?>
+  <?php if ($leadDue): ?>
+  <section class="card">
+    <h2>Akquise: heute dran <small><a href="/akquise">Board</a></small></h2>
+    <ul class="list"><?php foreach ($leadDue as $d): ?>
+      <li><a href="/akquise/<?= (int)$d['lead']['id'] ?>"><span class="t"><?= e($d['lead']['company']) ?></span></a>
+        <div class="m"><?= e($d['why']) ?></div></li>
+    <?php endforeach ?></ul>
+  </section>
+  <?php endif ?>
   <section class="card">
     <h2>Mir zugewiesen <small><?= count($mine) ?></small></h2>
     <?php if (!$mine): ?><p class="empty">Nichts offen. Gönn dir einen Kaffee.</p><?php else: ?>

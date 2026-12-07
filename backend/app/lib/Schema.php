@@ -4,7 +4,7 @@ declare(strict_types=1);
 /** Legt alle Tabellen an (idempotent). Neue Spalten später über upgrade(). */
 final class Schema
 {
-    public const VERSION = 7;
+    public const VERSION = 8;
 
     public static function migrate(): void
     {
@@ -363,6 +363,48 @@ final class Schema
                 cancel_reason TEXT,
                 created_at DATETIME NOT NULL
             )",
+            "leads (
+                id $id,
+                ref VARCHAR(20) NOT NULL UNIQUE,
+                stage VARCHAR(20) NOT NULL DEFAULT 'idea',
+                company VARCHAR(150) NOT NULL DEFAULT '',
+                contact_name VARCHAR(150) NOT NULL DEFAULT '',
+                salutation VARCHAR(10) NOT NULL DEFAULT '',
+                trade VARCHAR(80) NOT NULL DEFAULT '',
+                city VARCHAR(80) NOT NULL DEFAULT '',
+                website VARCHAR(190) NOT NULL DEFAULT '',
+                email VARCHAR(190) NOT NULL DEFAULT '',
+                phone VARCHAR(60) NOT NULL DEFAULT '',
+                reason TEXT,
+                notes TEXT,
+                check_json MEDIUMTEXT,
+                checked_at DATETIME NULL,
+                findings_selected VARCHAR(500) NOT NULL DEFAULT '',
+                demo_url VARCHAR(255) NOT NULL DEFAULT '',
+                demo_online_at DATETIME NULL,
+                demo_deleted_at DATETIME NULL,
+                contacted_at DATETIME NULL,
+                followup_at DATETIME NULL,
+                ticket_id $fk NULL,
+                blocked TINYINT NOT NULL DEFAULT 0,
+                created_by $fk NULL,
+                created_at DATETIME NOT NULL,
+                updated_at DATETIME NOT NULL,
+                last_activity_at DATETIME NOT NULL
+            )",
+            "lead_events (
+                id $id,
+                lead_id $fk NOT NULL,
+                user_id $fk NULL,
+                type VARCHAR(20) NOT NULL DEFAULT 'note',
+                body MEDIUMTEXT,
+                created_at DATETIME NOT NULL
+            )",
+            "lead_blocklist (
+                id $id,
+                hash VARCHAR(64) NOT NULL UNIQUE,
+                created_at DATETIME NOT NULL
+            )",
             "activity (
                 id $id,
                 user_id $fk NULL,
@@ -410,6 +452,9 @@ final class Schema
             'idx_meet_project ON meetings (project_id)',
             'idx_slot_start ON booking_slots (starts_at, status)',
             'idx_book_ticket ON bookings (ticket_id)',
+            'idx_lead_stage ON leads (stage, last_activity_at)',
+            'idx_lead_email ON leads (email)',
+            'idx_le_lead ON lead_events (lead_id, created_at)',
         ];
         foreach ($indexes as $ix) {
             try { Db::pdo()->exec('CREATE INDEX ' . $ix); } catch (PDOException) { /* existiert schon */ }

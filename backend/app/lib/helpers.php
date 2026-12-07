@@ -257,16 +257,17 @@ function icon(string $name): string
         'building' => '<path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><path d="M16 9h2a2 2 0 0 1 2 2v10M8 7h4M8 11h4M8 15h4M3 21h18"/>',
         'calendar' => '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
         'chat'     => '<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V6a1 1 0 0 1 1-1z"/><path d="M8 10h8M8 13h5"/>',
+        'target'   => '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="0.8"/>',
         'sidebar'  => '<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M9 4.5v15"/>',
     ][$name] ?? '';
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . $p . '</svg>';
 }
 
-function nav_item(string $href, string $label, string $icon, ?int $count = null): string
+function nav_item(string $href, string $label, string $icon, ?int $count = null, string $countLabel = 'ungelesen'): string
 {
     $path = '/' . trim((string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/');
     $active = $href === '/' ? $path === '/' : ($path === $href || str_starts_with($path, $href . '/'));
     if ($href === '/website' && str_starts_with($path, '/website/medien')) $active = false;
     return '<li><a href="' . e($href) . '"' . ($active ? ' aria-current="page"' : '') . '>' . icon($icon) . '<span>' . e($label) . '</span>'
-        . ($count ? '<span class="count" aria-label="' . $count . ' ungelesen">' . $count . '</span>' : '') . '</a></li>';
+        . ($count ? '<span class="count" aria-label="' . $count . ' ' . e($countLabel) . '">' . $count . '</span>' : '') . '</a></li>';
 }

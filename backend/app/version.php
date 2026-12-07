@@ -1,9 +1,17 @@
 <?php
 // Aktuelle Version – wird beim Bauen eines Update-Pakets in update.json übernommen.
 return [
-    'version'  => '0.6.6',
+    'version'  => '0.7.0',
     'released' => '2026-12-07',
     'changes'  => [
+        'Neu: Akquise – Betriebe sammeln, die du selbst ansprichst, als Board: Idee → Geprüft → Demo in Arbeit → Demo online → Angeschrieben → Nachfassen → Gespräch (+ Ablage „Kein Interesse“), per Ziehen oder Auswahlfeld',
+        'Website-Check per Klick: Technik (SSL, Ladezeit, Seitengröße, Handy, System), Google (Titel, Beschreibung, H1, Alt-Texte), Anfrage-Weg (Formular, Telefon, E-Mail, Terminbuchung) und Pflichtangaben (Impressum, Datenschutz, TMG, Google-Dienste ohne Banner) – als Befunde in Kundensprache',
+        'Anschreiben aus der Werkbank: Erstmail und Nachfassen als Vorlage mit Platzhaltern ({anrede}, {betrieb}, {befunde}, {demo_link} …), vor dem Senden anpassbar, Versand über dein Postfach, Verlauf beim Lead',
+        'Demo pro Lead: Link und Stand (in Arbeit, online, gelöscht)',
+        'Erinnerungen („Heute dran“ auf Übersicht und Board): Nachfassen nach 7 Tagen ohne Antwort, Demo löschen nach 30 Tagen ohne Gespräch – Fristen einstellbar',
+        'Antwort erkannt: schreibt der Betrieb zurück, entfällt das Nachfassen; „Wird Ticket“ verknüpft die Antwort mit allen Notizen, Befunden und dem Demo-Link',
+        'Sperrliste: wer abwinkt, wird nie wieder angeschrieben (nur Prüfwerte von E-Mail und Domain gespeichert); Abmelde-Zeile unter jeder Mail; Feld „Bezug“ dokumentiert, warum ein Betrieb angeschrieben wird',
+        'Datenschutz: Leads ohne Gespräch werden nach 12 Monaten ohne Aktivität automatisch gelöscht',
         'Startseite: neuer Einstieg mit animierter Darstellung, wie eine Anfrage vom Handy sortiert im Büro ankommt (ruhiges Standbild bei „Bewegung reduzieren“)',
         'Startseite: „Kommt dir das bekannt vor?“ zum Antippen – mit kurzer Rückmeldung, wie viel davon zutrifft',
         'Startseite: neuer Abschnitt „Erst sehen. Dann entscheiden.“ mit drei Demo-Beispielen ohne Namen der Betriebe – im CMS unter Startseite pflegbar',

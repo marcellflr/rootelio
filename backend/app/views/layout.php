@@ -29,6 +29,7 @@ $timer = Perm::can($me, 'time.track') ? TimeEntries::running((int)$me['id']) : n
         <?= nav_item('/projekte', 'Projekte', 'folder') ?>
         <?php if (Perm::can($me, 'contracts.manage')): ?><?= nav_item('/vertraege', 'Verträge', 'doc') ?><?php endif ?>
         <?php if (Perm::can($me, 'customers.view')): ?><?= nav_item('/kunden', 'Kunden', 'person') ?><?php endif ?>
+        <?php if (Perm::can($me, 'leads.manage')): ?><?= nav_item('/akquise', 'Akquise', 'target', count(Leads::due()) ?: null, 'fällig') ?><?php endif ?>
         <?php if (Perm::can($me, 'mail_other.view')): ?><?= nav_item('/sonstiges', 'Sonstige Mails', 'envelope') ?><?php endif ?>
       </ul>
       <?php if (Perm::can($me, 'offers.manage') || Perm::can($me, 'time.track')): ?>

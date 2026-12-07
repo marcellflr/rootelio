@@ -96,6 +96,12 @@ $routes = [
     ['POST', '#^/website/veroeffentlichen$#',     'website_publish'],
     ['GET|POST', '#^/website/medien$#',           'website_media'],
 
+    ['GET',  '#^/akquise$#',                      'leads_board'],
+    ['GET|POST', '#^/akquise/neu$#',              'leads_new'],
+    ['GET|POST', '#^/akquise/vorlagen$#',         'leads_templates'],
+    ['GET',  '#^/akquise/(\d+)$#',                'leads_show'],
+    ['POST', '#^/akquise/(\d+)$#',                'leads_action'],
+
     ['POST', '#^/api/anfrage$#',                  'api_intake'],
     ['GET|POST', '#^/api/termine$#',              'api_bookings'],
     ['GET',  '#^/kalender/([a-f0-9]{40})\.ics$#', 'bookings_feed'],

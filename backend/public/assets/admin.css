@@ -421,3 +421,39 @@ input.code { font-family: var(--mono); font-size: 12.5px; }
 .check--top { align-items: flex-start; }
 .check--top input { margin-top: 3px; }
 .check--top + .check--top { margin-top: 10px; }
+
+/* ── Akquise ── */
+.board { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(140px, 1fr); gap: 10px; overflow-x: auto; padding-bottom: 8px; align-items: start; }
+.board__col { background: var(--hover); border-radius: var(--r); padding: 8px; min-height: 120px; transition: background-color 0.15s, box-shadow 0.15s; }
+.board__col.is-over { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+.board__head { display: flex; justify-content: space-between; align-items: baseline; font-size: 12.5px; font-weight: 600; padding: 4px 6px 10px; }
+.board__head small { font-weight: 400; color: var(--text-2); }
+.board__cards { display: grid; gap: 8px; }
+.board__empty { color: var(--text-2); font-size: 12.5px; text-align: center; padding: 10px 0; }
+.lead-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-s); padding: 10px 10px 8px; box-shadow: var(--shadow); cursor: grab; }
+.lead-card.is-dragging { opacity: 0.5; }
+.lead-card__title { display: block; font-weight: 600; color: var(--text); line-height: 1.3; }
+.lead-card__meta { font-size: 12.5px; color: var(--text-2); margin-top: 2px; }
+.lead-card__flags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.lead-card__move { margin-top: 8px; }
+.lead-card__move select { font-size: 12.5px; min-height: 28px; padding-block: 2px; }
+.lead-flag { display: inline-block; font-size: 11.5px; font-weight: 500; padding: 1px 8px; border-radius: 99px; background: var(--hover); color: var(--text); }
+.lead-flag--followup, .lead-flag--demo { background: var(--amber-soft); color: var(--amber); }
+.lead-flag--answer { background: var(--accent-soft); color: var(--accent); }
+.lead-flag--block { background: var(--red-soft); color: var(--red); }
+.lead-due { margin-bottom: 16px; }
+.lead-stats { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; margin-bottom: 8px; overflow-wrap: anywhere; }
+.findings { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 6px; }
+.finding { font-size: 13.5px; line-height: 1.4; padding: 6px 10px; border-radius: var(--r-s); background: var(--hover); }
+.finding label { display: flex; gap: 8px; align-items: baseline; font-weight: 400; margin: 0; cursor: pointer; }
+.finding input { flex: none; }
+.finding__lvl { display: inline-block; flex: none; font-size: 11px; font-weight: 600; padding: 0 7px; border-radius: 99px; background: var(--card); color: var(--text-2); }
+.finding--bad .finding__lvl { background: var(--red-soft); color: var(--red); }
+.finding--warn .finding__lvl { background: var(--amber-soft); color: var(--amber); }
+.finding--good .finding__lvl { background: var(--accent-soft); color: var(--accent); }
+.event--mail summary { cursor: pointer; font-weight: 600; }
+.lead-data .row { grid-template-columns: 1fr; }
+.lead-endalign { align-self: end; }
+details.card > summary { cursor: pointer; list-style: none; border-bottom: 0; }
+details.card[open] > summary { border-bottom: 1px solid var(--line); }
+@media (max-width: 700px) { .board { grid-auto-flow: row; grid-auto-columns: auto; } .lead-card { cursor: default; } }
