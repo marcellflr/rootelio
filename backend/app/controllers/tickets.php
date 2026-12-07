@@ -221,6 +221,8 @@ function files_download(string $id): void
     if (!$f) abort(404);
     if ($f['owner_type'] === 'ticket') ticket_or_404($u, (int)$f['owner_id']);
     elseif ($f['owner_type'] === 'project') project_or_404($u, (int)$f['owner_id']);
+    elseif ($f['owner_type'] === 'demo') Perm::require($u, 'leads.manage');
+    elseif ($f['owner_type'] === 'content') { $r = Content::requestForItem((int)$f['owner_id']); if (!$r) abort(404); project_or_404($u, (int)$r['project_id']); }
     else abort(404);
     Files::send($f);
 }

@@ -29,6 +29,24 @@
     <?php endforeach ?></ul>
   </section>
   <?php endif ?>
+  <?php $careAtt = Perm::can($u, 'care.manage') ? Care::attention() : ['alerts' => [], 'drafts' => 0]; $fresh = Content::fresh(); ?>
+  <?php if ($careAtt['alerts'] || $careAtt['drafts']): ?>
+  <section class="card">
+    <h2>Betreuung <small><a href="/betreuung">Übersicht</a></small></h2>
+    <ul class="list">
+      <?php foreach ($careAtt['alerts'] as $a): ?><li><a href="/projekte/<?= (int)$a['id'] ?>#betreuung"><span class="t"><?= e(LeadCheck::domain($a['live_url'])) ?></span></a> <span class="badge b-alert"><?= e(implode(', ', array_map(fn($k) => Care::ALERTS[$k] ?? $k, explode(',', $a['monitor_alert'])))) ?></span></li><?php endforeach ?>
+      <?php if ($careAtt['drafts']): ?><li><a href="/betreuung"><span class="t"><?= (int)$careAtt['drafts'] ?> Monatsbericht<?= $careAtt['drafts'] === 1 ? '' : 'e' ?> zum Ergänzen und Senden</span></a></li><?php endif ?>
+    </ul>
+  </section>
+  <?php endif ?>
+  <?php $fresh = array_values(array_filter($fresh, fn($r) => Perm::canSeeProject($u, Db::one('SELECT * FROM projects WHERE id = ?', [$r['project_id']]) ?: ['id' => 0, 'owner_id' => 0]))); if ($fresh): ?>
+  <section class="card">
+    <h2>Neue Inhalte von Kunden</h2>
+    <ul class="list"><?php foreach ($fresh as $r): ?>
+      <li><a href="/projekte/<?= (int)$r['project_id'] ?>#inhalte"><span class="t"><?= e($r['ref'] . ' · ' . $r['title']) ?></span></a><div class="m">zuletzt <?= e(ago($r['customer_at'])) ?></div></li>
+    <?php endforeach ?></ul>
+  </section>
+  <?php endif ?>
   <section class="card">
     <h2>Mir zugewiesen <small><?= count($mine) ?></small></h2>
     <?php if (!$mine): ?><p class="empty">Nichts offen. Gönn dir einen Kaffee.</p><?php else: ?>

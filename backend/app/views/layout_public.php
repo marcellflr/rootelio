@@ -14,5 +14,6 @@
   <?php if ($flash): ?><div class="flash<?= $flash['type'] === 'error' ? ' flash--error' : '' ?>" role="status"><?= e($flash['msg']) ?></div><?php endif ?>
   <?= $content ?>
 </main>
+<script src="<?= asset('assets/admin.js') ?>" defer></script>
 </body>
 </html>

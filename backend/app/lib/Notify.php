@@ -26,6 +26,12 @@ final class Notify
             mb_substr(trim($body), 0, 600) . "\n\n…\n\nIn der Werkbank öffnen:\n" . abs_url('tickets/' . $t['id']) . "\n");
     }
 
+    /** Hinweis an alle aktiven Inhaber und Mitarbeiter (z. B. Betreuungs-Monitor) */
+    public static function team(string $subject, string $text): void
+    {
+        self::send(array_column(Db::all("SELECT email FROM users WHERE active = 1 AND role IN ('owner','staff')"), 'email'), $subject, $text);
+    }
+
     /** Zugewiesene Person – sonst alle Inhaber und Mitarbeiter mit Zugriff auf das Postfach */
     private static function recipientsFor(array $t): array
     {

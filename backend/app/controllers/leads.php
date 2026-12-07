@@ -143,6 +143,7 @@ function leads_action(string $id): void
                 break;
             case 'delete':
                 Perm::require($u, 'delete');
+                if ($demo = DemoKit::forLead((int)$l['id'])) DemoKit::purge($demo, $uid);
                 Leads::delete($l);
                 Activity::log('lead', 'lead', (int)$l['id'], 'Gelöscht: ' . $l['company']);
                 flash('Lead gelöscht.');
@@ -185,4 +186,75 @@ function leads_templates(): void
     }
     render('leads/templates', ['title' => 'Akquise: Vorlagen', 'u' => $u, 'tpls' => Leads::templates(),
         'blocked' => (int)Db::value('SELECT COUNT(*) FROM lead_blocklist')]);
+}
+
+/* ═════════════ Demo-Generator ═════════════ */
+
+function leads_demo(string $id): void
+{
+    $u = Auth::require();
+    Perm::require($u, 'leads.manage');
+    $l = lead_or_404((int)$id);
+    $uid = (int)$u['id'];
+    $back = 'akquise/' . $l['id'] . '/demo';
+    $demo = DemoKit::forLead((int)$l['id']);
+    if (is_post()) {
+        Csrf::check();
+        try {
+            switch (post('do')) {
+                case 'create':
+                    if (!$demo) DemoKit::create($l, (string)post('preset'), $u);
+                    flash('Demo angelegt – Texte sind vorausgefüllt. Prüfen, Bilder ergänzen, veröffentlichen.');
+                    break;
+                case 'preset':
+                    if (!$demo) break;
+                    $preset = (string)post('preset');
+                    if (!isset(DemoKit::presets()[$preset])) break;
+                    $old = DemoKit::data($demo);
+                    $fresh = DemoKit::defaults($preset, $l, $u);
+                    // Betriebsdaten behalten, Texte der neuen Vorlage übernehmen
+                    foreach (['company', 'tagline', 'city', 'phone', 'email', 'address', 'owner', 'signoff', 'good', 'findings', 'review', 'review_name', 'about', 'domain'] as $k) $fresh[$k] = $old[$k] ?? $fresh[$k];
+                    DemoKit::update($demo, $fresh, $demo['slug']);
+                    flash('Vorlage gewechselt: ' . DemoKit::labels()[$preset] . '. Texte und Farben der Vorlage wurden übernommen.');
+                    break;
+                case 'save':
+                    if (!$demo) break;
+                    $data = DemoKit::fromInput($_POST, DemoKit::data($demo));
+                    if ($data['company'] === '') throw new RuntimeException('Bitte den Namen des Betriebs angeben.');
+                    $demo = DemoKit::update($demo, $data, (string)post('slug'));
+                    foreach (array_keys(DemoKit::IMAGES) as $role) {
+                        if (in_array($role, (array)($_POST['remove_img'] ?? []), true)) DemoKit::removeImage((int)$demo['id'], $role);
+                        $f = $_FILES['img_' . $role] ?? null;
+                        if ($f && ($f['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) DemoKit::storeImage((int)$demo['id'], $role, $f, $uid);
+                    }
+                    Db::update('demos', ['updated_at' => now()], (int)$demo['id']);
+                    if (post('go') === 'deploy') {
+                        $url = DemoKit::deploy(DemoKit::find((int)$demo['id']), $uid);
+                        flash('Demo ist online: ' . $url);
+                    } else {
+                        flash($demo['status'] === 'online' ? 'Gespeichert. Mit „Veröffentlichen“ landet die neue Fassung online.' : 'Gespeichert.');
+                    }
+                    break;
+                case 'deploy':
+                    if (!$demo) break;
+                    flash('Demo ist online: ' . DemoKit::deploy($demo, $uid));
+                    break;
+                case 'remove':
+                    if (!$demo) break;
+                    $ok = DemoKit::remove($demo, $uid);
+                    flash($ok ? 'Demo-Ordner gelöscht. Die Einstellungen bleiben hier gespeichert.' : 'Als gelöscht markiert – einen Ordner auf dem Webspace gab es nicht (mehr).');
+                    break;
+                default:
+                    abort(400, 'Unbekannte Aktion.');
+            }
+        } catch (RuntimeException $ex) {
+            flash($ex->getMessage(), 'error');
+        }
+        redirect($back);
+    }
+    render('leads/demo', [
+        'title' => 'Demo · ' . $l['company'], 'u' => $u, 'l' => $l, 'demo' => $demo,
+        'd' => $demo ? DemoKit::data($demo) : null, 'images' => $demo ? DemoKit::images((int)$demo['id']) : [],
+        'guess' => DemoKit::guessPreset((string)$l['trade']), 'dirOk' => DemoKit::dir() !== null,
+    ]);
 }

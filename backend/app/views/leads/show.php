@@ -115,17 +115,27 @@ $levels = ['bad' => 'Problem', 'warn' => 'Hinweis', 'good' => 'Gut', 'info' => '
   <div class="stack">
     <section class="card" aria-labelledby="demo-h">
       <h2 id="demo-h">Demo</h2>
-      <form method="post" class="card__body stack-form"><?= Csrf::field() ?><input type="hidden" name="do" value="demo">
+      <?php $gen = DemoKit::forLead($lid); ?>
+      <div class="card__body inline">
+        <a class="btn btn--sm" href="/akquise/<?= $lid ?>/demo"><?= $gen ? 'Demo-Generator öffnen' : 'Demo erzeugen' ?></a>
+        <?php if ($gen && $gen['status'] === 'online'): ?><a class="linkbtn" href="<?= e(DemoKit::url($gen)) ?>" target="_blank" rel="noopener">Demo ansehen ↗</a><?php endif ?>
+      </div>
+      <?php if ($gen && $gen['status'] === 'online' && array_filter($due, fn($x) => $x['kind'] === 'demo')): ?>
+      <form method="post" action="/akquise/<?= $lid ?>/demo" class="card__body" data-confirm="Demo-Ordner jetzt vom Webspace löschen?"><?= Csrf::field() ?><input type="hidden" name="do" value="remove"><button class="btn btn--danger btn--sm" type="submit">Demo jetzt löschen</button></form>
+      <?php endif ?>
+      <details class="card__body"><summary>Status und Link von Hand setzen</summary>
+      <form method="post" class="stack-form gap-t"><?= Csrf::field() ?><input type="hidden" name="do" value="demo">
         <div class="tabs tabs--radio" role="radiogroup" aria-label="Stand der Demo">
           <?php foreach (['none' => 'Keine', 'wip' => 'In Arbeit', 'online' => 'Online', 'deleted' => 'Gelöscht'] as $k => $lab): ?>
             <label><input type="radio" name="demo_state" value="<?= e($k) ?>"<?= $demo === $k ? ' checked' : '' ?>><?= e($lab) ?></label>
           <?php endforeach ?>
         </div>
-        <div class="field"><label for="demo_url">Link zur Demo</label><input id="demo_url" name="demo_url" type="text" inputmode="url" value="<?= e($l['demo_url']) ?>" placeholder="https://name.rootelio.de/konzept.html"></div>
+        <div class="field"><label for="demo_url">Link zur Demo</label><input id="demo_url" name="demo_url" type="text" inputmode="url" value="<?= e($l['demo_url']) ?>" placeholder="https://rootelio.de/demo/name/konzept.html"></div>
         <?php if ($l['demo_online_at']): ?><p class="hint">Online seit <?= e(format_date($l['demo_online_at'])) ?><?= $l['demo_deleted_at'] ? ', gelöscht am ' . e(format_date($l['demo_deleted_at'])) : ' – Erinnerung zum Löschen nach ' . Leads::demoDays() . ' Tagen ohne Gespräch' ?>.</p><?php endif ?>
         <?php if ($l['demo_url'] && $demo === 'online'): ?><p><a href="<?= e($l['demo_url']) ?>" target="_blank" rel="noopener noreferrer">Demo öffnen</a></p><?php endif ?>
         <div><button class="btn btn--ghost btn--sm" type="submit">Speichern</button></div>
       </form>
+      </details>
     </section>
 
     <section class="card" aria-labelledby="data-h">

@@ -566,6 +566,150 @@ $purged = Leads::purgeOld();
 check('Alte Leads ohne Gespräch werden gelöscht, mit Ticket bleiben sie', $purged === 1 && !Leads::find((int)$l2['id']) && Leads::find((int)$ld['id']) !== null);
 check('Sperrliste bleibt nach dem Löschen bestehen', Leads::isBlocked('chef@geruest-nein.de', ''));
 
+/* ═════════════ Demo-Generator ═════════════ */
+echo "\nDemo-Generator\n";
+check('Vorlage aus Branche raten', DemoKit::guessPreset('Dachdecker') === 'dach' && DemoKit::guessPreset('Schornsteinfeger') === 'schornstein'
+    && DemoKit::guessPreset('Gerüstbau') === 'geruest' && DemoKit::guessPreset('Elektriker') === 'handwerk');
+check('Ordnername: sauber und ohne Rechtsform', DemoKit::slug('Müller & Söhne GmbH') === 'mueller-soehne' && DemoKit::slug('  ') === 'demo');
+[$dl] = Leads::save(null, ['company' => 'Dach Beispiel GmbH', 'trade' => 'Dachdecker', 'city' => 'Herborn', 'contact_name' => 'Jonas Beispiel', 'salutation' => 'Herr',
+    'website' => 'dach-beispiel.de', 'email' => 'info@dach-beispiel.de', 'phone' => '02772 1234'], (int)$owner['id']);
+Db::update('leads', ['check_json' => json_encode(['ok' => true, 'url' => 'https://dach-beispiel.de/', 'error' => '', 'stats' => [], 'findings' => $fs])], (int)$dl['id']);
+$dl = Leads::find((int)$dl['id']);
+$demo = DemoKit::create($dl, '', $me);
+$dd = DemoKit::data($demo);
+check('Demo anlegen: Vorlage geraten, Daten aus dem Lead, Spalte „Demo in Arbeit“', $demo['preset'] === 'dach' && $demo['slug'] === 'dach-beispiel'
+    && $dd['company'] === 'Dach Beispiel GmbH' && $dd['phone'] === '02772 1234' && Leads::find((int)$dl['id'])['stage'] === 'demo_wip');
+check('Befunde aus dem Website-Check vorausgefüllt, ohne „gut“-Punkte', $dd['findings'] !== '' && !str_contains($dd['findings'], 'verschlüsselt (https).'));
+check('Zweite Demo mit gleichem Namen bekommt eigenen Ordner', DemoKit::uniqueSlug('Dach Beispiel') === 'dach-beispiel-2');
+$in = ['company' => 'Dach Beispiel', 'tagline' => 'Dachdeckermeister', 'city' => 'Herborn', 'phone' => '02772 1234', 'colors' => ['#112233', 'nope', '#AABBCC'],
+    'headline' => 'Test <b>Überschrift</b>', 'findings' => "Kein Formular\nTitel ohne Ort", 'services' => "Dach | Neu und alt\nRinne |", 'urgent' => '1'] + $dd;
+$dd2 = DemoKit::fromInput($in, $dd);
+check('Farben werden geprüft', $dd2['colors'] === ['#112233', $dd['colors'][1], '#aabbcc']);
+$demo = DemoKit::update($demo, $dd2, 'dach-beispiel');
+$files = DemoKit::build($demo);
+check('Demo enthält alle Seiten und Dateien', !array_diff(['index.html', 'buero.html', 'konzept.html', 'website.html', 'demo-config.js', 'theme.css', 'api.php', 'data/demo.json', '.htaccess', 'data/.htaccess', 'kunde.js', 'buero.js', 'store.js'], array_keys($files)));
+check('Konzept: Text wird escaped, Befunde als Liste', str_contains($files['konzept.html'], 'Test &lt;b&gt;Überschrift&lt;/b&gt;') && str_contains($files['konzept.html'], '<li>Titel ohne Ort</li>'));
+check('Alle Seiten mit noindex', count(array_filter(['index.html', 'buero.html', 'konzept.html', 'website.html'], fn($f) => str_contains($files[$f], 'noindex, nofollow'))) === 4);
+check('Notfall-Kachel bei Dachdeckern ganz oben', strpos($files['index.html'], 'tile--urgent') < strpos($files['index.html'], 'data-type="dach"'));
+$cfgJs = json_decode(substr(trim($files['demo-config.js']), strpos($files['demo-config.js'], '{'), -1), true);
+check('Konfiguration fürs Frontend: Typen, Beispiele, Ort eingesetzt', isset($cfgJs['types']['notfall'], $cfgJs['types']['klempner']) && $cfgJs['urgent'] === 'notfall' && $cfgJs['seeds'][0]['ort'] === 'Herborn');
+check('Platzhalter in Texten ersetzt', !str_contains($files['website.html'] . $files['konzept.html'] . $files['demo-config.js'], '{city}') && str_contains($files['website.html'], 'Herborn'));
+check('Leistungen aus „Titel | Text“', str_contains($files['website.html'], '<b>Dach</b><p>Neu und alt</p>') && str_contains($files['website.html'], '<b>Rinne</b></div>'));
+check('Theme-Farben', str_contains($files['theme.css'], '--t-main: #112233') && str_contains($files['theme.css'], '--t-cta: #aabbcc'));
+check('Telefonnummer als tel:-Link', str_contains($files['index.html'], 'href="tel:+4927721234"'));
+$hw = DemoKit::config(['preset' => 'handwerk', 'type_lines' => "Elektro | Leitungen, Steckdosen\nSmart Home\nElektro", 'urgent' => false, 'city' => '', 'company' => 'X', 'phone' => '', 'tagline' => '']);
+check('Handwerk: Anfragearten aus Zeilen, doppelte Schlüssel eindeutig', array_keys($hw['types']) === ['elektro', 'smart-home', 'elektrox'] && $hw['urgent'] === null && count($hw['seeds']) === 3);
+$hw2 = DemoKit::config(['preset' => 'handwerk', 'type_lines' => 'Maler', 'urgent' => true, 'city' => 'Wetzlar', 'company' => 'X', 'phone' => '', 'tagline' => '']);
+check('Handwerk: Notfall optional, Beispiele im eigenen Ort', array_key_first($hw2['types']) === 'notfall' && $hw2['urgent'] === 'notfall' && $hw2['seeds'][0]['ort'] === 'Wetzlar');
+
+$png = imagecreatetruecolor(2400, 1200); imagefill($png, 0, 0, imagecolorallocate($png, 30, 60, 90));
+imagepng($png, "$tmp/hero.png");
+DemoKit::storeImage((int)$demo['id'], 'hero', ['error' => UPLOAD_ERR_OK, 'size' => filesize("$tmp/hero.png"), 'tmp_name' => "$tmp/hero.png", 'name' => 'x.png'], (int)$owner['id']);
+$imgs = DemoKit::images((int)$demo['id']);
+$hsz = getimagesizefromstring((string)Db::value('SELECT data FROM files WHERE id = ?', [$imgs['hero']['id']]));
+check('Titelbild wird verkleinert gespeichert', isset($imgs['hero']) && $hsz[0] === 1600 && $hsz[1] === 800);
+$caught = '';
+file_put_contents("$tmp/fake.png", '<?php echo 1;');
+try { DemoKit::storeImage((int)$demo['id'], 'logo', ['error' => UPLOAD_ERR_OK, 'size' => 13, 'tmp_name' => "$tmp/fake.png", 'name' => 'fake.png'], (int)$owner['id']); } catch (RuntimeException $ex) { $caught = $ex->getMessage(); }
+check('Kein Bild → abgelehnt', $caught !== '' && !isset(DemoKit::images((int)$demo['id'])['logo']));
+
+$demo = DemoKit::find((int)$demo['id']);
+$url = DemoKit::deploy($demo, (int)$owner['id']);
+$ddir = "$siteDir/demo/dach-beispiel";
+check('Veröffentlichen: Ordner unter /demo mit allen Dateien', $url === 'https://rootelio.de/demo/dach-beispiel/konzept.html' && is_file("$ddir/konzept.html") && is_file("$ddir/img/hero.png") && is_file("$ddir/.rootelio-demo"));
+check('/demo hat eigene .htaccess (Schrägstrich, noindex, Regeln der Website aus)', str_contains((string)@file_get_contents("$siteDir/demo/.htaccess"), 'DirectorySlash On') && str_contains((string)@file_get_contents("$siteDir/demo/.htaccess"), 'RewriteEngine On') && str_contains((string)@file_get_contents("$siteDir/demo/.htaccess"), 'noindex'));
+$dl = Leads::find((int)$dl['id']);
+check('Lead: Demo online mit Link, Spalte „Demo online“', $dl['demo_url'] === $url && $dl['demo_online_at'] !== null && $dl['stage'] === 'demo_online');
+$out = (function () use ($ddir) { $_SERVER['REQUEST_METHOD'] = 'GET'; return shell_exec('cd ' . escapeshellarg($ddir) . ' && php -r ' . escapeshellarg('$_SERVER["REQUEST_METHOD"]="GET"; include "api.php";') . ' 2>/dev/null'); })();
+$api = json_decode((string)$out, true);
+check('api.php der Demo liefert die Beispielanfragen', ($api['ok'] ?? false) && count($api['items']) === 4 && $api['items'][0]['type'] === 'notfall' && $api['items'][0]['ort'] === 'Herborn');
+mkdir("$siteDir/demo/fremd");
+$other = DemoKit::find((int)$demo['id']); $other['slug'] = 'fremd'; $other['id'] = 999;
+$caught = '';
+try { DemoKit::deploy($other, (int)$owner['id']); } catch (RuntimeException $ex) { $caught = $ex->getMessage(); }
+check('Fremde Ordner werden nicht überschrieben', str_contains($caught, 'gehört nicht'));
+$bad = DemoKit::find((int)$demo['id']); $bad['slug'] = '../x';
+check('Ungültiger Ordnername wird nicht gelöscht', DemoKit::remove($bad, (int)$owner['id']) === false && is_dir($ddir));
+Db::update('demos', ['status' => 'online'], (int)$demo['id']);
+check('Löschen entfernt den Ordner und markiert den Lead', DemoKit::remove(DemoKit::find((int)$demo['id']), (int)$owner['id']) && !is_dir($ddir) && Leads::find((int)$dl['id'])['demo_deleted_at'] !== null);
+check('robots.txt der Website sperrt /demo/', str_contains((string)@file_get_contents("$siteDir/robots.txt"), 'Disallow: /demo/') || !is_file("$siteDir/robots.txt"));
+DemoKit::purge(DemoKit::find((int)$demo['id']), (int)$owner['id']);
+check('Demo ganz entfernen löscht auch die Bilder', !DemoKit::forLead((int)$dl['id']) && !Db::value("SELECT COUNT(*) FROM files WHERE owner_type = 'demo'"));
+
+/* ═════════════ Betreuungs-Monitor ═════════════ */
+echo "\nBetreuung\n";
+$ok = ['ok' => 1, 'ssl_days' => 80, 'form' => 1, 'error' => ''];
+$down = ['ok' => 0, 'ssl_days' => null, 'form' => null, 'error' => 'Die Seite war nicht erreichbar.'];
+$e1 = Care::evaluate('', $down, $ok);
+check('Ein einzelner Fehler meldet noch nichts', $e1['alert'] === '' && !$e1['messages']);
+$e2 = Care::evaluate('', $down, $down);
+check('Zweimal nicht erreichbar → Warnung', $e2['alert'] === 'down' && str_contains($e2['messages'][0], 'nicht erreichbar'));
+$e3 = Care::evaluate('down', $down, $down);
+check('Weiter down → keine zweite Mail', $e3['alert'] === 'down' && !$e3['messages']);
+$e4 = Care::evaluate('down', $ok, $down);
+check('Wieder da → Entwarnung', $e4['alert'] === '' && str_contains($e4['messages'][0], 'wieder erreichbar'));
+$e5 = Care::evaluate('', ['ssl_days' => 9] + $ok, $ok);
+check('SSL läuft bald ab → Warnung mit Tagen', $e5['alert'] === 'ssl' && str_contains($e5['messages'][0], '9 Tagen'));
+$e6 = Care::evaluate('', ['form' => 0] + $ok, $ok);
+$e7 = Care::evaluate('form', ['form' => 0] + $ok, ['form' => 0] + $ok);
+check('Formular verschwunden → Warnung, bleibt bis es wieder da ist', $e6['alert'] === 'form' && $e7['alert'] === 'form' && !$e7['messages']);
+check('Formular-Erkennung', Care::hasForm('<form><input type="email"><textarea></textarea></form>') && !Care::hasForm('<form role="search"><input name="q"></form>'));
+
+$cust = Db::insert('customers', ['ref' => 'K-T-1', 'name' => 'Frau Kundin', 'company' => 'Kundin GmbH', 'email' => 'kundin@example.com', 'created_at' => now(), 'updated_at' => now()]);
+$cp = Projects::create(['title' => 'Website Kundin', 'customer_id' => $cust], $me);
+Db::update('projects', ['live_url' => 'https://kundin.example', 'monitor' => 1], $cp);
+$prevMonth = date('Y-m', strtotime(date('Y-m-01') . ' -1 month'));
+foreach ([[1, 800, 60], [1, 1200, 59], [0, 0, null], [1, 1000, 58]] as $i => [$okv, $ms, $ssl]) {
+    Db::insert('site_checks', ['project_id' => $cp, 'checked_at' => "$prevMonth-1" . $i . ' 10:00:00', 'ok' => $okv, 'status' => $okv ? 200 : 0, 'ms' => $ms, 'ssl_days' => $ssl, 'form' => $okv ? 1 : null, 'error' => $okv ? '' : 'weg']);
+}
+$st = Care::stats($cp, $prevMonth);
+check('Monatszahlen: Erreichbarkeit, Ladezeit, Ausfälle, SSL', $st['checks'] === 4 && $st['uptime'] == 75.0 && $st['avg_ms'] === 1000 && $st['incidents'] === 1 && $st['ssl']['days'] === 58 && $st['form'] === 1);
+Db::insert('time_entries', ['project_id' => $cp, 'user_id' => $owner['id'], 'started_at' => "$prevMonth-05 09:00:00", 'ended_at' => "$prevMonth-05 10:00:00", 'minutes' => 60, 'note' => 'Plugins aktualisiert', 'created_at' => now()]);
+@unlink(getenv('WERKBANK_MAIL_CAPTURE'));
+check('Monatsanfang: ein Entwurf pro überwachter Website', Care::ensureReports() === 1 && Care::ensureReports() === 0);
+$rep = Db::one('SELECT * FROM care_reports WHERE project_id = ?', [$cp]);
+check('Team bekommt Hinweis auf die Entwürfe', str_contains(quoted_printable_decode((string)@file_get_contents(getenv('WERKBANK_MAIL_CAPTURE'))), 'Monatsbericht'));
+check('„Erledigt“ aus Zeiteinträgen vorbelegt', str_contains((string)$rep['done_text'], '- Plugins aktualisiert'));
+[$subj, $body] = Care::compose($rep, Db::one('SELECT * FROM projects WHERE id = ?', [$cp]), 'Marcel Löffler');
+check('Bericht: Betreff, Anrede, Zahlen, Erledigtes', str_contains($subj, Care::monthLabel($prevMonth)) && str_starts_with($body, 'Guten Tag Frau Kundin,')
+    && str_contains($body, '75,0 %') && str_contains($body, '1,0 Sekunden') && str_contains($body, '• Plugins aktualisiert') && str_contains($body, 'Marcel Löffler'));
+check('Empfänger: Kunden-Mail, außer abweichend eingetragen', Care::recipient(Db::one('SELECT * FROM projects WHERE id = ?', [$cp])) === 'kundin@example.com');
+@unlink(getenv('WERKBANK_MAIL_CAPTURE'));
+Care::send($rep, 'marcel', 'kundin@example.com', $me);
+$rep = Db::one('SELECT * FROM care_reports WHERE id = ?', [$rep['id']]);
+check('Senden: Mail raus, Status gesendet, Notiz im Projekt', $rep['status'] === 'sent' && str_contains((string)@file_get_contents(getenv('WERKBANK_MAIL_CAPTURE')), 'kundin@example.com')
+    && (bool)Db::value("SELECT COUNT(*) FROM project_notes WHERE project_id = ? AND title LIKE 'Monatsbericht%'", [$cp]));
+$caught = '';
+try { Care::send($rep, 'marcel', 'kundin@example.com', $me); } catch (RuntimeException $ex) { $caught = $ex->getMessage(); }
+check('Kein doppeltes Senden', str_contains($caught, 'schon gesendet'));
+
+/* ═════════════ Inhalte-Sammler ═════════════ */
+echo "\nInhalte-Sammler\n";
+$cr = Content::create($cp, ['logo', 'about', 'gibtsnicht'], "Team-Fotos | einzeln\n", '', $me);
+$ci = Content::items((int)$cr['id']);
+check('Link mit Checkliste: Standardpunkte + eigene', strlen($cr['token']) === 32 && array_column($ci, 'label') === ['Logo', 'Über uns', 'Team-Fotos'] && $ci[2]['hint'] === 'einzeln');
+check('Link ist über den Token auffindbar', Content::byToken($cr['token'])['id'] === $cr['id'] && Content::byToken(str_repeat('0', 32)) === null);
+file_put_contents("$tmp/logo.png", file_get_contents("$tmp/hero.png"));
+file_put_contents("$tmp/evil.php", '<?php');
+$errs = Content::saveItem($cr, $ci[0], 'ignoriert', true, [
+    ['name' => 'logo.png', 'error' => UPLOAD_ERR_OK, 'size' => filesize("$tmp/logo.png"), 'tmp_name' => "$tmp/logo.png"],
+    ['name' => 'evil.php', 'error' => UPLOAD_ERR_OK, 'size' => 5, 'tmp_name' => "$tmp/evil.php"],
+]);
+$files = Content::files((int)$cr['id']);
+check('Upload: Bild ja, PHP nein', count($files[(int)$ci[0]['id']] ?? []) === 1 && count($errs) === 1 && str_contains($errs[0], 'evil.php'));
+Content::saveItem($cr, $ci[1], "Seit 1990 im Familienbesitz.\r\nDrei Leute.", false, []);
+$ci = Content::items((int)$cr['id']);
+check('Text gespeichert, Logo-Punkt ignoriert Text', $ci[1]['text'] === "Seit 1990 im Familienbesitz.\nDrei Leute." && $ci[0]['text'] === '' && (int)$ci[0]['done'] === 1);
+$pg = Content::progress($ci, $files);
+check('Fortschritt: 1 erledigt, 1 angefangen, 3 gesamt', $pg['done'] === 1 && $pg['some'] === 1 && $pg['total'] === 3 && $pg['percent'] === 30);
+check('Neu vom Kunden erscheint auf der Übersicht', (bool)array_filter(Content::fresh(), fn($r) => (int)$r['id'] === (int)$cr['id']));
+$fid = (int)$files[(int)$ci[0]['id']][0]['id'];
+$other = Content::create($cp, ['logo'], '', '', $me);
+check('Dateien nur über den eigenen Link löschbar', !Content::deleteFile($other, $fid) && Content::deleteFile($cr, $fid));
+check('Mehrere Dateien aus $_FILES werden zerlegt', count(Content::uploadList(['name' => ['a', 'b'], 'type' => ['', ''], 'tmp_name' => ['', ''], 'error' => [4, 4], 'size' => [0, 0]])) === 2);
+Content::delete($cr);
+check('Link löschen entfernt Punkte und Dateien', !Content::byToken($cr['token']) && !Db::value('SELECT COUNT(*) FROM content_items WHERE request_id = ?', [$cr['id']]));
+
 echo "\n$pass bestanden, $fail fehlgeschlagen\n";
 exec('rm -r ' . escapeshellarg($tmp));
 exit($fail ? 1 : 0);

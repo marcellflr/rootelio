@@ -46,6 +46,7 @@ final class Perm
         'time.all'         => ['owner'],
         'bookings.manage'  => ['owner'],
         'leads.manage'     => ['owner', 'staff'],
+        'care.manage'      => ['owner', 'staff'],
         'delete'           => ['owner'],
     ];
 

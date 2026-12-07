@@ -28,6 +28,6 @@ final class Activity
         'customer_update' => 'Kunde geändert', 'customer_delete' => 'Kunde gelöscht', 'user_create' => 'Zugang angelegt',
         'user_update' => 'Zugang geändert', 'password_reset' => 'Passwort zurückgesetzt', 'settings' => 'Einstellungen',
         'file_upload' => 'Datei hochgeladen', 'file_delete' => 'Datei gelöscht', 'mail_promote' => 'Mail zu Ticket gemacht',
-        'backup' => 'Backup', 'update' => 'Update', 'website' => 'Website', 'contract' => 'Vertrag', 'offer' => 'Angebot', 'invoice' => 'Rechnung', 'time' => 'Zeiterfassung', 'meeting' => 'Erstgespräch', 'booking' => 'Terminbuchung', 'lead' => 'Akquise',
+        'backup' => 'Backup', 'update' => 'Update', 'website' => 'Website', 'contract' => 'Vertrag', 'offer' => 'Angebot', 'invoice' => 'Rechnung', 'time' => 'Zeiterfassung', 'meeting' => 'Erstgespräch', 'booking' => 'Terminbuchung', 'lead' => 'Akquise', 'demo' => 'Demo', 'care' => 'Betreuung', 'content' => 'Inhalte',
     ];
 }

@@ -239,11 +239,13 @@ function cron_run(string $token): void
             Settings::set('anonymize_day', date('Y-m-d'));
             $out['anonymisiert'] = Tickets::anonymizeOld();
             if ($n = Leads::purgeOld()) $out['akquise_geloescht'] = $n;
+            if ($n = Care::ensureReports()) $out['monatsberichte'] = $n;
             Db::run('DELETE FROM rate_limits WHERE created_at < ?', [date('Y-m-d H:i:s', time() - 2 * 86400)]);
         }
         if ($b = Backup::maybeRun(true)) $out['backup'] = $b;
         if ($n = Invoices::runReminders()) $out['erinnerungen'] = $n;
         if ($n = Bookings::runReminders()) $out['termin_erinnerungen'] = $n;
+        if ($n = Care::runDue()) $out['betreuung_geprueft'] = $n;
         if (CalDav::configured()) { CalDav::busy(true); $out['kalender'] = Settings::get('caldav_error', '') ?: 'ok'; }
     } catch (Throwable $ex) {
         $out['fehler'] = $ex->getMessage();

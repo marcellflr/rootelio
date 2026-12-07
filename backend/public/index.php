@@ -74,6 +74,7 @@ $routes = [
     ['GET|POST', '#^/angebote/(\d+)$#',           'offers_edit'],
     ['GET',  '#^/angebote/(\d+)/pdf$#',           'offers_pdf'],
     ['GET|POST', '#^/angebot/([a-f0-9]{32})$#',   'offer_public'],
+    ['GET|POST', '#^/inhalte/([a-f0-9]{32})$#',   'content_public'],
     ['GET',  '#^/rechnungen$#',                   'invoices_index'],
     ['GET',  '#^/rechnungen/export$#',            'invoices_export'],
     ['POST', '#^/projekte/(\d+)/rechnung$#',      'invoices_create'],
@@ -101,6 +102,9 @@ $routes = [
     ['GET|POST', '#^/akquise/vorlagen$#',         'leads_templates'],
     ['GET',  '#^/akquise/(\d+)$#',                'leads_show'],
     ['POST', '#^/akquise/(\d+)$#',                'leads_action'],
+    ['GET|POST', '#^/akquise/(\d+)/demo$#',       'leads_demo'],
+    ['GET|POST', '#^/betreuung$#',                'care_index'],
+    ['GET|POST', '#^/betreuung/bericht/(\d+)$#',  'care_report'],
 
     ['POST', '#^/api/anfrage$#',                  'api_intake'],
     ['GET|POST', '#^/api/termine$#',              'api_bookings'],

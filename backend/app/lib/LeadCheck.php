@@ -205,10 +205,10 @@ final class LeadCheck
         return true;
     }
 
-    /** @return array{ok:bool, error:string, ssl_error:bool, final_url:string, body:string, seconds:float, status:int} */
-    private static function fetch(string $url, bool $headOnly = false): array
+    /** @return array{ok:bool, error:string, ssl_error:bool, final_url:string, body:string, seconds:float, status:int, cert_expires:?int} */
+    public static function fetch(string $url, bool $headOnly = false, bool $cert = false): array
     {
-        $r = ['ok' => false, 'error' => '', 'ssl_error' => false, 'final_url' => $url, 'body' => '', 'seconds' => 0.0, 'status' => 0];
+        $r = ['ok' => false, 'error' => '', 'ssl_error' => false, 'final_url' => $url, 'body' => '', 'seconds' => 0.0, 'status' => 0, 'cert_expires' => null];
         if (!function_exists('curl_init')) { $r['error'] = 'cURL fehlt auf dem Server.'; return $r; }
         $start = microtime(true);
         for ($hop = 0; $hop < 6; $hop++) {
@@ -227,8 +227,14 @@ final class LeadCheck
                 },
             ]);
             if (defined('CURLOPT_PROTOCOLS')) curl_setopt($ch, CURLOPT_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS);
+            if ($cert && str_starts_with($url, 'https://')) curl_setopt($ch, CURLOPT_CERTINFO, true);
             curl_exec($ch);
             $errno = curl_errno($ch);
+            if ($cert && !$errno && str_starts_with($url, 'https://')) {
+                $info = curl_getinfo($ch, CURLINFO_CERTINFO);
+                $exp = is_array($info) && isset($info[0]['Expire date']) ? strtotime((string)$info[0]['Expire date']) : false;
+                if ($exp) $r['cert_expires'] = $exp;
+            }
             $status = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
             $loc = (string)curl_getinfo($ch, CURLINFO_REDIRECT_URL);
             curl_close($ch);

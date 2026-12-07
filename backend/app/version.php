@@ -1,9 +1,16 @@
 <?php
 // Aktuelle Version – wird beim Bauen eines Update-Pakets in update.json übernommen.
 return [
-    'version'  => '0.7.0',
+    'version'  => '0.8.0',
     'released' => '2026-12-07',
     'changes'  => [
+        'Neu: Demo-Generator – aus jedem Lead per Klick eine Demo unter rootelio.de/demo/<name>: Konzept, Website-Entwurf, Kundenansicht und Büro-Ansicht, für Suchmaschinen gesperrt (noindex)',
+        'Vier Vorlagen: Dachdecker (mit Notfall-Meldung), Gerüstbau, Schornsteinfeger/Energieberater und Allgemeines Handwerk mit frei wählbaren Anfragearten',
+        'Demo-Generator: Firmendaten und Befunde aus dem Website-Check vorausgefüllt, Farben, Logo, Titelbild, Inhaber-Foto und Screenshot der heutigen Seite optional; Veröffentlichen und Löschen direkt auf dem Webspace',
+        'Neu: Betreuung – überwacht die Websites deiner Projekte alle 3 Stunden (erreichbar, SSL-Zertifikat, Kontaktformular) und meldet Probleme sofort an dich',
+        'Monatsbericht: am Monatsanfang liegt ein Entwurf mit Verfügbarkeit und Ladezeit bereit, vorausgefüllt aus Zeiten und erledigten Aufgaben – du ergänzt und sendest mit einem Klick',
+        'Neu: Inhalte vom Kunden – pro Projekt ein Link ohne Anmeldung mit Checkliste (Logo, Fotos, Über uns, Leistungen, Öffnungszeiten …, eigene Punkte möglich); Kunden laden Dateien hoch, schreiben Texte und haken ab',
+        'Übersicht zeigt neue Kunden-Inhalte und Betreuungs-Warnungen',
         'Neu: Akquise – Betriebe sammeln, die du selbst ansprichst, als Board: Idee → Geprüft → Demo in Arbeit → Demo online → Angeschrieben → Nachfassen → Gespräch (+ Ablage „Kein Interesse“), per Ziehen oder Auswahlfeld',
         'Website-Check per Klick: Technik (SSL, Ladezeit, Seitengröße, Handy, System), Google (Titel, Beschreibung, H1, Alt-Texte), Anfrage-Weg (Formular, Telefon, E-Mail, Terminbuchung) und Pflichtangaben (Impressum, Datenschutz, TMG, Google-Dienste ohne Banner) – als Befunde in Kundensprache',
         'Anschreiben aus der Werkbank: Erstmail und Nachfassen als Vorlage mit Platzhaltern ({anrede}, {betrieb}, {befunde}, {demo_link} …), vor dem Senden anpassbar, Versand über dein Postfach, Verlauf beim Lead',

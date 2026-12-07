@@ -21,7 +21,7 @@ final class SitePublisher
             if ($p !== null) $urls[] = '<url><loc>' . htmlspecialchars($r->siteUrl . ($p === '/' ? '/' : $p)) . '</loc><lastmod>' . date('Y-m-d') . '</lastmod></url>';
         }
         self::write("$dir/sitemap.xml", "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n" . implode("\n", $urls) . "\n</urlset>\n");
-        self::write("$dir/robots.txt", "User-agent: *\nAllow: /\nDisallow: /kontakt/danke\n\nSitemap: {$r->siteUrl}/sitemap.xml\n");
+        self::write("$dir/robots.txt", "User-agent: *\nAllow: /\nDisallow: /kontakt/danke\nDisallow: /demo/\n\nSitemap: {$r->siteUrl}/sitemap.xml\n");
         // Auswahl „Worum geht’s?“ für die Prüfung im Kontaktformular
         $topics = ($content ?? SiteContent::all())['kontakt']['topics'] ?? [];
         self::write("$dir/api/kontakt.topics.php", "<?php\n// Erzeugt von der Werkbank beim Veröffentlichen.\nreturn " . var_export(array_values($topics), true) . ";\n");

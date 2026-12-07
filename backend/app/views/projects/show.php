@@ -110,6 +110,56 @@
           <input type="file" name="file" required aria-label="Datei"> <button class="btn btn--ghost btn--sm" type="submit">Hochladen</button><p class="hint">Max. 15 MB. Keine Passwörter hier ablegen – die gehören in den Passwort-Tresor.</p></form>
       </div>
     </section>
+
+    <section class="card" id="inhalte">
+      <h2>Inhalte vom Kunden<?php if ($content): $pg = Content::progress($contentItems, $contentFiles); ?> <small><?= (int)$pg['done'] ?>/<?= (int)$pg['total'] ?> erledigt<?= !empty($content['fresh']) ? ' · neu seit deinem letzten Blick' : '' ?></small><?php endif ?></h2>
+      <?php if (!$content): ?>
+      <form method="post" class="card__body stack-form"><?= Csrf::field() ?><input type="hidden" name="do" value="content_create">
+        <p class="hint">Dein Kunde bekommt einen Link ohne Anmeldung und legt dort Logo, Fotos und Texte ab – Punkt für Punkt.</p>
+        <fieldset class="field"><legend>Checkliste</legend>
+          <?php foreach (Content::DEFAULTS as $k => [$lab, $hint]): ?><label class="check"><input type="checkbox" name="items[]" value="<?= e($k) ?>"<?= in_array($k, Content::PRESELECTED, true) ? ' checked' : '' ?>> <?= e($lab) ?></label><?php endforeach ?>
+        </fieldset>
+        <div class="field"><label for="c-custom">Weitere Punkte <small>(eine Zeile pro Punkt, optional „| Hinweis“)</small></label><textarea id="c-custom" name="custom" rows="2" data-autogrow placeholder="Team-Fotos | Gern alle einzeln, vor neutralem Hintergrund"></textarea></div>
+        <div class="field"><label for="c-intro">Begrüßung auf der Seite <small>(optional)</small></label><textarea id="c-intro" name="intro" rows="2" data-autogrow></textarea></div>
+        <div><button class="btn btn--sm" type="submit">Link erstellen</button></div>
+      </form>
+      <?php else: $link = Content::url($content); ?>
+      <div class="card__body stack-form">
+        <div class="progress progress--<?= (int)$pg['percent'] ?>" aria-hidden="true"><span></span></div>
+        <div class="field"><label for="c-link">Link für deinen Kunden<?= $content['closed_at'] ? ' (abgeschlossen)' : '' ?></label><input id="c-link" type="text" value="<?= e($link) ?>" readonly></div>
+        <div class="inline">
+          <a class="linkbtn" href="<?= e($link) ?>" target="_blank" rel="noopener">Öffnen ↗</a>
+          <?php if ($customer && $customer['email']): ?><a class="linkbtn" href="mailto:<?= e($customer['email']) ?>?subject=<?= rawurlencode('Inhalte für Ihre Website') ?>&amp;body=<?= rawurlencode("Guten Tag" . ($customer['name'] ? ' ' . $customer['name'] : '') . ",\n\nunter diesem Link können Sie Logo, Fotos und Texte für Ihre Website ablegen – in Ruhe und nach und nach:\n$link\n\nViele Grüße\n" . $u['name']) ?>">Per Mail schicken</a><?php endif ?>
+          <?php if ($content['customer_at']): ?><span class="muted">Zuletzt vom Kunden: <?= e(ago($content['customer_at'])) ?></span><?php endif ?>
+        </div>
+      </div>
+      <ul class="list">
+        <?php foreach ($contentItems as $ci): $cf = $contentFiles[(int)$ci['id']] ?? []; $some = trim((string)$ci['text']) !== '' || $cf; ?>
+        <li class="content-item">
+          <span class="content-item__state<?= $ci['done'] ? ' content-item__state--done' : ($some ? ' content-item__state--some' : '') ?>" aria-label="<?= $ci['done'] ? 'erledigt' : ($some ? 'angefangen' : 'offen') ?>"><?= $ci['done'] ? '✓' : '' ?></span>
+          <div>
+            <span class="t"><?= e($ci['label']) ?></span>
+            <form method="post" class="inline" data-confirm="„<?= e($ci['label']) ?>“ samt Inhalten entfernen?"><?= Csrf::field() ?><input type="hidden" name="do" value="content_remove"><input type="hidden" name="item_id" value="<?= (int)$ci['id'] ?>"><button class="linkbtn" type="submit">entfernen</button></form>
+            <?php if (trim((string)$ci['text']) !== ''): ?><pre><?= e($ci['text']) ?></pre><?php endif ?>
+            <?php foreach ($cf as $f): ?><div><a class="file" href="/dateien/<?= (int)$f['id'] ?>">📎 <?= e($f['name']) ?></a> <span class="muted"><?= e(Files::human((int)$f['size'])) ?></span></div><?php endforeach ?>
+          </div>
+        </li>
+        <?php endforeach ?>
+      </ul>
+      <details class="card__body"><summary>Punkt ergänzen, abschließen …</summary>
+        <form method="post" class="stack-form gap-t"><?= Csrf::field() ?><input type="hidden" name="do" value="content_add">
+          <div class="row"><div><label for="ci-label">Bezeichnung</label><input id="ci-label" name="label" type="text" required></div>
+            <div><label for="ci-kind">Art</label><select id="ci-kind" name="kind"><?php foreach (Content::KINDS as $k => $lab): ?><option value="<?= e($k) ?>"><?= e($lab) ?></option><?php endforeach ?></select></div></div>
+          <div class="field"><label for="ci-hint">Hinweis für den Kunden</label><input id="ci-hint" name="hint" type="text"></div>
+          <div><button class="btn btn--ghost btn--sm" type="submit">Ergänzen</button></div>
+        </form>
+        <div class="inline gap-t">
+          <form method="post"><?= Csrf::field() ?><input type="hidden" name="do" value="content_close"><input type="hidden" name="open" value="<?= $content['closed_at'] ? '1' : '' ?>"><button class="btn btn--ghost btn--sm" type="submit"><?= $content['closed_at'] ? 'Wieder öffnen' : 'Abschließen (nur noch lesen)' ?></button></form>
+          <form method="post" data-confirm="Link samt allen hochgeladenen Dateien löschen?"><?= Csrf::field() ?><input type="hidden" name="do" value="content_delete"><button class="btn btn--danger btn--sm" type="submit">Löschen</button></form>
+        </div>
+      </details>
+      <?php endif ?>
+    </section>
   </div>
 
   <aside class="stack">
@@ -130,6 +180,19 @@
         <button class="btn btn--sm" type="submit">Speichern</button>
       </div>
     </form>
+
+    <?php if (Perm::can($u, 'care.manage')): ?>
+    <form method="post" class="card" id="betreuung">
+      <h2>Betreuung<?php if ($care && $care['last']): ?> <small><?= $care['last']['ok'] ? 'läuft' : 'Fehler' ?> · geprüft <?= e(ago($care['last']['checked_at'])) ?></small><?php endif ?></h2>
+      <div class="card__body stack-form"><?= Csrf::field() ?><input type="hidden" name="do" value="monitor">
+        <label class="check"><input type="checkbox" name="monitor" value="1"<?= $p['monitor'] ? ' checked' : '' ?>> Website überwachen &amp; Monatsbericht</label>
+        <?php if ($p['monitor_alert']): ?><p class="flash flash--error"><?= e(implode(', ', array_map(fn($a) => Care::ALERTS[$a] ?? $a, explode(',', $p['monitor_alert'])))) ?></p><?php endif ?>
+        <div><label for="report_email">Bericht an <small>(leer = E-Mail des Kunden)</small></label><input id="report_email" name="report_email" type="email" value="<?= e($p['report_email']) ?>" placeholder="<?= e($customer['email'] ?? '') ?>"></div>
+        <?php if ($care && $care['reports']): ?><p class="hint">Berichte: <?php foreach ($care['reports'] as $i => $cr): ?><?= $i ? ' · ' : '' ?><a href="/betreuung/bericht/<?= (int)$cr['id'] ?>"><?= e(Care::monthLabel($cr['month'])) ?></a><?= $cr['status'] === 'draft' ? ' (Entwurf)' : '' ?><?php endforeach ?></p><?php endif ?>
+        <div class="inline"><button class="btn btn--ghost btn--sm" type="submit">Speichern</button><a class="linkbtn" href="/betreuung">Zur Übersicht</a></div>
+      </div>
+    </form>
+    <?php endif ?>
 
     <?php if ($all): ?>
     <form method="post" class="card">

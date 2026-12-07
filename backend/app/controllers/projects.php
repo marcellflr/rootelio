@@ -75,7 +75,15 @@ function projects_show(string $id): void
         $estimate = (string)(Contracts::data($k)['estimate'] ?? '');
         if ($estimate !== '') break;
     }
-    render('projects/show', compact('u', 'p', 'customer', 'notes', 'tasks', 'files', 'users', 'members', 'tickets', 'editNote', 'contracts',
+    $content = Content::forProject((int)$p['id']);
+    if ($content && $content['customer_at'] && (!$content['seen_at'] || $content['customer_at'] > $content['seen_at'])) {
+        Db::run('UPDATE content_requests SET seen_at = ? WHERE id = ?', [now(), $content['id']]);
+        $content['fresh'] = true;
+    }
+    $contentItems = $content ? Content::items((int)$content['id']) : [];
+    $contentFiles = $content ? Content::files((int)$content['id']) : [];
+    $care = $p['monitor'] ? ['last' => Care::latest((int)$p['id']), 'reports' => Db::all('SELECT id, month, status FROM care_reports WHERE project_id = ? ORDER BY month DESC LIMIT 3', [$p['id']])] : null;
+    render('projects/show', compact('u', 'p', 'customer', 'content', 'contentItems', 'contentFiles', 'care', 'notes', 'tasks', 'files', 'users', 'members', 'tickets', 'editNote', 'contracts',
         'offers', 'invoices', 'times', 'timeSum', 'running', 'estimate') + [
         'title' => $p['ref'] . ' · ' . $p['title'],
     ]);
@@ -166,10 +174,56 @@ function projects_action(string $id): void
             }
             $anchor = '#dateien';
             break;
+        case 'content_create':
+            if (!Content::forProject($pid) || post('again') === '1') {
+                Content::create($pid, array_map('strval', (array)($_POST['items'] ?? [])), (string)post('custom'), (string)post('intro'), $u);
+                flash('Link erstellt – schick ihn deinem Kunden.');
+            }
+            $anchor = '#inhalte';
+            break;
+        case 'content_add':
+            if ($req = Content::forProject($pid)) {
+                try { Content::addItem((int)$req['id'], (string)post('label'), (string)post('hint'), (string)post('kind')); flash('Punkt ergänzt.'); }
+                catch (RuntimeException $ex) { flash($ex->getMessage(), 'error'); }
+            }
+            $anchor = '#inhalte';
+            break;
+        case 'content_remove':
+            if ($req = Content::forProject($pid)) Content::removeItem((int)$req['id'], (int)post('item_id'));
+            flash('Punkt entfernt.');
+            $anchor = '#inhalte';
+            break;
+        case 'content_close':
+            if ($req = Content::forProject($pid)) {
+                $close = post('open') !== '1';
+                Db::update('content_requests', ['closed_at' => $close ? now() : null, 'updated_at' => now()], (int)$req['id']);
+                Activity::log('content', 'project', $pid, $close ? 'Inhalte-Link abgeschlossen' : 'Inhalte-Link wieder geöffnet');
+                flash($close ? 'Abgeschlossen – der Kunde sieht alles noch, kann aber nichts mehr ändern.' : 'Wieder geöffnet.');
+            }
+            $anchor = '#inhalte';
+            break;
+        case 'content_delete':
+            if ($req = Content::forProject($pid)) { Content::delete($req); flash('Inhalte-Link samt Dateien gelöscht.'); }
+            $anchor = '#inhalte';
+            break;
+        case 'monitor':
+            Perm::require($u, 'care.manage');
+            $on = post('monitor') === '1';
+            $mail = trim((string)post('report_email'));
+            if ($mail !== '' && !filter_var($mail, FILTER_VALIDATE_EMAIL)) { flash('Die Adresse für den Bericht sieht nicht gültig aus.', 'error'); $anchor = '#betreuung'; break; }
+            if ($on && $p['live_url'] === '') { flash('Bitte zuerst die Live-Adresse eintragen.', 'error'); $anchor = '#betreuung'; break; }
+            Db::update('projects', ['monitor' => $on ? 1 : 0, 'report_email' => mb_substr($mail, 0, 190), 'monitor_alert' => $on ? $p['monitor_alert'] : '', 'updated_at' => now()], $pid);
+            if ($on && !$p['monitor']) { Care::check(Db::one('SELECT * FROM projects WHERE id = ?', [$pid])); Activity::log('care', 'project', $pid, 'Betreuungs-Monitor an'); }
+            flash($on ? 'Betreuung gespeichert – die Website wird überwacht.' : 'Gespeichert.');
+            $anchor = '#betreuung';
+            break;
         case 'delete':
             Perm::require($u, 'delete');
             if (post('confirm') !== $p['ref']) { flash('Zum Löschen die Projektnummer eintippen.', 'error'); break; }
             Db::run("DELETE FROM files WHERE owner_type = 'project' AND owner_id = ?", [$pid]);
+            foreach (Db::all('SELECT * FROM content_requests WHERE project_id = ?', [$pid]) as $cr) Content::delete($cr);
+            Db::run('DELETE FROM site_checks WHERE project_id = ?', [$pid]);
+            Db::run('DELETE FROM care_reports WHERE project_id = ?', [$pid]);
             Db::run('UPDATE tickets SET project_id = NULL WHERE project_id = ?', [$pid]);
             Db::delete('projects', $pid);
             Activity::log('project_update', 'project', $pid, $p['ref'] . ' gelöscht');
