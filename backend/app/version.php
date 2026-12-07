@@ -1,9 +1,13 @@
 <?php
 // Aktuelle Version – wird beim Bauen eines Update-Pakets in update.json übernommen.
 return [
-    'version'  => '0.6.5',
-    'released' => '2026-11-29',
+    'version'  => '0.6.6',
+    'released' => '2026-12-07',
     'changes'  => [
+        'Startseite: neuer Einstieg mit animierter Darstellung, wie eine Anfrage vom Handy sortiert im Büro ankommt (ruhiges Standbild bei „Bewegung reduzieren“)',
+        'Startseite: „Kommt dir das bekannt vor?“ zum Antippen – mit kurzer Rückmeldung, wie viel davon zutrifft',
+        'Startseite: neuer Abschnitt „Erst sehen. Dann entscheiden.“ mit drei Demo-Beispielen ohne Namen der Betriebe – im CMS unter Startseite pflegbar',
+        'Fix: Buttons im Startseiten-Hero auf dem Handy mittig',
         'Kontaktseite: Terminauswahl direkt neben dem Kontaktformular (erscheint nur, wenn Termine frei sind)',
         '„Lass uns sprechen“ führt wieder immer zur Kontaktseite, „Termin buchen“ springt dort zur Terminauswahl',
         'Fix: „Termin buchen“ auf Kontaktseite und Buttons erscheint jetzt automatisch, sobald online Termine frei sind – ohne die Website neu zu veröffentlichen',
