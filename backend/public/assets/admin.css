@@ -489,3 +489,7 @@ details.card[open] > summary { border-bottom: 1px solid var(--line); }
 .pub-item h2 { font-size: 18px; margin: 0; display: flex; gap: 8px; align-items: center; }
 .pub-item__files { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 4px; font-size: 14px; }
 .pub-item__files li { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+
+/* Akquise: Brief */
+.tabs--sub { margin: 12px 0 0; }
+.letter-to { margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; line-height: 1.5; max-width: 340px; }

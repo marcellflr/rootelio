@@ -4,7 +4,7 @@ declare(strict_types=1);
 /** Legt alle Tabellen an (idempotent). Neue Spalten später über upgrade(). */
 final class Schema
 {
-    public const VERSION = 9;
+    public const VERSION = 10;
 
     public static function migrate(): void
     {
@@ -484,6 +484,10 @@ final class Schema
         $columns = [
             ['bookings', 'video_url', "VARCHAR(255) NOT NULL DEFAULT ''"],
             ['projects', 'monitor', 'TINYINT NOT NULL DEFAULT 0'],
+            ['leads', 'street', "VARCHAR(150) NOT NULL DEFAULT ''"],
+            ['leads', 'zip', "VARCHAR(10) NOT NULL DEFAULT ''"],
+            ['leads', 'source', "VARCHAR(190) NOT NULL DEFAULT ''"],
+            ['leads', 'channel', "VARCHAR(10) NOT NULL DEFAULT ''"],
             ['projects', 'monitor_alert', "VARCHAR(60) NOT NULL DEFAULT ''"],
             ['projects', 'report_email', "VARCHAR(190) NOT NULL DEFAULT ''"],
         ];

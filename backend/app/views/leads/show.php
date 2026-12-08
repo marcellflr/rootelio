@@ -23,7 +23,7 @@ $levels = ['bad' => 'Problem', 'warn' => 'Hinweis', 'good' => 'Gut', 'info' => '
   </div>
 </div>
 
-<?php if ($l['blocked']): ?><div class="flash flash--error" role="alert"><b>Sperrliste:</b> Dieser Betrieb möchte nicht angeschrieben werden. Mails sind gesperrt.</div><?php endif ?>
+<?php if ($l['blocked']): ?><div class="flash flash--error" role="alert"><b>Sperrliste:</b> Dieser Betrieb möchte nicht angeschrieben werden. Briefe und Mails sind gesperrt.</div><?php endif ?>
 <?php if ($answer && !$ticket): ?><div class="flash flash--warn">Seit dem Anschreiben gibt es ein Ticket von <?= e($l['email']) ?>: <a href="/tickets/<?= (int)$answer['id'] ?>"><?= e($answer['ref']) ?> – <?= e($answer['subject']) ?></a>. Mit „Antwort als Gespräch übernehmen“ verknüpfst du beides.</div><?php endif ?>
 <?php foreach ($due as $d): ?><div class="flash flash--warn"><?= e($d['why']) ?></div><?php endforeach ?>
 
@@ -55,8 +55,8 @@ $levels = ['bad' => 'Problem', 'warn' => 'Hinweis', 'good' => 'Gut', 'info' => '
                 <?php endforeach ?>
               </ul>
             <?php endforeach ?>
-            <p class="hint">Angehakte Punkte landen als {befunde} in der Mail. „Gut“-Punkte sind Gesprächsstoff für ein ehrliches Lob. Hinweise zu Pflichtangaben sind Beobachtungen, keine Rechtsberatung.</p>
-            <div class="inline gap-t"><button class="btn btn--ghost btn--sm" type="submit">Auswahl für die Mail speichern</button></div>
+            <p class="hint">Angehakte Punkte landen als {befunde} im Brief bzw. in der Mail. „Gut“-Punkte sind Gesprächsstoff für ein ehrliches Lob. Hinweise zu Pflichtangaben sind Beobachtungen, keine Rechtsberatung.</p>
+            <div class="inline gap-t"><button class="btn btn--ghost btn--sm" type="submit">Auswahl speichern</button></div>
           </form>
         <?php endif ?>
         <?php if ($l['website']): ?>
@@ -68,15 +68,36 @@ $levels = ['bad' => 'Problem', 'warn' => 'Hinweis', 'good' => 'Gut', 'info' => '
     <section class="card" id="mail" aria-labelledby="mail-h">
       <h2 id="mail-h">Anschreiben <small><a href="/akquise/vorlagen">Vorlagen bearbeiten</a></small></h2>
       <div class="card__body">
+        <nav class="tabs" aria-label="Weg"><a href="?via=letter#mail"<?= $via === 'letter' ? ' aria-current="page"' : '' ?>>Brief</a><a href="?via=mail#mail"<?= $via === 'mail' ? ' aria-current="page"' : '' ?>>Mail</a></nav>
         <?php if ($l['blocked']): ?>
-          <p class="empty">Gesperrt – dieser Betrieb steht auf der Sperrliste.</p>
+          <p class="empty gap-t">Gesperrt – dieser Betrieb steht auf der Sperrliste.</p>
+        <?php elseif ($via === 'letter'): ?>
+          <p class="hint gap-t">Ein Brief ist der saubere Weg für den ersten Kontakt. Meldet sich der Betrieb, schreibst du ganz normal per Mail weiter.</p>
+          <nav class="tabs tabs--sub" aria-label="Brief-Vorlage"><?php foreach ($letters as $k => $t): ?><a href="?brief=<?= e($k) ?>#mail"<?= $lkind === $k ? ' aria-current="page"' : '' ?>><?= e($t['label']) ?></a><?php endforeach ?></nav>
+          <form method="post" class="stack-form gap-t"><?= Csrf::field() ?><input type="hidden" name="kind" value="<?= e($lkind) ?>">
+            <?php if (Leads::missingAddress($l)): ?>
+              <p class="flash flash--warn">Für den Brief fehlt noch die Anschrift (Straße, PLZ, Ort) – unten bei den Angaben.</p>
+            <?php else: ?>
+              <div class="field"><label>An</label><p class="letter-to"><?= implode('<br>', array_map('e', Leads::address($l))) ?></p></div>
+            <?php endif ?>
+            <div class="field"><label for="l-subject">Betreff</label><input id="l-subject" name="subject" type="text" value="<?= e($lsubject) ?>" required></div>
+            <div class="field"><label for="l-body">Text</label><textarea id="l-body" name="body" rows="18" required data-autogrow><?= e($lbody) ?></textarea>
+              <p class="hint">Die Zeile mit dem Demo-Link wird im Brief zum QR-Code. Darunter stehen automatisch der Hinweis „<?= e(Leads::OBJECTION) ?>“ und die Datenschutz-Infos nach Art. 14 DSGVO – Herkunft der Daten: „<?= e(Leads::sourceText($l)) ?>“<?= trim((string)$l['source']) === '' ? ' (automatisch, bitte unten bei den Angaben prüfen)' : '' ?>.</p></div>
+            <?php if (!$l['demo_url'] || $l['demo_deleted_at']): ?><p class="flash flash--warn">Noch kein Demo-Link – der Absatz mit {demo_link} fällt im Brief weg.</p><?php endif ?>
+            <div class="inline">
+              <button class="btn" type="submit" name="do" value="letter_pdf" formtarget="_blank">PDF zum Drucken</button>
+              <button class="btn btn--ghost" type="submit" name="do" value="letter_sent" data-confirm-click="Brief als verschickt vermerken? Danach läuft die Nachfass-Erinnerung."><?= $lkind === 'followup' ? 'Nachfass-Brief ist raus' : 'Brief ist raus' ?></button>
+            </div>
+            <p class="hint">Fensterumschlag DIN lang, Faltmarken sind im PDF. Erst vermerken, wenn der Brief wirklich in der Post ist.</p>
+          </form>
         <?php elseif ($l['email'] === ''): ?>
-          <p class="empty">Für Mails fehlt noch die E-Mail-Adresse (unten bei den Angaben).</p>
+          <p class="empty gap-t">Für Mails fehlt noch die E-Mail-Adresse (unten bei den Angaben).</p>
         <?php elseif (!$accounts): ?>
-          <p class="empty">Dir ist kein Postfach zum Senden freigegeben.</p>
+          <p class="empty gap-t">Dir ist kein Postfach zum Senden freigegeben.</p>
         <?php else: ?>
-          <nav class="tabs" aria-label="Vorlage"><?php foreach ($tpls as $k => $t): ?><a href="?mail=<?= e($k) ?>#mail"<?= $kind === $k ? ' aria-current="page"' : '' ?>><?= e($t['label']) ?></a><?php endforeach ?></nav>
-          <form method="post" class="stack-form" data-confirm="Mail jetzt an <?= e($l['email']) ?> senden?"><?= Csrf::field() ?><input type="hidden" name="do" value="send"><input type="hidden" name="kind" value="<?= e($kind) ?>">
+          <p class="flash flash--warn gap-t">Werbung per Mail ist auch unter Firmen nur mit Einwilligung erlaubt (§ 7 UWG). Nutze die Mail, wenn der Betrieb sich gemeldet oder zugestimmt hat – für den ersten Kontakt ist der Brief der sichere Weg.</p>
+          <nav class="tabs tabs--sub" aria-label="Mail-Vorlage"><?php foreach ($tpls as $k => $t): ?><a href="?mail=<?= e($k) ?>#mail"<?= $kind === $k ? ' aria-current="page"' : '' ?>><?= e($t['label']) ?></a><?php endforeach ?></nav>
+          <form method="post" class="stack-form gap-t" data-confirm="Mail jetzt an <?= e($l['email']) ?> senden?"><?= Csrf::field() ?><input type="hidden" name="do" value="send"><input type="hidden" name="kind" value="<?= e($kind) ?>">
             <div class="row">
               <div><label>An</label><input type="text" value="<?= e($l['email']) ?>" readonly></div>
               <?php if (count($accounts) > 1): ?><div><label for="account">Von</label><select id="account" name="account"><?php foreach ($accounts as $a): ?><option value="<?= e($a) ?>"<?= $a === $defaultAccount ? ' selected' : '' ?>><?= e(MailAccounts::label($a)) ?></option><?php endforeach ?></select></div>
@@ -100,9 +121,9 @@ $levels = ['bad' => 'Problem', 'warn' => 'Hinweis', 'good' => 'Gut', 'info' => '
           <div><button class="btn btn--ghost btn--sm" type="submit">Notiz speichern</button></div></form>
         <div class="timeline">
           <?php foreach ($events as $ev): ?>
-            <?php if (in_array($ev['type'], ['note', 'mail'], true)): ?>
-              <div class="event event--note<?= $ev['type'] === 'mail' ? ' event--mail' : '' ?>"><small><?= e($ev['user_name'] ?: 'System') ?> · <?= $ev['type'] === 'mail' ? 'Mail gesendet' : 'Notiz' ?> · <?= e(format_date($ev['created_at'], 'd.m. H:i')) ?></small>
-                <?php if ($ev['type'] === 'mail'): ?><details><summary><?= e(strtok((string)$ev['body'], "\n")) ?></summary><div><?= text_html($ev['body']) ?></div></details><?php else: ?><div><?= text_html($ev['body']) ?></div><?php endif ?></div>
+            <?php if (in_array($ev['type'], ['note', 'mail', 'letter'], true)): ?>
+              <div class="event event--note<?= $ev['type'] !== 'note' ? ' event--mail' : '' ?>"><small><?= e($ev['user_name'] ?: 'System') ?> · <?= ['mail' => 'Mail gesendet', 'letter' => 'Brief verschickt', 'note' => 'Notiz'][$ev['type']] ?> · <?= e(format_date($ev['created_at'], 'd.m. H:i')) ?></small>
+                <?php if ($ev['type'] !== 'note'): ?><details><summary><?= e(strtok((string)$ev['body'], "\n")) ?></summary><div><?= text_html($ev['body']) ?></div></details><?php else: ?><div><?= text_html($ev['body']) ?></div><?php endif ?></div>
             <?php else: ?>
               <div class="event"><?= e($ev['body']) ?> <small>· <?= e($ev['user_name'] ?: 'System') ?> · <?= e(format_date($ev['created_at'], 'd.m. H:i')) ?></small></div>
             <?php endif ?>

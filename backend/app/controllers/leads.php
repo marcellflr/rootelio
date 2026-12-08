@@ -61,14 +61,19 @@ function leads_show(string $id): void
     $u = Auth::require();
     Perm::require($u, 'leads.manage');
     $l = lead_or_404((int)$id);
-    $tpls = Leads::templates();
+    $tpls = Leads::channelTemplates('mail');
+    $letters = Leads::channelTemplates('letter');
     $kind = get('mail') === 'followup' || in_array($l['stage'], ['contacted', 'followup'], true) && get('mail') !== 'first' ? 'followup' : 'first';
+    $lkind = get('brief') === 'followup' || in_array($l['stage'], ['contacted', 'followup'], true) && get('brief') !== 'first' ? 'followup' : 'first';
+    $via = get('via') === 'mail' || get('mail') !== '' ? 'mail' : 'letter';
     $accounts = Perm::sendableAccounts($u);
     $default = in_array('marcel', $accounts, true) ? 'marcel' : ($accounts[0] ?? '');
     render('leads/show', [
         'title' => $l['company'], 'u' => $u, 'l' => $l, 'check' => Leads::check($l), 'events' => Leads::events((int)$l['id']),
         'selected' => array_filter(explode(',', (string)$l['findings_selected'])), 'tpls' => $tpls, 'kind' => $kind,
         'subject' => Leads::fill($tpls[$kind]['subject'], $l, $u['name']), 'body' => Leads::fill($tpls[$kind]['body'], $l, $u['name']),
+        'letters' => $letters, 'lkind' => $lkind, 'via' => $via,
+        'lsubject' => Leads::fill($letters[$lkind]['subject'], $l, $u['name']), 'lbody' => Leads::fill($letters[$lkind]['body'], $l, $u['name']),
         'accounts' => $accounts, 'defaultAccount' => $default, 'answer' => $l['contacted_at'] ? Leads::answerTicket($l) : null,
         'ticket' => $l['ticket_id'] ? Db::one('SELECT id, ref, status FROM tickets WHERE id = ?', [$l['ticket_id']]) : null,
         'due' => array_values(array_filter(Leads::due(), fn($d) => (int)$d['lead']['id'] === (int)$l['id'])),
@@ -113,7 +118,7 @@ function leads_action(string $id): void
                 $keys = array_map('strval', (array)($_POST['f'] ?? []));
                 $valid = array_column(Leads::check($l)['findings'] ?? [], 'key');
                 Db::update('leads', ['findings_selected' => implode(',', array_intersect($keys, $valid)), 'updated_at' => now()], (int)$l['id']);
-                flash('Auswahl für die Mail gespeichert.');
+                flash('Auswahl gespeichert.');
                 redirect($back . '#mail');
             case 'demo':
                 Leads::saveDemo($l, (string)post('demo_url'), (string)post('demo_state'), $uid);
@@ -128,6 +133,15 @@ function leads_action(string $id): void
                 $kind = post('kind') === 'followup' ? 'followup' : 'first';
                 Leads::send($l, (string)post('account'), $kind, (string)post('subject'), (string)post('body'), $u);
                 flash($kind === 'followup' ? 'Nachfass-Mail gesendet.' : 'Mail gesendet. Ich erinnere dich in ' . Leads::followupDays() . ' Tagen ans Nachfassen.');
+                break;
+            case 'letter_pdf':
+                $pdf = Leads::letterPdf($l, (string)post('subject'), (string)post('body'));
+                Activity::log('lead', 'lead', (int)$l['id'], 'Brief-PDF erzeugt: ' . $l['company']);
+                send_pdf($pdf, 'Brief ' . $l['ref'] . ' ' . DemoKit::slug((string)$l['company']) . '.pdf');
+            case 'letter_sent':
+                $kind = post('kind') === 'followup' ? 'followup' : 'first';
+                Leads::markLetter($l, $kind, (string)post('subject'), (string)post('body'), $u);
+                flash($kind === 'followup' ? 'Nachfass-Brief vermerkt.' : 'Brief vermerkt. Ich erinnere dich in ' . Leads::followupDays() . ' Tagen ans Nachfassen.');
                 break;
             case 'ticket':
                 $t = Leads::toTicket($l, $u);
@@ -170,7 +184,7 @@ function leads_templates(): void
             if (post('email') === '' && post('website') === '') flash('Bitte E-Mail oder Website angeben.', 'error');
             else { Leads::block((string)post('email'), (string)post('website')); flash('Auf die Sperrliste gesetzt.'); }
         } else {
-            foreach (['first', 'followup'] as $k) {
+            foreach (array_keys(Leads::TEMPLATE_LABELS) as $k) {
                 foreach (['subject', 'body'] as $f) {
                     $v = trim(str_replace("\r\n", "\n", (string)post("{$k}_$f")));
                     $def = constant('Leads::DEFAULT_' . strtoupper($k) . ($f === 'subject' ? '_SUBJECT' : ''));

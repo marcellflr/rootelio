@@ -1,9 +1,16 @@
 <?php
 // Aktuelle Version – wird beim Bauen eines Update-Pakets in update.json übernommen.
 return [
-    'version'  => '0.8.0',
-    'released' => '2026-12-07',
+    'version'  => '0.9.0',
+    'released' => '2026-12-08',
     'changes'  => [
+        'Neu: Brief-Modus in der Akquise – Erstbrief und Nachfass-Brief als PDF zum Drucken (DIN 5008, passt in Fensterumschläge DIN lang, mit Faltmarken)',
+        'Im Brief wird der Demo-Link zum QR-Code – Betriebe scannen ihn mit der Handy-Kamera',
+        'Datenschutz-Hinweis nach Art. 14 DSGVO automatisch unter jedem Brief: Herkunft der Daten, Zweck, Rechtsgrundlage, Löschfrist, Rechte – und ein deutlich abgesetzter Widerspruchs-Satz',
+        'Lead-Angaben: Straße, PLZ und „Woher stammen die Kontaktdaten?“',
+        '„Brief ist raus“ vermerkt den Versand im Verlauf, setzt die Spalte „Angeschrieben“ und startet die Nachfass-Erinnerung',
+        'Mail-Tab mit Hinweis: Werbung per Mail nur nach Antwort oder Einwilligung (§ 7 UWG)',
+        'Vorlagen-Seite: Briefvorlagen und ein fertiger Abschnitt für deine Datenschutzerklärung zum Einfügen',
         'Neu: Demo-Generator – aus jedem Lead per Klick eine Demo unter rootelio.de/demo/<name>: Konzept, Website-Entwurf, Kundenansicht und Büro-Ansicht, für Suchmaschinen gesperrt (noindex)',
         'Vier Vorlagen: Dachdecker (mit Notfall-Meldung), Gerüstbau, Schornsteinfeger/Energieberater und Allgemeines Handwerk mit frei wählbaren Anfragearten',
         'Demo-Generator: Firmendaten und Befunde aus dem Website-Check vorausgefüllt, Farben, Logo, Titelbild, Inhaber-Foto und Screenshot der heutigen Seite optional; Veröffentlichen und Löschen direkt auf dem Webspace',

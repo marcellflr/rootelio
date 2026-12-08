@@ -710,6 +710,57 @@ check('Mehrere Dateien aus $_FILES werden zerlegt', count(Content::uploadList(['
 Content::delete($cr);
 check('Link löschen entfernt Punkte und Dateien', !Content::byToken($cr['token']) && !Db::value('SELECT COUNT(*) FROM content_items WHERE request_id = ?', [$cr['id']]));
 
+
+echo "\nBrief-Modus\n";
+$qrOk = true;
+foreach (['A', 'https://rootelio.de/demo/dach-beispiel/konzept.html', str_repeat('x', 150)] as $t) {
+    $m = Qr::matrix($t); $n = count($m);
+    $finder = fn($x, $y) => $m[$y][$x] && $m[$y][$x + 6] && $m[$y + 6][$x] && !$m[$y + 1][$x + 1] && $m[$y + 3][$x + 3];
+    if (($n - 17) % 4 !== 0 || !$finder(0, 0) || !$finder($n - 7, 0) || !$finder(0, $n - 7) || !$m[$n - 8][8]) $qrOk = false;
+}
+check('QR-Code: Größe, Suchmuster und dunkles Modul stimmen (Version 1–8)', $qrOk && count(Qr::matrix('A')) === 21);
+check('QR-Code: bekannte Matrix für rootelio.de (mit externem Decoder geprüft)', md5(json_encode(Qr::matrix('https://rootelio.de'))) === '0255c20ebfe1827cee41f0da903fb59e');
+$caught = '';
+try { Qr::matrix(str_repeat('y', 300)); } catch (InvalidArgumentException $ex) { $caught = $ex->getMessage(); }
+check('QR-Code: zu lange Texte werden abgelehnt', $caught !== '');
+
+[$bl] = Leads::save(null, ['company' => 'Brief Beispiel GmbH', 'trade' => 'Dachdecker', 'city' => 'Herborn', 'contact_name' => 'Eva Brief', 'salutation' => 'Frau',
+    'website' => 'brief-beispiel.de'], (int)$owner['id']);
+[, $err] = Leads::save($bl, ['company' => 'Brief Beispiel GmbH', 'zip' => '3574'], (int)$owner['id']);
+check('PLZ wird geprüft', isset($err['zip']));
+check('Ohne Anschrift: Brief fehlt was', Leads::missingAddress($bl));
+$caught = '';
+try { Leads::letterPdf($bl, 'Betreff', 'Text'); } catch (RuntimeException $ex) { $caught = $ex->getMessage(); }
+check('PDF ohne Anschrift wird verweigert', str_contains($caught, 'Anschrift'));
+[$bl] = Leads::save($bl, ['company' => 'Brief Beispiel GmbH', 'trade' => 'Dachdecker', 'city' => 'Herborn', 'contact_name' => 'Eva Brief', 'salutation' => 'Frau',
+    'website' => 'brief-beispiel.de', 'street' => 'Musterweg 1', 'zip' => '35745'], (int)$owner['id']);
+check('Anschrift fürs Fenster: Firma, „Frau“, Straße, PLZ Ort', Leads::address($bl) === ['Brief Beispiel GmbH', 'Frau Eva Brief', 'Musterweg 1', '35745 Herborn']);
+check('Herkunft der Daten: ohne Angabe das Impressum der Website', str_contains(Leads::sourceText($bl), 'Impressum Ihrer Website brief-beispiel.de'));
+Db::update('leads', ['demo_url' => 'https://rootelio.de/demo/brief-beispiel/konzept.html'], (int)$bl['id']);
+$bl = Leads::find((int)$bl['id']);
+$lt = Leads::channelTemplates('letter');
+check('Zwei Brief-Vorlagen und zwei Mail-Vorlagen', array_keys($lt) === ['first', 'followup'] && array_keys(Leads::channelTemplates('mail')) === ['first', 'followup']);
+$lbody = Leads::fill($lt['first']['body'], $bl, 'Marcel Löffler');
+check('Brief: Anrede „Guten Tag Frau Brief,“ und Demo-Link als eigene Zeile', str_starts_with($lbody, 'Guten Tag Frau Brief,') && str_contains($lbody, "\nhttps://rootelio.de/demo/brief-beispiel/konzept.html\n"));
+$pdf = Leads::letterPdf($bl, 'Ein Vorschlag', $lbody);
+check('Brief-PDF wird erzeugt (eine Seite)', str_starts_with($pdf, '%PDF-1.4') && substr_count($pdf, '/Type /Page ') === 1);
+check('Datenschutz-Hinweis nennt Quelle, Rechtsgrundlage, Frist und Widerspruch', ($pn = Leads::privacyNote($bl, Docs::company())) && str_contains($pn, 'Impressum') && str_contains($pn, 'Art. 6 Abs. 1 lit. f') && str_contains($pn, '12 Monaten') && str_contains(Leads::OBJECTION, 'Art. 21'));
+$caught = '';
+try { Leads::markLetter($bl, 'first', 'Betreff', 'Hallo {betrieb}', $me); } catch (RuntimeException $ex) { $caught = $ex->getMessage(); }
+check('Brief mit offenem Platzhalter wird nicht vermerkt', str_contains($caught, '{betrieb}'));
+Leads::markLetter($bl, 'first', 'Ein Vorschlag', $lbody, $me);
+$bl = Leads::find((int)$bl['id']);
+check('Brief vermerkt: Spalte „Angeschrieben“, Kanal Brief, Verlauf', $bl['stage'] === 'contacted' && $bl['channel'] === 'letter' && $bl['contacted_at']
+    && Db::value("SELECT COUNT(*) FROM lead_events WHERE lead_id = ? AND type = 'letter'", [$bl['id']]) == 1);
+Db::update('leads', ['contacted_at' => date('Y-m-d H:i:s', time() - 9 * 86400)], (int)$bl['id']);
+$due = array_values(array_filter(Leads::due(), fn($d) => (int)$d['lead']['id'] === (int)$bl['id'] && $d['kind'] === 'followup'));
+check('Nachfass-Erinnerung sagt „Brief verschickt“', $due && str_contains($due[0]['why'], 'Brief verschickt'));
+Leads::block('', 'brief-beispiel.de');
+$caught = '';
+try { Leads::letterPdf(Leads::find((int)$bl['id']), 'x', 'y'); } catch (RuntimeException $ex) { $caught = $ex->getMessage(); }
+check('Sperrliste gilt auch für Briefe', str_contains($caught, 'Sperrliste'));
+check('Abschnitt für die Datenschutzerklärung mit Widerspruch', str_contains(Leads::privacySection(), 'Art. 21 Abs. 2 DSGVO') && str_contains(Leads::privacySection(), 'Art. 6 Abs. 1 lit. f'));
+
 echo "\n$pass bestanden, $fail fehlgeschlagen\n";
 exec('rm -r ' . escapeshellarg($tmp));
 exit($fail ? 1 : 0);
