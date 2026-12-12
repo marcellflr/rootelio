@@ -41,12 +41,27 @@
         const x = S[n % S.length]; n++;
         $t.textContent = x.title; $c.innerHTML = '';
         x.chips.forEach((c, i) => later(500 + i * 550, () => $c.append(li(esc(c)))));
-        later(2400, () => { $s.classList.remove('is-press'); void $s.offsetWidth; $s.classList.add('is-press'); });
+        later(2400, () => { $s.classList.remove('is-press'); void $s.offsetWidth; $s.classList.add('is-press'); fly(); });
         later(2900, () => {
           $l.querySelectorAll('.is-new').forEach((e) => { e.classList.remove('is-new', 'is-urgent'); e.querySelector('.flow__tag').textContent = 'Termin'; e.querySelector('small').textContent = e.querySelector('small').textContent.replace('gerade eben', 'vor 5 Min.'); });
           $l.prepend(row(x)); while ($l.children.length > 4) $l.lastElementChild.remove();
         });
         later(6200, play);
+      };
+      // Leuchtendes „Paket“ fliegt im Bogen vom Absenden-Knopf in die Liste
+      const $p = flow.querySelector('[data-flow-packet]');
+      const fly = () => {
+        if (!$p || !$p.animate || !$s.offsetParent) return;
+        const f = flow.getBoundingClientRect(), a = $s.getBoundingClientRect(), b = $l.getBoundingClientRect();
+        const x0 = a.left - f.left + a.width / 2 - 9, y0 = a.top - f.top + a.height / 2 - 9;
+        const x1 = b.left - f.left + 60, y1 = b.top - f.top + 24;
+        const mx = (x0 + x1) / 2, my = Math.min(y0, y1) - 90;
+        $p.animate([
+          { transform: `translate(${x0}px, ${y0}px) scale(0.4)`, opacity: 0 },
+          { transform: `translate(${x0}px, ${y0 - 20}px) scale(1)`, opacity: 1, offset: 0.12 },
+          { transform: `translate(${mx}px, ${my}px) scale(1.25)`, opacity: 1, offset: 0.55 },
+          { transform: `translate(${x1}px, ${y1}px) scale(0.6)`, opacity: 0 },
+        ], { duration: 560, easing: 'cubic-bezier(0.45, 0, 0.25, 1)' });
       };
       let on = false;
       const start = () => { if (!on) { on = true; play(); } };
@@ -65,7 +80,8 @@
     const upd = () => {
       const k = pains.querySelectorAll('[aria-pressed=true]').length;
       count.hidden = false;
-      count.innerHTML = k === 0 ? 'Tipp an, was auf dich zutrifft.' : `<b>${k} von ${items.length}</b> – ${k >= 3 ? 'da steckt ordentlich Zeit drin. Lass uns drüber reden.' : 'schon das lohnt einen Blick.'}`;
+      const ring = `<svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14"/><circle class="ring__v" cx="18" cy="18" r="14" style="--p:${k / items.length}"/></svg>`;
+      count.innerHTML = ring + '<span>' + (k === 0 ? 'Tipp an, was auf dich zutrifft.' : `<b>${k} von ${items.length}</b> – ${k >= 3 ? 'da steckt ordentlich Zeit drin. Lass uns drüber reden.' : 'schon das lohnt einen Blick.'}`) + '</span>';
     };
     pains.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); upd(); });
     upd();
@@ -143,6 +159,100 @@
     }
     submit.disabled = false;
     submit.innerHTML = label;
+  });
+})();
+
+/* Startseite: Bewegung – Wort-Animation, Spotlight, Parallax, Scroll-Text, leuchtende Karten, Fortschritt */
+(() => {
+  const home = document.querySelector('[data-home]');
+  if (!home) return;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = matchMedia('(pointer: fine)').matches;
+  const $$ = (s, el = home) => [...el.querySelectorAll(s)];
+
+  // Text in Wörter zerlegen (nur Textknoten, Markup wie <b>?</b> bleibt)
+  const splitWords = (el, cls) => {
+    let i = 0;
+    const walk = (node) => [...node.childNodes].forEach((n) => {
+      if (n.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach((part) => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.append(part); return; }
+          const s = document.createElement('span'); s.className = cls; s.style.setProperty('--i', i++); s.textContent = part; frag.append(s);
+        });
+        n.replaceWith(frag);
+      } else if (n.nodeType === 1) { if (n.tagName === 'B') n.style.setProperty('--i', i++); else walk(n); }
+    });
+    walk(el);
+  };
+  if (!reduce) $$('.hero__q > span').forEach((s) => splitWords(s, 'w'));
+
+  // Scroll-Text: Wörter leuchten nacheinander auf
+  const scrub = home.querySelector('[data-scrub]');
+  let words = [];
+  if (scrub && !reduce) { splitWords(scrub, 'sw'); words = $$('.sw', scrub); }
+
+  // Fortschrittsbalken, Scroll-Text, Parallax – ein gemeinsamer Scroll-Takt
+  const bar = home.querySelector('.progress');
+  const par = $$('[data-parallax]');
+  let ticking = false;
+  const onScroll = () => {
+    ticking = false;
+    const de = document.documentElement, vh = innerHeight;
+    if (bar) bar.style.setProperty('--sp', (scrollY / Math.max(1, de.scrollHeight - vh)).toFixed(4));
+    if (words.length) {
+      const r = scrub.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, (vh * 0.85 - r.top) / (r.height + vh * 0.4)));
+      const lit = Math.round(p * words.length);
+      words.forEach((w, i) => w.classList.toggle('is-lit', i < lit));
+    }
+    par.forEach((el) => {
+      const r = el.getBoundingClientRect();
+      const c = (r.top + r.height / 2 - vh / 2) / vh;
+      el.style.transform = `translate3d(0, ${(c * -40).toFixed(1)}px, 0)`;
+    });
+  };
+  const queue = () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } };
+  if (!reduce) { addEventListener('scroll', queue, { passive: true }); addEventListener('resize', queue); onScroll(); }
+  else words.forEach((w) => w.classList.add('is-lit'));
+
+  if (reduce || !fine) return;
+
+  // Hero: Spotlight folgt der Maus, Handy und Büro schweben in zwei Ebenen
+  const hero = home.querySelector('[data-hero]');
+  const desk = home.querySelector('.flow__desk'), phone = home.querySelector('.flow__phone');
+  let hr = 0;
+  hero?.addEventListener('pointermove', (e) => {
+    if (hr) return;
+    hr = requestAnimationFrame(() => {
+      hr = 0;
+      const r = hero.getBoundingClientRect();
+      const x = e.clientX - r.left, y = e.clientY - r.top;
+      hero.style.setProperty('--mx', x + 'px'); hero.style.setProperty('--my', y + 'px');
+      const nx = x / r.width - 0.5, ny = y / r.height - 0.5;
+      if (desk) desk.style.transform = `perspective(1200px) translate3d(${nx * -10}px, ${ny * -8}px, 0) rotateY(${nx * 6}deg) rotateX(${ny * -5}deg)`;
+      if (phone) phone.style.transform = `perspective(1200px) translate3d(${nx * 22}px, ${ny * 18}px, 0) rotateY(${nx * 10}deg) rotateX(${ny * -8}deg)`;
+    });
+  });
+  hero?.addEventListener('pointerleave', () => { if (desk) desk.style.transform = ''; if (phone) phone.style.transform = ''; });
+
+  // Magnetischer Knopf
+  $$('[data-magnetic]').forEach((b) => {
+    b.addEventListener('pointermove', (e) => {
+      const r = b.getBoundingClientRect();
+      b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * 0.25}px, ${(e.clientY - r.top - r.height / 2) * 0.35}px)`;
+    });
+    b.addEventListener('pointerleave', () => { b.style.transform = ''; });
+  });
+
+  // Karten: Licht unterm Mauszeiger
+  $$('[data-glow]').forEach((c) => {
+    c.addEventListener('pointermove', (e) => {
+      const r = c.getBoundingClientRect();
+      const x = e.clientX - r.left, y = e.clientY - r.top;
+      c.style.setProperty('--x', x + 'px'); c.style.setProperty('--y', y + 'px');
+    });
   });
 })();
 

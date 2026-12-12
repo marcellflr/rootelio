@@ -454,3 +454,108 @@ p { text-wrap: pretty; }
 .demo__points li::before { content: '✓'; color: var(--accent); font-weight: 700; }
 @media (prefers-reduced-motion: no-preference) { .js .demo.reveal { transition-delay: calc(var(--d, 0) * 90ms); } }
 @media (prefers-color-scheme: dark) { .flow__phone { border-color: #3a3a3c; box-shadow: 0 20px 50px rgb(0 0 0 / 0.6); } .flow__notch { background: #3a3a3c; } }
+
+/* ───────── Startseite: Bewegung ─────────
+   Alles nur auf der Startseite (.home), alles aus bei „Bewegung reduzieren“.
+   Animiert werden nur transform/opacity – flüssig auch auf älteren Handys. */
+.progress { position: fixed; left: 0; right: 0; top: 0; z-index: 60; height: 3px; background: linear-gradient(90deg, var(--accent), var(--sage)); transform-origin: 0 50%; transform: scaleX(var(--sp, 0)); pointer-events: none; }
+
+/* Hero: Aurora, Raster, Maus-Spotlight */
+.home .hero { position: relative; isolation: isolate; overflow: hidden; }
+@media (min-width: 1000px) { .home .hero { min-height: calc(100svh - 56px); display: grid; align-items: center; } }
+.hero__fx { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.hero__blob { position: absolute; width: 70vmax; aspect-ratio: 1; border-radius: 50%; opacity: 0.55; will-change: transform; }
+.hero__blob--1 { left: -25vmax; top: -30vmax; background: radial-gradient(closest-side, color-mix(in srgb, var(--sage) 70%, transparent), transparent); }
+.hero__blob--2 { right: -30vmax; top: -10vmax; background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 38%, transparent), transparent); }
+.hero__blob--3 { left: 20vmax; bottom: -45vmax; background: radial-gradient(closest-side, color-mix(in srgb, var(--navy) 22%, transparent), transparent); }
+.hero__grid-lines { position: absolute; inset: 0; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 64px 64px; opacity: 0.5;
+  -webkit-mask-image: radial-gradient(60% 55% at 50% 40%, #000, transparent 75%); mask-image: radial-gradient(60% 55% at 50% 40%, #000, transparent 75%); }
+.hero__spot { position: absolute; inset: 0; opacity: 0; transition: opacity 0.4s; background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 30%), color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%); }
+.hero:hover .hero__spot { opacity: 1; }
+@media (prefers-color-scheme: dark) { .hero__blob { opacity: 0.45; } .hero__blob--3 { background: radial-gradient(closest-side, rgb(60 110 160 / 0.35), transparent); } }
+.hero__cue { position: absolute; left: 50%; bottom: 28px; width: 26px; height: 42px; margin-left: -13px; border-radius: 14px; box-shadow: inset 0 0 0 2px var(--line); display: none; }
+.hero__cue i { position: absolute; left: 50%; top: 9px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: var(--text-2); }
+@media (min-width: 1000px) and (min-height: 760px) { .hero__cue { display: block; } }
+
+/* Hero-Frage: Wort für Wort */
+.hero__q .w { display: inline-block; white-space: pre; }
+.btn--glow { position: relative; isolation: isolate; transition: background 0.2s var(--ease), transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.btn--glow::after { content: ''; position: absolute; inset: -6px; z-index: -1; border-radius: inherit; background: var(--accent); opacity: 0; filter: blur(14px); transition: opacity 0.3s; }
+.btn--glow:hover::after { opacity: 0.45; }
+
+/* Flow: Paket fliegt vom Handy ins Büro */
+.flow__desk, .flow__phone { transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); will-change: transform; }
+.flow__packet { position: absolute; z-index: 3; left: 0; top: 0; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); opacity: 0; pointer-events: none;
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 22%, transparent), 0 0 28px 6px color-mix(in srgb, var(--accent) 55%, transparent); }
+
+/* Laufband */
+.ticker { display: flex; overflow: hidden; padding: 22px 0; border-block: 1px solid var(--line); background: var(--bg); user-select: none; }
+.ticker__row { display: flex; align-items: center; flex: none; gap: 0; font-size: clamp(1.6rem, 1rem + 2.6vw, 3rem); font-weight: 700; letter-spacing: -0.035em; white-space: nowrap; }
+.ticker__row span { padding: 0 0.45em; }
+.ticker__row span:nth-of-type(even) { color: transparent; -webkit-text-stroke: 1.2px var(--text-2); }
+.ticker__row i { font-style: normal; color: var(--accent); font-size: 0.6em; }
+
+/* Ansatz: Wörter leuchten beim Scrollen auf */
+.approach .h2 { font-size: clamp(2.2rem, 1rem + 4.2vw, 4.4rem); max-width: 18ch; margin-inline: auto; line-height: 1.06; }
+.approach { padding-block: clamp(96px, 14vw, 200px); }
+.scrub .sw { transition: opacity 0.25s linear, color 0.25s linear; }
+.js .scrub .sw { opacity: 0.16; }
+.js .scrub .sw.is-lit { opacity: 1; }
+
+/* Karten mit Licht unterm Mauszeiger */
+.home [data-glow] { position: relative; isolation: isolate; }
+.home [data-glow]::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; opacity: 0; transition: opacity 0.3s;
+  background: radial-gradient(360px circle at var(--x, 50%) var(--y, 0%), color-mix(in srgb, var(--accent) 16%, transparent), transparent 65%); }
+.home [data-glow]::after { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; opacity: 0; transition: opacity 0.3s; pointer-events: none;
+  background: radial-gradient(260px circle at var(--x, 50%) var(--y, 0%), var(--accent), transparent 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.home [data-glow]:hover::before, .home [data-glow]:hover::after { opacity: 1; }
+
+/* Ablauf: Linie zeichnet sich */
+.steps--draw .step { position: relative; }
+.steps--draw .step::after { content: ''; position: absolute; left: 0; right: 0; top: -2px; height: 2px; background: var(--accent); transform-origin: 0 50%; transform: scaleX(0); }
+.steps--draw .step.is-in::after { transform: scaleX(1); }
+
+/* Projekt: Bild öffnet sich und schwebt */
+.project__media { will-change: transform; }
+
+/* Pains: Zähler als Ring */
+.pains__count { display: flex; align-items: center; gap: 12px; }
+.ring { width: 36px; height: 36px; flex: none; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 4; }
+.ring circle:first-child { stroke: var(--line); }
+.ring .ring__v { stroke: var(--accent); stroke-linecap: round; stroke-dasharray: 88; stroke-dashoffset: calc(88 - 88 * var(--p, 0)); transition: stroke-dashoffset 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero__blob--1 { animation: blobA 22s ease-in-out infinite alternate; }
+  .hero__blob--2 { animation: blobB 26s ease-in-out infinite alternate; }
+  .hero__blob--3 { animation: blobC 30s ease-in-out infinite alternate; }
+  .hero__cue i { animation: cue 1.8s infinite; }
+  .js .hero__q > span.is-on .w, .js .hero__q > span.is-on b { animation: wordIn 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 70ms); }
+  .js .hero__intro, .js .hero .actions, .js .hero .note, .js .flow { animation: heroUp 1s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .js .hero__intro { animation-delay: 0.35s; } .js .hero .actions { animation-delay: 0.5s; } .js .hero .note { animation-delay: 0.6s; } .js .flow { animation-delay: 0.45s; }
+  .ticker__row { animation: ticker 40s linear infinite; }
+  .ticker:hover .ticker__row { animation-play-state: paused; }
+  .js .home .reveal { filter: blur(8px); transform: translateY(28px); transition: opacity 0.9s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.9s; transition-delay: calc(var(--d, 0) * 90ms); }
+  .js .home .reveal.is-in { filter: none; transform: none; }
+  .steps--draw .step::after { transition: transform 1s cubic-bezier(0.2, 0.8, 0.2, 1); transition-delay: calc(var(--d, 0) * 180ms + 200ms); }
+  .js .project__media.reveal { clip-path: inset(12% 10% 12% 10% round 28px); transition: clip-path 1.2s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.9s, filter 0.9s; }
+  .js .project__media.reveal.is-in { clip-path: inset(0 0 0 0 round 0); }
+}
+@keyframes blobA { to { transform: translate3d(14vmax, 10vmax, 0) scale(1.15); } }
+@keyframes blobB { to { transform: translate3d(-12vmax, 14vmax, 0) scale(0.9); } }
+@keyframes blobC { to { transform: translate3d(10vmax, -12vmax, 0) scale(1.2); } }
+@keyframes cue { to { transform: translateY(12px); opacity: 0; } }
+@keyframes wordIn { from { opacity: 0; transform: translateY(0.45em) rotate(2deg); filter: blur(10px); } }
+@keyframes heroUp { from { opacity: 0; transform: translateY(24px); } }
+@keyframes ticker { to { transform: translateX(-100%); } }
+@media (prefers-reduced-motion: reduce) {
+  .progress, .hero__spot, .flow__packet { display: none; }
+  .js .scrub .sw { opacity: 1; }
+  .ticker { justify-content: center; } .ticker__row + .ticker__row { display: none; } .ticker__row { flex-wrap: wrap; justify-content: center; white-space: normal; }
+  .steps--draw .step::after { transform: scaleX(1); }
+}
+@media (prefers-reduced-motion: no-preference) and (pointer: fine) {
+  .js .home .reveal.is-in[data-glow] { transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.45s; }
+  .js .home .reveal.is-in[data-glow]:hover { transform: translateY(-6px); box-shadow: 0 24px 60px rgb(0 0 0 / 0.10); }
+}
