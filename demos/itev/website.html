@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#16181b">
 <title>Neue Website (Entwurf) · IT-Eventsolutions</title>
 <link rel="stylesheet" href="demo.css">
+<link rel="stylesheet" href="website.css">
 </head>
 <body class="theme-site">
 <nav class="demo-nav" aria-label="Demo-Ablauf"><a class="demo-nav__brand" href="konzept.html">Demo von <b>ROOTELIO</b></a><ol><li><a href="konzept.html" class=""><span class="demo-nav__n">1</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span class="demo-nav__l">Konzept</span></a></li><li><a href="website.html" class="" aria-current="page"><span class="demo-nav__n">2</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 9h18M6.5 6.8h.01M9 6.8h.01"/></svg><span class="demo-nav__l">Neue Website</span></a></li><li><a href="./" class="is-kunde"><span class="demo-nav__n">3</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg><span class="demo-nav__l">Kunde</span></a></li><li><a href="buero.html" class="is-buero"><span class="demo-nav__n">4</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span class="demo-nav__l">Büro</span></a></li></ol></nav>
@@ -14,7 +15,7 @@
   <div class="c-wrap">
     <p class="c-eyebrow">Entwurf · Neue Website</p>
     <h1>So könnte Ihre neue Website aussehen.</h1>
-    <p class="c-lead">Ein erster Entwurf der Startseite in Ihrem Grün – schnell, klar und fürs Handy gebaut. Bildflächen sind Platzhalter für Fotos von Ihren eigenen Veranstaltungen. Texte sind Vorschläge, die wir gemeinsam anpassen.</p>
+    <p class="c-lead">Eine Startseite, die sich anfühlt wie das, was Sie machen: Das Licht geht an, die Scheinwerfer fahren, der Bass läuft. Gebaut ohne Video und ohne Fremddienste – schnell auch auf dem Handy. Texte und Bildflächen sind Vorschläge, die wir gemeinsam anpassen.</p>
   </div>
 </header>
 
@@ -28,70 +29,118 @@
     <div class="browser" data-browser>
       <div class="browser__bar" aria-hidden="true"><i></i><i></i><i></i><span>it-eventsolutions.de</span></div>
       <div class="browser__screen">
-        <div class="ws ws--itev">
-          <header class="ws-nav">
-            <a class="ws-logo" href="#"><b>IT-Eventsolutions</b><span>Veranstaltungstechnik</span></a>
-            <nav class="ws-links" aria-label="Beispiel-Navigation"><a href="#ws-leistungen">Leistungen</a><a href="#ws-miete">Mieten</a><a href="#ws-ueber">Über uns</a><a href="#ws-kontakt">Kontakt</a></nav>
-            <a class="ws-btn ws-btn--sm ws-btn--lime" href="./">Anfrage stellen</a>
+        <div class="ws ws--itev ws--stage">
+          <header class="st-nav" data-st-nav>
+            <a class="st-logo" href="#"><span class="st-logo__mark" aria-hidden="true"><i></i><i></i><i></i></span><b>IT-Eventsolutions</b></a>
+            <nav class="st-links" aria-label="Beispiel-Navigation"><a href="#ws-leistungen">Leistungen</a><a href="#ws-anlaesse">Anlässe</a><a href="#ws-miete">Mieten</a><a href="#ws-ueber">Seit 1997</a></nav>
+            <a class="st-btn st-btn--sm" href="./">Anfrage</a>
           </header>
 
-          <section class="ws-hero">
+          <section class="st-hero" data-hero>
+            <div class="st-haze" aria-hidden="true"></div>
+            <div class="st-truss" aria-hidden="true"><span class="st-head" style="--i:0"><i class="st-beam"></i></span><span class="st-head" style="--i:1"><i class="st-beam"></i></span><span class="st-head" style="--i:2"><i class="st-beam"></i></span><span class="st-head" style="--i:3"><i class="st-beam"></i></span><span class="st-head" style="--i:4"><i class="st-beam"></i></span></div>
+            <div class="st-spot" aria-hidden="true"></div>
+            <div class="st-hero__in">
+              <p class="st-eyebrow"><span class="st-live" aria-hidden="true"></span>Veranstaltungstechnik aus Dillenburg · seit 1997</p>
+              <h2 class="st-title"><span class="st-w"><span>Licht.</span></span> <span class="st-w"><span>Ton.</span></span> <span class="st-w"><span class="st-grad">Bühne.</span></span></h2>
+              <p class="st-lead">Für <span class="st-rot" data-rot aria-hidden="true">Ihre Hochzeit</span><span class="sr-only">Ihre Hochzeit, Firmenfeier, Tagung, Ihr Vereinsfest oder Ihren Abiball</span> – geplant, geliefert, aufgebaut. Auf Ihr Budget zugeschnitten.</p>
+              <div class="st-actions"><a class="st-btn st-btn--glow" href="./#feier">Veranstaltung anfragen</a><a class="st-btn st-btn--ghost" href="./#miete">Technik mieten</a><button class="st-show" type="button" data-show aria-pressed="false">▶ Showmodus</button></div>
+            </div>
+            <div class="st-eq" aria-hidden="true" data-eq></div>
+            <a class="st-scroll" href="#ws-leistungen" aria-label="Weiter nach unten"><i></i></a>
+          </section>
+
+          <div class="st-marquee" role="img" aria-label="Anlässe: Hochzeit, Abiball, Firmenfeier, Stadtfest, Tagung, Konzert, Geburtstag, Vereinsfest">
+            <div class="st-marquee__row" aria-hidden="true"><span>Hochzeit</span><em>✦</em><span>Abiball</span><em>✦</em><span>Firmenfeier</span><em>✦</em><span>Stadtfest</span><em>✦</em><span>Tagung</span><em>✦</em><span>Konzert</span><em>✦</em><span>Geburtstag</span><em>✦</em><span>Vereinsfest</span><em>✦</em><span>Hochzeit</span><em>✦</em><span>Abiball</span><em>✦</em><span>Firmenfeier</span><em>✦</em><span>Stadtfest</span><em>✦</em><span>Tagung</span><em>✦</em><span>Konzert</span><em>✦</em><span>Geburtstag</span><em>✦</em><span>Vereinsfest</span><em>✦</em></div>
+            <div class="st-marquee__row st-marquee__row--rev" aria-hidden="true"><span>Hochzeit</span><em>✦</em><span>Abiball</span><em>✦</em><span>Firmenfeier</span><em>✦</em><span>Stadtfest</span><em>✦</em><span>Tagung</span><em>✦</em><span>Konzert</span><em>✦</em><span>Geburtstag</span><em>✦</em><span>Vereinsfest</span><em>✦</em><span>Hochzeit</span><em>✦</em><span>Abiball</span><em>✦</em><span>Firmenfeier</span><em>✦</em><span>Stadtfest</span><em>✦</em><span>Tagung</span><em>✦</em><span>Konzert</span><em>✦</em><span>Geburtstag</span><em>✦</em><span>Vereinsfest</span><em>✦</em></div>
+          </div>
+
+          <section class="st-stats" aria-label="Zahlen">
+            <div class="st-stat" data-reveal><b data-count="1997">1997</b><span>gegründet – mit einem DJ-Mixer, kleinen Boxen und etwas Licht</span></div>
+            <div class="st-stat" data-reveal style="--rd:1"><b data-years>29</b><span>Jahre Erfahrung mit Veranstaltungen jeder Größe</span></div>
+            <div class="st-stat" data-reveal style="--rd:2"><b data-count="3">3</b><span>Gewerke aus einer Hand: Beschallung, Licht und Videotechnik</span></div>
+          </section>
+
+          <section class="st-sec" id="ws-leistungen">
+            <p class="st-eyebrow">Beratung · Konzeption · Realisation</p>
+            <h3 data-reveal>Alles, was Ihre Veranstaltung laut und hell macht.</h3>
+            <div class="st-cards">
+              <div class="st-card" data-reveal data-spot style="--rd:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><b>Beschallung</b><p>Von der Rede im Standesamt bis zum Open Air mit Band – klar und laut genug, nie zu laut.</p></div>
+              <div class="st-card" data-reveal data-spot style="--rd:1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v3M5 5l2 2M19 5l-2 2M8 14a4 4 0 1 1 8 0c0 2-2 3-2 5h-4c0-2-2-3-2-5zM10 22h4"/></svg><b>Licht</b><p>Partylicht, Bühnenlicht, Raumstimmung – so, dass Ihre Gäste es nicht vergessen.</p></div>
+              <div class="st-card" data-reveal data-spot style="--rd:2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><b>Videotechnik</b><p>Beamer, Leinwand und Präsentation für Tagung, Hausmesse und Diashow.</p></div>
+              <div class="st-card" data-reveal data-spot style="--rd:3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18M3 7l2 13h14l2-13M8 7V4h8v3"/></svg><b>Mietservice</b><p>Zum Abholen in Niederscheld – oder geliefert und aufgebaut.</p></div>
+              <div class="st-card" data-reveal data-spot style="--rd:4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V9l8-6 8 6v12"/><path d="M9 21v-6h6v6"/></svg><b>Verkauf &amp; Festinstallation</b><p>Für Disco, Stadthalle, Seminarsaal, Fitnessstudio, Hotellobby und Gastronomie.</p></div>
+              <div class="st-card" data-reveal data-spot style="--rd:5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6.5a4 4 0 0 0-5.3 5.3L3.5 17.5l3 3 5.7-5.7a4 4 0 0 0 5.3-5.3l-2.6 2.6-2.5-.5-.5-2.5z"/></svg><b>Wartung &amp; Reparatur</b><p>Bestehende Anlagen in Schuss halten – und reparieren, wenn es mal brummt.</p></div>
+            </div>
+          </section>
+
+          <section class="st-sec" id="ws-anlaesse">
+            <p class="st-eyebrow">Von der Hochzeit bis zur Großveranstaltung</p>
+            <h3 data-reveal>Wählen Sie Ihren Anlass.</h3>
+            <div class="st-scenes">
+              <a class="st-scene st-scene--feier" href="./#feier" data-reveal><i aria-hidden="true">→</i><b>Hochzeit &amp; Feier</b><span>Musik, Licht, Mikrofon für die Reden</span></a>
+              <a class="st-scene st-scene--firma" href="./#firma" data-reveal style="--rd:1"><i aria-hidden="true">→</i><b>Firmenevent &amp; Tagung</b><span>Präsentation mit Betreuung</span></a>
+              <a class="st-scene st-scene--openair" href="./#openair" data-reveal style="--rd:2"><i aria-hidden="true">→</i><b>Vereinsfest &amp; Open Air</b><span>Bühne und große Beschallung</span></a>
+              <a class="st-scene st-scene--abi" href="./#feier" data-reveal style="--rd:3"><i aria-hidden="true">→</i><b>Abiball &amp; Party</b><span>Tanzfläche, die knallt</span></a>
+              <a class="st-scene st-scene--install" href="./#install" data-reveal style="--rd:4"><i aria-hidden="true">→</i><b>Festinstallation</b><span>Gastro, Saal, Studio, Hotel</span></a>
+            </div>
+          </section>
+
+          <section class="st-rent" id="ws-miete" data-reveal>
             <div>
-              <p class="ws-eyebrow">Veranstaltungstechnik aus Dillenburg · seit 1997</p>
-              <h2>Licht, Ton und Bühne – für Ihre Veranstaltung.</h2>
-              <p class="ws-lead">Von der Hochzeit bis zur Großveranstaltung: Wir beraten, vermieten, bauen auf und betreuen – auf Ihr Budget zugeschnitten.</p>
-              <div class="ws-actions"><a class="ws-btn ws-btn--lime" href="./#feier">Veranstaltung anfragen</a><a class="ws-btn ws-btn--ghost" href="./#miete">Technik mieten</a></div>
+              <p class="st-eyebrow">Mietkatalog · Abholpreise</p>
+              <h3>Technik zum Mitnehmen.</h3>
+              <p>Artikel auf die Merkliste, Datum wählen, abschicken. Wir bestätigen Verfügbarkeit und Abholzeit – oder liefern und bauen auf.</p>
+              <p class="st-pickup"><b>Abholung</b><br>Gewerbepark Adolfshütte, Schelderau 1<br>35687 Dillenburg-Niederscheld</p>
             </div>
-            <div class="ws-visual" role="img" aria-label="Platzhalter für ein Foto von einer eigenen Veranstaltung"><b>1997</b><span>Platz für Ihr bestes Foto: Bühne, Lichtstimmung, Aufbau</span></div>
-          </section>
-
-          <section class="ws-quick" aria-label="Häufige Anfragen">
-            <a href="./#feier"><b>Hochzeit &amp; Feier</b><span>Musik, Licht, Mikrofon</span></a>
-            <a href="./#firma"><b>Firmenevent &amp; Tagung</b><span>Präsentation mit Betreuung</span></a>
-            <a href="./#openair"><b>Vereinsfest &amp; Open Air</b><span>Bühne und große Beschallung</span></a>
-            <a href="./#reparatur"><b>Reparatur</b><span>Box, Endstufe, Mischpult</span></a>
-          </section>
-
-          <section class="ws-sec" id="ws-leistungen">
-            <h3>Unsere Leistungen</h3>
-            <div class="ws-grid">
-              <div class="ws-card"><b>Beratung &amp; Konzeption</b><p>Planung, Organisation, Realisation – wir überlegen mit Ihnen, was Ihre Veranstaltung wirklich braucht.</p></div>
-              <div class="ws-card"><b>Mietservice</b><p>Beschallung, Licht und Videotechnik zum Abholen – oder geliefert und aufgebaut.</p></div>
-              <div class="ws-card"><b>Technik mit Betreuung</b><p>Aufbau, Betreuung während der Veranstaltung und Abbau aus einer Hand.</p></div>
-              <div class="ws-card"><b>Verkauf &amp; Festinstallation</b><p>Für Disco, Stadthalle, Seminarsaal, Fitnessstudio, Hotellobby und Gastronomie.</p></div>
-              <div class="ws-card"><b>Wartung</b><p>Wir halten bestehende Anlagen in Schuss – auch, wenn wir sie nicht selbst eingebaut haben.</p></div>
-              <div class="ws-card"><b>Reparatur</b><p>Lautsprecher, Endstufe oder Mischpult defekt? Bringen Sie es vorbei.</p></div>
-            </div>
-          </section>
-
-          <section class="ws-band" id="ws-miete" aria-label="Mietkatalog">
             <div>
-              <p class="ws-eyebrow">Mietkatalog · Abholpreise</p>
-              <h3>Technik selbst zusammenstellen.</h3>
-              <p>Boxen, Mikrofone, Licht, Beamer: Artikel auf die Merkliste, Datum wählen, abschicken. Wir bestätigen Verfügbarkeit und Abholzeit.</p>
-              <div class="ws-actions"><a class="ws-btn ws-btn--light" href="./#miete">Zum Mietkatalog</a></div>
+              <ul class="st-items">
+                <li><span><b>Aktiv-Lautsprecher (Paar)</b><small>für Feiern bis ca. 80 Gäste</small></span><button type="button" data-add aria-pressed="false" aria-label="Aktiv-Lautsprecher (Paar) auf die Merkliste">+</button></li>
+                <li><span><b>Funkmikrofon</b><small>für Reden und Moderation</small></span><button type="button" data-add aria-pressed="false" aria-label="Funkmikrofon auf die Merkliste">+</button></li>
+                <li><span><b>LED-Scheinwerfer (Set)</b><small>Raum- oder Bühnenlicht</small></span><button type="button" data-add aria-pressed="false" aria-label="LED-Scheinwerfer (Set) auf die Merkliste">+</button></li>
+                <li><span><b>Nebelmaschine</b><small>inkl. Fluid</small></span><button type="button" data-add aria-pressed="false" aria-label="Nebelmaschine auf die Merkliste">+</button></li>
+                <li><span><b>Beamer &amp; Leinwand</b><small>für Präsentation oder Diashow</small></span><button type="button" data-add aria-pressed="false" aria-label="Beamer &amp; Leinwand auf die Merkliste">+</button></li>
+              </ul>
+              <a class="st-cart" href="./#miete" data-cart><b data-cart-n>0</b><span>auf der Merkliste – Anfrage stellen →</span></a>
+              <p class="st-note">Beispiel-Artikel für den Entwurf.</p>
             </div>
-            <div class="ws-blocks" style="grid-template-columns:1fr">
-              <div class="ws-card" style="background:rgb(255 255 255 / .08);color:#fff;border-color:rgb(255 255 255 / .14)"><b>Abholung</b><p>Gewerbepark Adolfshütte, Schelderau 1<br>35687 Dillenburg-Niederscheld</p></div>
+          </section>
+
+          <section class="st-sec st-story" id="ws-ueber">
+            <div class="st-owner" data-reveal>
+              <div class="st-owner__ph" role="img" aria-label="Platzhalter für ein Foto des Inhabers">Ihr Foto – am liebsten hinterm Mischpult</div>
+              <p><b>Burkhard Idelberger</b>Inhaber &amp; Geschäftsführer</p>
+            </div>
+            <div>
+              <p class="st-eyebrow">Seit 1997</p>
+              <h3 data-reveal>Von einem DJ-Mixer zum eigenen Lager.</h3>
+              <ol class="st-time" data-time>
+                <li data-reveal><b>1997</b><p>Der Anfang: ein DJ-Mixer, kleine Lautsprecher und etwas Licht.</p></li>
+                <li data-reveal><b>Das Lager wächst</b><p>Mehr Veranstaltungen, mehr Technik – Licht, Ton und Bühne kommen dazu.</p></li>
+                <li data-reveal><b>Partner</b><p>Ein Netzwerk aus Partnern macht auch Großveranstaltungen möglich.</p></li>
+                <li data-reveal><b>Heute</b><p>Beratung, Miete, Verkauf, Festinstallation und Reparatur – aus Dillenburg für die Region.</p></li>
+              </ol>
             </div>
           </section>
 
-          <section class="ws-sec">
-            <h3>Häufige Fragen</h3>
-            <details class="ws-faq"><summary>Wie früh sollte ich anfragen?</summary><p>Für Hochzeiten und Feste im Sommer am besten einige Monate vorher. Kurzfristig? Fragen Sie trotzdem – oft geht noch etwas.</p></details>
-            <details class="ws-faq"><summary>Kann ich die Technik selbst abholen?</summary><p>Ja. Alle Preise im Mietkatalog sind Abholpreise. Lieferung und Aufbau bieten wir gerne zusätzlich an.</p></details>
-            <details class="ws-faq"><summary>Was brauchen Sie für ein Angebot?</summary><p>Datum, Anlass, ungefähre Gästezahl und ob drinnen oder draußen. Den Rest klären wir gemeinsam – gerne auch bei einem Termin in der Location.</p></details>
+          <section class="st-sec">
+            <h3 data-reveal>Häufige Fragen</h3>
+            <details class="st-faq"><summary>Wie früh sollte ich anfragen?</summary><p>Für Hochzeiten und Feste im Sommer am besten einige Monate vorher. Kurzfristig? Fragen Sie trotzdem – oft geht noch etwas.</p></details>
+            <details class="st-faq"><summary>Kann ich die Technik selbst abholen?</summary><p>Ja. Alle Preise im Mietkatalog sind Abholpreise. Lieferung und Aufbau bieten wir gerne zusätzlich an.</p></details>
+            <details class="st-faq"><summary>Was brauchen Sie für ein Angebot?</summary><p>Datum, Anlass, ungefähre Gästezahl und ob drinnen oder draußen. Den Rest klären wir gemeinsam – gerne auch bei einem Termin in der Location.</p></details>
           </section>
 
-          <section class="ws-sec ws-team" id="ws-ueber">
-            <div class="ws-visual" style="aspect-ratio:1;max-width:220px;border-radius:50%;align-content:center;text-align:center" role="img" aria-label="Platzhalter für ein Foto des Inhabers"><span>Ihr Foto</span></div>
-            <div><h3>Burkhard Idelberger</h3><p><b>Inhaber &amp; Geschäftsführer</b></p><p>1997 ging es los: mit einem DJ-Mixer, kleinen Boxen und etwas Licht. Heute gehören ein eigenes Lager mit Licht-, Ton- und Bühnentechnik und ein Netzwerk aus Partnern dazu.</p><a class="ws-more" href="#ws-kontakt">Kontakt aufnehmen</a></div>
+          <section class="st-final">
+            <div class="st-final__glow" aria-hidden="true"></div>
+            <h3 data-reveal>Ihre Veranstaltung.<br>Unser Licht.</h3>
+            <p data-reveal>Datum, Anlass, Gäste – mehr brauchen wir für den Anfang nicht.</p>
+            <a class="st-btn st-btn--glow st-btn--xl" href="./">Jetzt anfragen</a>
           </section>
 
-          <footer class="ws-foot" id="ws-kontakt">
+          <footer class="st-foot" id="ws-kontakt">
             <div><b>IT-Eventsolutions</b><br>Tringensteinstr. 15<br>35683 Dillenburg</div>
             <div>Telefon folgt<br>info@it-eventsolutions.de<br>Lager: Schelderau 1, Niederscheld</div>
-            <div class="ws-legal"><a href="#">Impressum</a> · <a href="#">Datenschutz</a> · <a href="#">Mietbedingungen</a><br><small>Verschlüsselt, ohne Cookie-Banner</small></div>
+            <div><a href="#">Impressum</a> · <a href="#">Datenschutz</a> · <a href="#">Mietbedingungen</a><br><small>Verschlüsselt, ohne Cookie-Banner</small></div>
           </footer>
         </div>
       </div>
@@ -100,28 +149,17 @@
     <aside class="ws-notes" aria-label="Warum die Seite so aufgebaut ist">
       <h2>Warum so?</h2>
       <ol>
-        <li><b>Anlass zuerst.</b> Wer eine Hochzeit plant, sucht keine „Leistungen“, sondern Hilfe für seinen Tag. Deshalb führen die Einstiege direkt zur passenden Anfrage.</li>
-        <li><b>Mieten ohne Anruf.</b> Ihr Mietservice bekommt einen eigenen Bereich mit Katalog und Merkliste – die Abholpreise bleiben.</li>
-        <li><b>Ihre Geschichte.</b> „Seit 1997, angefangen mit einem DJ-Mixer“ ist ein starkes Argument. Es gehört auf die Startseite.</li>
-        <li><b>Eigene Fotos statt Agenturbilder.</b> Die Flächen sind Platzhalter für Bilder Ihrer Veranstaltungen. Die zeigen am besten, was Sie können.</li>
-        <li><b>Gefunden werden.</b> Seitentitel und Überschrift mit „Veranstaltungstechnik Dillenburg“, dazu eigene Seiten je Anlass.</li>
-        <li><b>Schnell und datenschutzfreundlich.</b> Fürs Handy gebaut, ohne Google-Dienste und Tracking – deshalb auch kein Cookie-Banner.</li>
+        <li><b>Das Licht geht an.</b> Beim Öffnen fahren die Scheinwerfer hoch, die Überschrift baut sich auf, unten läuft der Equalizer. Die Seite zeigt sofort, was Sie machen.</li>
+        <li><b>Zum Ausprobieren.</b> Die Maus wirkt wie ein Verfolger-Spot. Der „Showmodus“ lässt die Scheinwerfer schneller fahren und die Farben wechseln – ohne Stroboskop-Blitze.</li>
+        <li><b>Anlass zuerst.</b> Jede Lichtszene führt direkt zur passenden Anfrage. Wer eine Hochzeit plant, sucht keine „Leistungen“.</li>
+        <li><b>Mieten ohne Anruf.</b> Artikel mit einem Klick auf die Merkliste – die Abholpreise bleiben.</li>
+        <li><b>Ihre Geschichte.</b> Die Zeitleiste füllt sich beim Scrollen: vom DJ-Mixer 1997 bis heute.</li>
+        <li><b>Schnell und rücksichtsvoll.</b> Kein Video, keine Fremddienste: Alle Effekte sind CSS und laden in Sekundenbruchteilen. Wer in den Systemeinstellungen „Bewegung reduzieren“ aktiviert hat, bekommt eine ruhige Seite.</li>
       </ol>
       <p class="c-note">Entwurf. Texte, Bilder und Reihenfolge stimmen wir gemeinsam ab.</p>
     </aside>
   </div>
 </main>
-<script>
-  document.querySelectorAll('[data-viewport]').forEach((b) => b.addEventListener('click', () => {
-    document.querySelector('[data-browser]').classList.toggle('browser--phone', b.dataset.viewport === 'phone');
-    document.querySelectorAll('[data-viewport]').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
-  }));
-  document.querySelectorAll('.ws a[href="#"]').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
-  document.querySelectorAll('.ws a[href^="#ws-"]').forEach((a) => a.addEventListener('click', (e) => {
-    e.preventDefault();
-    const t = document.querySelector(a.getAttribute('href')); const sc = document.querySelector('.browser__screen');
-    sc.scrollTo({ top: t.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - 8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-  }));
-</script>
+<script src="website.js"></script>
 </body>
 </html>
