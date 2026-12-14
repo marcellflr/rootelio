@@ -1,14 +1,13 @@
 <?php
 // Aktuelle Version – wird beim Bauen eines Update-Pakets in update.json übernommen.
 return [
-    'version'  => '0.9.1',
-    'released' => '2026-12-12',
+    'version'  => '0.9.2',
+    'released' => '2026-12-14',
     'changes'  => [
-        'Startseite mit mehr Bewegung: Aurora-Hintergrund und Spotlight unter der Maus, die Frage oben baut sich Wort für Wort auf',
-        'Handy und Büro im Einstieg schweben in zwei Ebenen mit der Maus; beim Absenden fliegt die Anfrage sichtbar vom Handy in die Liste',
-        'Neu: Laufband mit deinen Leistungen und deinem Claim; der Ansatz-Satz leuchtet beim Scrollen Wort für Wort auf',
-        'Karten mit Licht unter dem Mauszeiger, Ablauf-Linie zeichnet sich, Projektbild öffnet sich und schwebt, Fortschrittsbalken oben, Zähler bei „Kommt dir das bekannt vor?“ als Ring',
-        'Alles ohne fremde Skripte; bei „Bewegung reduzieren“ bleibt die Startseite ruhig',
+        'Startseite ruhiger und mit klarem Fokus aufs Verstehen: Laufband, Scroll-Text, Fortschrittsbalken, fliegende Anfrage, schwebende Ebenen und magnetischer Knopf sind raus',
+        'Neu im Einstieg: Erstgespräch-Notizen – drei Beispiele laufen durch „Was du erzählst → Was dahintersteckt → Was wirklich hilft“, mal Website, mal Werkzeug, mal Automatisierung',
+        '„Kommt dir das bekannt vor?“ steht jetzt direkt unter dem Einstieg, danach der Ansatz „Erst verstehen“',
+        'Geblieben: sanfter Hintergrund, die Frage oben baut sich Wort für Wort auf, Licht auf den Karten, Ablauf-Linie; bei „Bewegung reduzieren“ steht alles still',
         'Neu: Brief-Modus in der Akquise – Erstbrief und Nachfass-Brief als PDF zum Drucken (DIN 5008, passt in Fensterumschläge DIN lang, mit Faltmarken)',
         'Im Brief wird der Demo-Link zum QR-Code – Betriebe scannen ihn mit der Handy-Kamera',
         'Datenschutz-Hinweis nach Art. 14 DSGVO automatisch unter jedem Brief: Herkunft der Daten, Zweck, Rechtsgrundlage, Löschfrist, Rechte – und ein deutlich abgesetzter Widerspruchs-Satz',

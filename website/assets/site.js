@@ -162,7 +162,7 @@
   });
 })();
 
-/* Startseite: Bewegung – Wort-Animation, Spotlight, Parallax, Scroll-Text, leuchtende Karten, Fortschritt */
+/* Startseite: Wort-Animation, Erstgespräch-Karte (Zuhören → Verstehen → Lösen), leuchtende Karten */
 (() => {
   const home = document.querySelector('[data-home]');
   if (!home) return;
@@ -170,7 +170,7 @@
   const fine = matchMedia('(pointer: fine)').matches;
   const $$ = (s, el = home) => [...el.querySelectorAll(s)];
 
-  // Text in Wörter zerlegen (nur Textknoten, Markup wie <b>?</b> bleibt)
+  // Hero-Frage in Wörter zerlegen (nur Textknoten, Markup wie <b>?</b> bleibt)
   const splitWords = (el, cls) => {
     let i = 0;
     const walk = (node) => [...node.childNodes].forEach((n) => {
@@ -188,70 +188,66 @@
   };
   if (!reduce) $$('.hero__q > span').forEach((s) => splitWords(s, 'w'));
 
-  // Scroll-Text: Wörter leuchten nacheinander auf
-  const scrub = home.querySelector('[data-scrub]');
-  let words = [];
-  if (scrub && !reduce) { splitWords(scrub, 'sw'); words = $$('.sw', scrub); }
-
-  // Fortschrittsbalken, Scroll-Text, Parallax – ein gemeinsamer Scroll-Takt
-  const bar = home.querySelector('.progress');
-  const par = $$('[data-parallax]');
-  let ticking = false;
-  const onScroll = () => {
-    ticking = false;
-    const de = document.documentElement, vh = innerHeight;
-    if (bar) bar.style.setProperty('--sp', (scrollY / Math.max(1, de.scrollHeight - vh)).toFixed(4));
-    if (words.length) {
-      const r = scrub.getBoundingClientRect();
-      const p = Math.min(1, Math.max(0, (vh * 0.85 - r.top) / (r.height + vh * 0.4)));
-      const lit = Math.round(p * words.length);
-      words.forEach((w, i) => w.classList.toggle('is-lit', i < lit));
+  // Erstgespräch-Karte: drei Beispiele, jeweils Zuhören → Verstehen → Lösen
+  const listen = home.querySelector('[data-listen]');
+  if (listen) {
+    const cases = [
+      { q: '„Angebote schreibe ich abends. Das dauert jedes Mal ewig.“', c: ['Preise stehen in drei verschiedenen Listen', 'Jedes Angebot fängt bei null an'], f: 'Angebot aus Vorlage und Preisliste – in fünf Minuten statt einer Stunde', t: 'Werkzeug' },
+      { q: '„Über die Website kommt kaum was rein.“', c: ['Kontakt nur über eine Mail-Adresse', 'Am Handy kaum lesbar'], f: 'Anfrage mit den passenden Fragen, die sortiert bei dir ankommt', t: 'Website' },
+      { q: '„Termine kosten mich jeden Tag Telefonate.“', c: ['Rückrufe hin und her', 'Daten landen auf Zetteln'], f: 'Terminanfrage, die direkt in deinem Kalender landet', t: 'Automatisierung' },
+    ];
+    const $q = listen.querySelector('[data-l-quote]'), $c = listen.querySelector('[data-l-causes]');
+    const $f = listen.querySelector('[data-l-fix]'), $t = listen.querySelector('[data-l-tag]');
+    const steps = [...listen.querySelectorAll('[data-ls]')];
+    const setStep = (n) => {
+      listen.classList.toggle('is-2', n >= 2);
+      listen.classList.toggle('is-3', n >= 3);
+      steps.forEach((s) => s.classList.toggle('is-on', +s.dataset.ls === n));
+    };
+    const fill = (k) => {
+      const x = cases[k];
+      $q.textContent = x.q; $f.textContent = x.f; $t.textContent = x.t;
+      $c.replaceChildren(...x.c.map((t) => { const li = document.createElement('li'); li.textContent = t; return li; }));
+    };
+    if (reduce) { setStep(3); }
+    else {
+      let k = 0, n = 1, timer = 0, visible = false;
+      const tick = () => {
+        if (n < 3) { n++; setStep(n); timer = setTimeout(tick, n === 3 ? 4200 : 2200); return; }
+        listen.classList.add('is-swap');
+        setStep(1);
+        timer = setTimeout(() => {
+          k = (k + 1) % cases.length; n = 1; fill(k);
+          listen.classList.toggle('is-swap', false);
+          timer = setTimeout(tick, 2400);
+        }, 450);
+      };
+      const run = () => { clearTimeout(timer); if (visible && !document.hidden) timer = setTimeout(tick, 2400); };
+      setStep(1);
+      new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); }).observe(listen);
+      document.addEventListener('visibilitychange', run);
     }
-    par.forEach((el) => {
-      const r = el.getBoundingClientRect();
-      const c = (r.top + r.height / 2 - vh / 2) / vh;
-      el.style.transform = `translate3d(0, ${(c * -40).toFixed(1)}px, 0)`;
-    });
-  };
-  const queue = () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } };
-  if (!reduce) { addEventListener('scroll', queue, { passive: true }); addEventListener('resize', queue); onScroll(); }
-  else words.forEach((w) => w.classList.add('is-lit'));
+  }
 
   if (reduce || !fine) return;
 
-  // Hero: Spotlight folgt der Maus, Handy und Büro schweben in zwei Ebenen
+  // Hero: sanftes Licht folgt der Maus
   const hero = home.querySelector('[data-hero]');
-  const desk = home.querySelector('.flow__desk'), phone = home.querySelector('.flow__phone');
   let hr = 0;
   hero?.addEventListener('pointermove', (e) => {
     if (hr) return;
     hr = requestAnimationFrame(() => {
       hr = 0;
       const r = hero.getBoundingClientRect();
-      const x = e.clientX - r.left, y = e.clientY - r.top;
-      hero.style.setProperty('--mx', x + 'px'); hero.style.setProperty('--my', y + 'px');
-      const nx = x / r.width - 0.5, ny = y / r.height - 0.5;
-      if (desk) desk.style.transform = `perspective(1200px) translate3d(${nx * -10}px, ${ny * -8}px, 0) rotateY(${nx * 6}deg) rotateX(${ny * -5}deg)`;
-      if (phone) phone.style.transform = `perspective(1200px) translate3d(${nx * 22}px, ${ny * 18}px, 0) rotateY(${nx * 10}deg) rotateX(${ny * -8}deg)`;
+      hero.style.setProperty('--mx', (e.clientX - r.left) + 'px'); hero.style.setProperty('--my', (e.clientY - r.top) + 'px');
     });
-  });
-  hero?.addEventListener('pointerleave', () => { if (desk) desk.style.transform = ''; if (phone) phone.style.transform = ''; });
-
-  // Magnetischer Knopf
-  $$('[data-magnetic]').forEach((b) => {
-    b.addEventListener('pointermove', (e) => {
-      const r = b.getBoundingClientRect();
-      b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * 0.25}px, ${(e.clientY - r.top - r.height / 2) * 0.35}px)`;
-    });
-    b.addEventListener('pointerleave', () => { b.style.transform = ''; });
   });
 
   // Karten: Licht unterm Mauszeiger
   $$('[data-glow]').forEach((c) => {
     c.addEventListener('pointermove', (e) => {
       const r = c.getBoundingClientRect();
-      const x = e.clientX - r.left, y = e.clientY - r.top;
-      c.style.setProperty('--x', x + 'px'); c.style.setProperty('--y', y + 'px');
+      c.style.setProperty('--x', (e.clientX - r.left) + 'px'); c.style.setProperty('--y', (e.clientY - r.top) + 'px');
     });
   });
 })();
